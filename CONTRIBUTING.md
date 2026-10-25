@@ -37,7 +37,7 @@ El repositorio mantiene **exactamente cuatro ramas permanentes**:
 ### 3.1. Clonar y configurar la identidad individual de Git
 ```powershell
 # Clonar el repositorio privado
-git clone https://github.com/[USUARIO_GITHUB_PROPIETARIO]/vulnfollowup.git
+git clone https://github.com/ivannasimosa0308/vulnfollowup.git
 Set-Location .\vulnfollowup
 
 # Configurar identidad personal SOLO para este repositorio

@@ -54,7 +54,7 @@ Si detectas una vulnerabilidad de seguridad en el código de **VulnFollowUp**, u
 1. **No abras un Issue público ni adjuntes detalles de explotación en una Pull Request abierta.**
 2. **Canales privados de notificación**:
    - Utiliza la función **Private Vulnerability Reporting** de GitHub Security Advisories en el repositorio privado (`Security` → `Report a vulnerability`), o bien
-   - Comunícalo directamente por el canal privado directo entre los dos integrantes del proyecto (`[USUARIO_GITHUB_PROPIETARIO]` y `[USUARIO_GITHUB_COMPANERO]`) y el docente responsable del módulo.
+   - Comunícalo directamente por el canal privado directo entre los dos integrantes del proyecto (`@ivannasimosa0308` y `@mateogit6222`) y el docente responsable del módulo.
 3. **Información a incluir en el aviso privado**:
    - Componente afectado (`backend`, `desktop-client`, `android-app`, `database` o configuración Docker/CI).
    - Descripción técnica del problema y pasos para reproducirlo sin incluir secretos en texto claro.

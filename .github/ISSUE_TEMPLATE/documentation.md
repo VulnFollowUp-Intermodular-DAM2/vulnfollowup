@@ -9,8 +9,8 @@ labels: ["documentation"]
 <!-- Indica qué documento o carpeta de docs/ se va a redactar o actualizar y con qué propósito. -->
 
 ## Asignación y Revisión Cruzada
-- **Responsable (Autor)**: `@[USUARIO_GITHUB]`
-- **Revisor**: `@[USUARIO_GITHUB_COMPANERO]`
+- **Responsable (Autor)**: `@ivannasimosa0308` / `@mateogit6222`
+- **Revisor**: `@mateogit6222` / `@ivannasimosa0308`
 
 ## Ubicación en el Repositorio
 - **Ruta prevista**: `docs/...`

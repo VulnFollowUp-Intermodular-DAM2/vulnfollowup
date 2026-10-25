@@ -9,8 +9,8 @@ labels: ["bug"]
 <!-- Describe el fallo detectado y cuál es el comportamiento correcto que se debe restablecer. -->
 
 ## Asignación y Revisión Cruzada
-- **Responsable (Autor de la corrección)**: `@[USUARIO_GITHUB]`
-- **Revisor**: `@[USUARIO_GITHUB_COMPANERO]`
+- **Responsable (Autor de la corrección)**: `@ivannasimosa0308` / `@mateogit6222`
+- **Revisor**: `@mateogit6222` / `@ivannasimosa0308`
 
 ## Pasos para Reproducir y Contexto
 1. Rama o commit donde ocurre: 
