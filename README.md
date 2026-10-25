@@ -125,8 +125,8 @@ docker compose down
 We maintain **four permanent branches**:
 1. `main`: Stable milestones ready for demonstration or release.
 2. `desarrollo`: Shared integration and joint testing branch.
-3. `trabajo/[MI_NOMBRE_SIN_ESPACIOS]`: Developer 1 personal working branch.
-4. `trabajo/[NOMBRE_COMPANERO_SIN_ESPACIOS]`: Developer 2 personal working branch.
+3. `trabajo/ivanna`: Ivanna's personal working branch.
+4. `trabajo/mateo`: Mateo's personal working branch.
 
 All collaboration rules, PowerShell Git commands, code review policies, and weekly cadence are detailed in:
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) (Spanish)

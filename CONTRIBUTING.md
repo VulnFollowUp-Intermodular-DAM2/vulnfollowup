@@ -22,15 +22,12 @@ El repositorio mantiene **exactamente cuatro ramas permanentes**:
 | :--- | :--- | :--- |
 | `main` | Versiones estables listas para demostración o entrega de hito. | Solo mediante PR desde `desarrollo` (merge commit). |
 | `desarrollo` | Rama de integración continua del equipo y pruebas conjuntas. | Mediante PR desde las ramas personales `trabajo/*` (merge commit). |
-| `trabajo/[MI_NOMBRE_SIN_ESPACIOS]` | Rama de trabajo personal del integrante 1. | Push directo del propio integrante y merges desde `desarrollo`. |
-| `trabajo/[NOMBRE_COMPANERO_SIN_ESPACIOS]` | Rama de trabajo personal del integrante 2. | Push directo del propio integrante y merges desde `desarrollo`. |
-
-> **Nota técnica sobre los nombres de rama en Git**:
-> Git no permite los caracteres `[` ni `]` en referencias de ramas (`git check-ref-format`). En el repositorio local inicial se han creado sin corchetes (`trabajo/MI_NOMBRE_SIN_ESPACIOS` y `trabajo/NOMBRE_COMPANERO_SIN_ESPACIOS`) para no inventar datos personales. Antes del primer push al remoto, renombrad cada una con vuestro nombre real sin espacios ni tildes (por ejemplo: `git branch -m trabajo/MI_NOMBRE_SIN_ESPACIOS trabajo/ivanna`).
+| `trabajo/ivanna` | Rama de trabajo personal de Ivanna. | Push directo de Ivanna y merges desde `desarrollo`. |
+| `trabajo/mateo` | Rama de trabajo personal de Mateo. | Push directo de Mateo y merges desde `desarrollo`. |
 
 ### Reglas de Integración
 - **Merge commits (`--no-ff`)**: Las integraciones hacia `desarrollo` y `main` utilizan **merge commits** para conservar la trazabilidad exacta de las ramas permanentes.
-- **No eliminar ramas permanentes**: Al cerrar una Pull Request en GitHub, **nunca** pulses el botón *Delete branch*, ya que las ramas `trabajo/*` y `desarrollo` se reutilizan durante todo el curso.
+- **No eliminar ramas permanentes**: Al cerrar una Pull Request en GitHub, **nunca** pulses el botón *Delete branch*, ya que las ramas `trabajo/ivanna`, `trabajo/mateo` y `desarrollo` se reutilizan durante todo el curso.
 - **No usar Squash ni Rebase**: Como las ramas personales son permanentes y continúan recibiendo commits tras cada PR, usar *Squash and merge* o *Rebase and merge* causaría divergencia de historiales y conflictos repetidos en siguientes entregas.
 
 ---
@@ -56,8 +53,8 @@ git config --list --local
 # Descargar todas las referencias remotas
 git fetch --all --prune
 
-# Cambiar a tu rama personal
-git checkout trabajo/[MI_NOMBRE_SIN_ESPACIOS]
+# Cambiar a tu rama personal (ejemplo para Ivanna; Mateo usará trabajo/mateo)
+git checkout trabajo/ivanna
 
 # Verificar en qué rama estás y su estado respecto al remoto
 git status -sb
@@ -74,7 +71,7 @@ git status -sb
 git fetch origin
 
 # 3. Actualizar tu propia rama personal por si trabajaste desde otro equipo
-git pull --ff-only origin trabajo/[MI_NOMBRE_SIN_ESPACIOS]
+git pull --ff-only origin trabajo/ivanna
 
 # 4. Incorporar los cambios integrados en desarrollo mediante merge commit
 git merge origin/desarrollo
@@ -102,7 +99,7 @@ git commit -m "tipo(alcance): descripción breve y clara del cambio"
 
 ### 3.5. Al terminar cada sesión: subir cambios a la rama personal
 ```powershell
-git push origin trabajo/[MI_NOMBRE_SIN_ESPACIOS]
+git push origin trabajo/ivanna
 ```
 
 ### 3.6. Resolver conflictos sin sobrescribir el trabajo del compañero
@@ -129,15 +126,15 @@ git commit -m "merge: integrar origin/desarrollo resolviendo conflicto en <archi
 ### 3.7. Abrir y revisar Pull Requests (`trabajo/*` → `desarrollo`)
 1. Asegúrate de haber incorporado `origin/desarrollo` en tu rama personal y haber subido tus cambios (`git push`).
 2. En GitHub, abre una **Pull Request**:
-   - **Base**: `desarrollo` ← **Compare**: `trabajo/[MI_NOMBRE_SIN_ESPACIOS]`
+   - **Base**: `desarrollo` ← **Compare**: `trabajo/ivanna` (o `trabajo/mateo`)
 3. Completa todos los apartados de la plantilla `.github/pull_request_template.md` y asigna a tu compañero como **Reviewer**.
 4. **Cómo revisar la PR del compañero localmente en PowerShell**:
    ```powershell
    git fetch origin
-   git checkout trabajo/[NOMBRE_COMPANERO_SIN_ESPACIOS]
-   git pull origin trabajo/[NOMBRE_COMPANERO_SIN_ESPACIOS]
+   git checkout trabajo/mateo
+   git pull origin trabajo/mateo
    # Ejecutar comprobaciones locales (por ejemplo, validar compose.yaml o probar la funcionalidad)
-   git checkout trabajo/[MI_NOMBRE_SIN_ESPACIOS]
+   git checkout trabajo/ivanna
    ```
 5. Si todo es correcto y los checks de CI están en verde, aprueba la PR en GitHub y pulsa **Merge pull request** (**Create a merge commit**). **No elimines la rama**.
 
@@ -145,10 +142,10 @@ git commit -m "merge: integrar origin/desarrollo resolviendo conflicto en <archi
 Cuando una PR (tuya o del compañero) se haya integrado en `desarrollo`:
 
 ```powershell
-git checkout trabajo/[MI_NOMBRE_SIN_ESPACIOS]
+git checkout trabajo/ivanna
 git fetch origin
 git merge origin/desarrollo
-git push origin trabajo/[MI_NOMBRE_SIN_ESPACIOS]
+git push origin trabajo/ivanna
 ```
 
 ### 3.9. Paso a `main` y etiquetado de una versión estable
@@ -161,7 +158,7 @@ Cuando `desarrollo` alcance un hito estable y verificado conjuntamente (cada 1�
    git pull --ff-only origin main
    git tag -a v0.1.0 -m "Hito 1: estructura base y entorno PostgreSQL reproducible"
    git push origin v0.1.0
-   git checkout trabajo/[MI_NOMBRE_SIN_ESPACIOS]
+   git checkout trabajo/ivanna
    ```
 
 ---
