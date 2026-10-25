@@ -1,0 +1,140 @@
+# =============================================================================
+# VulnFollowUp - Reglas de exclusión de Git (.gitignore)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. Variables de entorno y configuración local de conexión
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+config.local.json
+db.local.properties
+
+# -----------------------------------------------------------------------------
+# 2. Credenciales, claves privadas, tokens y certificados
+# -----------------------------------------------------------------------------
+*.pem
+*.key
+*.p12
+*.pfx
+*.pkcs12
+*.crt
+*.cer
+*.der
+*.csr
+*.secret
+secrets.json
+secrets.yml
+secrets.properties
+credentials.json
+service-account*.json
+*.token
+
+# -----------------------------------------------------------------------------
+# 3. Datos locales de PostgreSQL y volcados no versionables
+# (Las migraciones y seeds en database/ sí se versionan)
+# -----------------------------------------------------------------------------
+pgdata/
+postgres-data/
+.postgres/
+*.dump
+*.backup
+*.sql.gz
+!database/migrations/**
+!database/seeds/**
+
+# -----------------------------------------------------------------------------
+# 4. Backend Java (Maven / Gradle)
+# -----------------------------------------------------------------------------
+target/
+build/
+out/
+.gradle/
+.mvn/timing.properties
+dependency-reduced-pom.xml
+hs_err_pid*
+replay_pid*
+
+# Conservar explícitamente los wrappers de construcción cuando se incorporen
+!.mvn/wrapper/maven-wrapper.jar
+!gradle/wrapper/gradle-wrapper.jar
+!mvnw
+!mvnw.cmd
+!gradlew
+!gradlew.bat
+
+# -----------------------------------------------------------------------------
+# 5. Frontend Angular / Ionic / Node.js / TypeScript
+# -----------------------------------------------------------------------------
+node_modules/
+.angular/
+.ionic/
+.npm/
+.eslintcache
+dist/
+www/
+coverage/
+*.tsbuildinfo
+
+# Conservar explícitamente lockfiles para reproducibilidad
+!package-lock.json
+!npm-shrinkwrap.json
+!pnpm-lock.yaml
+!yarn.lock
+
+# -----------------------------------------------------------------------------
+# 6. Android y firma de aplicaciones
+# -----------------------------------------------------------------------------
+*.jks
+*.keystore
+keystore.properties
+local.properties
+google-services.json
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# -----------------------------------------------------------------------------
+# 7. Entornos de desarrollo (IDEs) y editores
+# -----------------------------------------------------------------------------
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+.fleet/
+*.suo
+*.user
+*.sln.docstates
+
+# -----------------------------------------------------------------------------
+# 8. Logs, cachés y archivos temporales del sistema operativo
+# -----------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

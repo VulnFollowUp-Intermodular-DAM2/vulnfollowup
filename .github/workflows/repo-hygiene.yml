@@ -1,0 +1,91 @@
+# =============================================================================
+# VulnFollowUp - Verificación de Higiene y Configuración Base del Repositorio
+# =============================================================================
+# Seguridad de GitHub Actions aplicada:
+# - Permisos mínimos globales: contents: read.
+# - Sin uso de pull_request_target ni exposición de secretos.
+# - Acción oficial actions/checkout fijada por hash SHA completo verificable.
+# - Comprobaciones reales adaptadas al estado actual del repositorio.
+# =============================================================================
+
+name: Repository Hygiene & Compose Validation
+
+on:
+  push:
+    branches:
+      - main
+      - desarrollo
+  pull_request:
+    branches:
+      - main
+      - desarrollo
+
+permissions:
+  contents: read
+
+jobs:
+  validate-repository:
+    name: Validate Structure, Secret Exclusions & Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Check that no forbidden local or secret files are tracked
+        run: |
+          set -euo pipefail
+          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)\.env($|\.(?!example$))|\.(pem|key|p12|pfx|jks|keystore|dump)$|(^|/)local\.properties$|(^|/)application-local\.' || true)
+          if [ -n "$FORBIDDEN_FILES" ]; then
+            echo "::error::Se han detectado archivos sensibles o locales versionados en Git:"
+            echo "$FORBIDDEN_FILES"
+            exit 1
+          fi
+          echo "OK: Ningún archivo sensible o local prohibido está versionado."
+
+      - name: Verify required baseline files exist
+        run: |
+          set -euo pipefail
+          REQUIRED_FILES=(
+            "README.md"
+            "CONTRIBUTING.md"
+            "SECURITY.md"
+            ".gitignore"
+            ".gitattributes"
+            ".editorconfig"
+            ".env.example"
+            "compose.yaml"
+            ".github/pull_request_template.md"
+            "docs/planning/weekly-workflow.md"
+            "docs/planning/ai-usage.md"
+            "docs/architecture/decisions.md"
+          )
+          for file in "${REQUIRED_FILES[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "::error::Falta el archivo obligatorio: $file"
+              exit 1
+            fi
+          done
+          echo "OK: Todos los archivos base requeridos están presentes."
+
+      - name: Validate compose.yaml syntax and security constraints
+        run: |
+          set -euo pipefail
+          # 1. Comprobar que no se utiliza la etiqueta ':latest'
+          if grep -Eq 'image:.*:latest' compose.yaml; then
+            echo "::error::compose.yaml no debe usar la etiqueta ':latest'."
+            exit 1
+          fi
+
+          # 2. Comprobar que el puerto se publica únicamente en 127.0.0.1
+          if ! grep -Eq '127\.0\.0\.1:\$\{POSTGRES_PORT' compose.yaml; then
+            echo "::error::El puerto de PostgreSQL debe publicarse exclusivamente en 127.0.0.1."
+            exit 1
+          fi
+
+          # 3. Validar interpolación de compose.yaml usando la plantilla .env.example
+          docker compose --env-file .env.example config --quiet
+          echo "OK: compose.yaml es sintácticamente válido y cumple las restricciones de seguridad."
