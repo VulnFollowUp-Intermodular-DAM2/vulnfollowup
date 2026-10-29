@@ -1,0 +1,110 @@
+[
+  {
+    "nombre": "HostingSur S.L.",
+    "cif_nif": "B-98765432",
+    "email_contacto": "contacto@hostingsur.ejemplo.es",
+    "telefono_contacto": "+34 954 112 233",
+    "criticidad": "ALTA",
+    "activo": true,
+    "contratos": [
+      {
+        "codigo_referencia": "CTR-2025-HOST-001",
+        "descripcion": "Alojamiento Cloud API de pagos - Revisión DORA programada para marzo",
+        "fecha_inicio": "2025-03-01",
+        "fecha_fin": "2027-03-31",
+        "nivel_sla": "24x7 99.95% - Alta Disponibilidad Tier III",
+        "activo": true
+      }
+    ]
+  },
+  {
+    "nombre": "CloudSecure Iberia S.A.",
+    "cif_nif": "A-12345678",
+    "email_contacto": "soporte@cloudsecure-iberia.ejemplo.es",
+    "telefono_contacto": "+34 912 345 678",
+    "criticidad": "ALTA",
+    "activo": true,
+    "contratos": [
+      {
+        "codigo_referencia": "CTR-2024-CSEC-002",
+        "descripcion": "Servicios cloud preproducción - ALERTA DORA: Revisión y contrato vencidos (Proveedor en riesgo)",
+        "fecha_inicio": "2024-01-15",
+        "fecha_fin": "2026-02-28",
+        "nivel_sla": "8x5 Soporte Básico (Caducado)",
+        "activo": true
+      }
+    ]
+  },
+  {
+    "nombre": "CoreBanking Solutions España S.L.",
+    "cif_nif": "B-87654321",
+    "email_contacto": "core@corebanking-solutions.ejemplo.es",
+    "telefono_contacto": "+34 933 456 789",
+    "criticidad": "CRITICA",
+    "activo": true,
+    "contratos": [
+      {
+        "codigo_referencia": "CTR-2025-CORE-003",
+        "descripcion": "Soporte L3 y mantenimiento del motor transaccional bancario",
+        "fecha_inicio": "2025-01-01",
+        "fecha_fin": "2027-12-31",
+        "nivel_sla": "24x7 99.99% Misión Crítica - Respuesta < 15 min",
+        "activo": true
+      }
+    ]
+  },
+  {
+    "nombre": "PayNet Gateway Services B.V.",
+    "cif_nif": "N-45678901",
+    "email_contacto": "compliance@paynet-gateway.ejemplo.nl",
+    "telefono_contacto": "+31 20 123 4567",
+    "criticidad": "CRITICA",
+    "activo": true,
+    "contratos": [
+      {
+        "codigo_referencia": "CTR-2025-PAYN-004",
+        "descripcion": "Enrutamiento transaccional Bizum, SEPA Instant y transferencias bancarias",
+        "fecha_inicio": "2025-06-01",
+        "fecha_fin": "2027-05-31",
+        "nivel_sla": "24x7 99.99% Transaccional - RPO 0 / RTO < 5 min",
+        "activo": true
+      }
+    ]
+  },
+  {
+    "nombre": "Securitas Cyber Defense S.A.",
+    "cif_nif": "A-56789012",
+    "email_contacto": "soc@securitas-cyber.ejemplo.es",
+    "telefono_contacto": "+34 911 223 344",
+    "criticidad": "MEDIA",
+    "activo": true,
+    "contratos": [
+      {
+        "codigo_referencia": "CTR-2025-SCYD-005",
+        "descripcion": "Mantenimiento preventivo firewall perimetral y monitorización de eventos",
+        "fecha_inicio": "2025-09-01",
+        "fecha_fin": "2026-12-31",
+        "nivel_sla": "24x7 SOC Nivel 1 - SLA 99.9%",
+        "activo": true
+      }
+    ]
+  },
+  {
+    "nombre": "Datacenter Madrid Sur S.A.",
+    "cif_nif": "A-67890123",
+    "email_contacto": "infra@datacentermadrid.ejemplo.es",
+    "telefono_contacto": "+34 910 887 766",
+    "criticidad": "BAJA",
+    "activo": true,
+    "contratos": [
+      {
+        "codigo_referencia": "CTR-2025-DCMS-006",
+        "descripcion": "Coubicación física, climatización y doble acometida para bases de datos",
+        "fecha_inicio": "2025-01-10",
+        "fecha_fin": "2028-01-09",
+        "nivel_sla": "24x7 Tier IV - Disponibilidad 99.995%",
+        "activo": true
+      }
+    ]
+  }
+]
