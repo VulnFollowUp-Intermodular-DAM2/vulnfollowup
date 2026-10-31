@@ -1,0 +1,92 @@
+[
+  {
+    "cve_id": "VFU-TX-0001",
+    "titulo": "Registro válido previo 1: Desbordamiento en microservicio de auditoría",
+    "descripcion": "Registro sintético válido inicial para verificar persistencia temporal antes del fallo transaccional.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 9.8,
+    "severidad": "CRITICA",
+    "publicada_en": "2026-03-01"
+  },
+  {
+    "cve_id": "VFU-TX-0002",
+    "titulo": "Registro válido previo 2: Corrupción de memoria en driver criptográfico",
+    "descripcion": "Segundo registro válido conforme al estándar CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 8.4,
+    "severidad": "ALTA",
+    "publicada_en": "2026-03-02"
+  },
+  {
+    "cve_id": "VFU-TX-0003",
+    "titulo": "Registro válido previo 3: Retardo inducido en pasarela de mensajería",
+    "descripcion": "Tercer registro válido de severidad media.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L",
+    "puntuacion_cvss": 5.4,
+    "severidad": "MEDIA",
+    "publicada_en": "2026-03-03"
+  },
+  {
+    "cve_id": "VFU-TX-0004",
+    "titulo": "Registro válido previo 4: Exposición de cabecera interna en staging",
+    "descripcion": "Cuarto registro válido de severidad baja.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:N/AC:H/AT:P/PR:H/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 2.3,
+    "severidad": "BAJA",
+    "publicada_en": "2026-03-04"
+  },
+  {
+    "cve_id": "VFU-ERR-0001",
+    "titulo": "ERROR INTENCIONADO 1: Versión 4.0 declarada con vector de CVSS 3.1",
+    "descripcion": "Violación intencionada de coherencia entre versión declarada y vector para disparar excepción en el parser.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 9.8,
+    "severidad": "CRITICA",
+    "publicada_en": "2026-03-05"
+  },
+  {
+    "cve_id": "VFU-ERR-0002",
+    "titulo": "ERROR INTENCIONADO 2: Incoherencia de severidad (Severidad BAJA con puntuación 9.8)",
+    "descripcion": "Violación intencionada de regla de negocio: una puntuación de 9.8 debe ser CRITICA, nunca BAJA.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 9.8,
+    "severidad": "BAJA",
+    "publicada_en": "2026-03-06"
+  },
+  {
+    "cve_id": "VFU-ERR-0003",
+    "titulo": "ERROR INTENCIONADO 3: Puntuación CVSS fuera de rango superior (14.5 > 10.0)",
+    "descripcion": "Violación de restricción CHECK en base de datos (chk_vulnerabilidades_cvss_rango) para forzar rollback SQL.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 14.5,
+    "severidad": "CRITICA",
+    "publicada_en": "2026-03-07"
+  },
+  {
+    "cve_id": "VFU-ERR-0004",
+    "titulo": "ERROR INTENCIONADO 4: Puntuación CVSS fuera de rango inferior (-2.0 < 0.0)",
+    "descripcion": "Violación de límite inferior que debe ser interceptado por la transacción.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+    "puntuacion_cvss": -2.0,
+    "severidad": "INFORMATIVA",
+    "publicada_en": "2026-03-08"
+  },
+  {
+    "cve_id": "VFU-ERR-0005",
+    "titulo": null,
+    "descripcion": "Violación intencionada de campo obligatorio NOT NULL en titulo.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "puntuacion_cvss": 3.5,
+    "severidad": "BAJA",
+    "publicada_en": "2026-03-09"
+  }
+]

@@ -105,7 +105,21 @@ docker inspect --format='{{json .State.Health}}' vulnfollowup-postgres
 ```
 Wait until the status reports `(healthy)`. The database port is bound strictly to `127.0.0.1:${POSTGRES_PORT}` (`127.0.0.1:5432` by default) and is not accessible from external networks.
 
-### Step 4: Stop the service (normal daily shutdown)
+### Step 4: Seed the database with test data (CU1)
+To populate or re-seed the local database idempotently with synthetic test accounts, ICT providers (DORA), assets, findings, and remediation records:
+
+```powershell
+.\database\seed.ps1
+```
+
+Or on Linux / macOS:
+```bash
+./database/seed.sh
+```
+
+All test credentials and BCrypt hashes are documented in [`database/seeds/README.md`](./database/seeds/README.md).
+
+### Step 5: Stop the service (normal daily shutdown)
 ```powershell
 docker compose stop
 # Or to stop and remove the container while keeping the persistent volume:
