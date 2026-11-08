@@ -23,7 +23,7 @@
         <hikaricp.version>5.1.0</hikaricp.version>
         <dotenv.version>3.0.0</dotenv.version>
         <jbcrypt.version>0.4</jbcrypt.version>
-        <slf4j.version>1.7.36d</slf4j.version>
+        <slf4j.version>1.7.36</slf4j.version>
     </properties>
 
     <dependencies>
