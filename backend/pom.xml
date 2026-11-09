@@ -20,10 +20,10 @@
     <description>Servidor API y capa de persistencia JDBC para VulnFollowUp</description>
 
     <properties>
-        <!-- Versión de Java estándar LTS para máxima compatibilidad -->
-        <java.version>17</java.version>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <!-- Versión de Java 25 utilizada en clase -->
+        <java.version>25</java.version>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Versiones fijadas de dependencias para reproducibilidad -->
@@ -74,12 +74,13 @@
 
     <build>
         <plugins>
-            <!-- Plugin de compilación Java 17 -->
+            <!-- Plugin de compilación Java 25 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
                 <configuration>
-                    <release>17</release>
+                    <release>25</release>
                 </configuration>
             </plugin>
 
