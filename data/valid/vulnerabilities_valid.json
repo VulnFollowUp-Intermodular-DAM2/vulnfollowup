@@ -1,0 +1,242 @@
+[
+  {
+    "cve_id": "VFU-0012",
+    "titulo": "Bypass de autenticación y ejecución remota en microservicio de pagos",
+    "descripcion": "Fallo crítico en la validación de firmas JWT y sanitización de parámetros REST en el endpoint /api/v1/payments/process que permite ejecución remota de código (RCE).",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 9.8,
+    "severidad": "CRITICA",
+    "publicada_en": "2026-01-15"
+  },
+  {
+    "cve_id": "CVE-2024-3094",
+    "titulo": "Inyección de código malicioso en biblioteca de compresión liblzma / XZ",
+    "descripcion": "Puerta trasera maliciosa interceptando funciones SSH y permitiendo omisión de autenticación remota en sistemas Linux basados en paquetes comprometidos.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "puntuacion_cvss": 10.0,
+    "severidad": "CRITICA",
+    "publicada_en": "2024-03-29"
+  },
+  {
+    "cve_id": "CVE-2024-21413",
+    "titulo": "Ejecución remota de código en manejador de hipervínculos de cliente de correo",
+    "descripcion": "Omisión de la vista protegida al interpretar esquemas de URI file: con caracteres especiales, permitiendo la fuga de hashes NTLM y ejecución de código.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 9.8,
+    "severidad": "CRITICA",
+    "publicada_en": "2024-02-13"
+  },
+  {
+    "cve_id": "CVE-2023-38545",
+    "titulo": "Desbordamiento de memoria dinámica (heap) en protocolo SOCKS5 en libcurl",
+    "descripcion": "Desbordamiento al resolver nombres de host mayores a 255 bytes cuando la conexión curl delega la resolución al proxy SOCKS5.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 9.8,
+    "severidad": "CRITICA",
+    "publicada_en": "2023-10-11"
+  },
+  {
+    "cve_id": "VFU-2026-0001",
+    "titulo": "Inyección de comandos remotos en controlador de orquestación de contenedores",
+    "descripcion": "Ejecución de binarios arbitrarios a través del socket de gestión administrativa sin autenticación previa mediante CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+    "puntuacion_cvss": 10.0,
+    "severidad": "CRITICA",
+    "publicada_en": "2026-02-10"
+  },
+  {
+    "cve_id": "VFU-2026-0002",
+    "titulo": "Sobrescritura de memoria y elevación de privilegios en agente de seguridad",
+    "descripcion": "Desbordamiento en el canal IPC local del servicio de monitorización perimetral evaluado bajo estándar CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 9.3,
+    "severidad": "CRITICA",
+    "publicada_en": "2026-02-18"
+  },
+  {
+    "cve_id": "CVE-2023-44487",
+    "titulo": "Denegación de servicio distribuida por Rapid Reset en protocolo HTTP/2",
+    "descripcion": "Saturación de recursos en servidores web y proxies inversos mediante ráfagas continuas de tramas HEADERS seguidas inmediatamente por tramas RST_STREAM.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "puntuacion_cvss": 7.5,
+    "severidad": "ALTA",
+    "publicada_en": "2023-10-10"
+  },
+  {
+    "cve_id": "CVE-2024-21626",
+    "titulo": "Fuga de descriptores de archivo en runc que permite escape de contenedor",
+    "descripcion": "Descriptores de archivo internos del host sin flag O_CLOEXEC permiten a un contenedor malicioso sobrescribir binarios del nodo anfitrión.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H",
+    "puntuacion_cvss": 8.6,
+    "severidad": "ALTA",
+    "publicada_en": "2024-01-31"
+  },
+  {
+    "cve_id": "CVE-2023-38606",
+    "titulo": "Escalada local de privilegios por modificación de registros de memoria del kernel",
+    "descripcion": "Fallo de validación en llamadas al sistema que permite a atacantes locales con permisos reducidos modificar memoria del kernel con privilegios de root.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 7.8,
+    "severidad": "ALTA",
+    "publicada_en": "2023-07-24"
+  },
+  {
+    "cve_id": "CVE-2023-4863",
+    "titulo": "Desbordamiento de búfer en decodificador WebP (libwebp)",
+    "descripcion": "Desbordamiento de búfer en heap al procesar imágenes WebP malformadas que permite ejecución arbitraria.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 8.8,
+    "severidad": "ALTA",
+    "publicada_en": "2023-09-12"
+  },
+  {
+    "cve_id": "CVE-2024-23897",
+    "titulo": "Lectura arbitraria de ficheros en servidor de integración mediante parser CLI",
+    "descripcion": "Procesamiento no sanitizado de argumentos @ en la línea de comandos de Jenkins que permite extraer claves criptográficas y credenciales de despliegue.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H",
+    "puntuacion_cvss": 8.8,
+    "severidad": "ALTA",
+    "publicada_en": "2024-01-24"
+  },
+  {
+    "cve_id": "VFU-2026-0003",
+    "titulo": "Exfiltración de claves de cifrado en caché Redis expuesta",
+    "descripcion": "Lectura no autorizada de tokens de sesión y claves maestras mediante peticiones suscritas malformadas bajo CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 8.5,
+    "severidad": "ALTA",
+    "publicada_en": "2026-03-01"
+  },
+  {
+    "cve_id": "VFU-2026-0004",
+    "titulo": "Manipulación de rutas de enrutamiento BGP en switch adyacente",
+    "descripcion": "Inyección de prefijos de red inválidos que desvía tráfico financiero en la red local bajo evaluación CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 7.1,
+    "severidad": "ALTA",
+    "publicada_en": "2026-03-05"
+  },
+  {
+    "cve_id": "CVE-2024-22243",
+    "titulo": "Validación inconsistente de URLs en UriComponentsBuilder de Spring",
+    "descripcion": "Procesamiento ambiguo de caracteres en la autoridad de la URL que puede derivar en redirecciones abiertas no confiables o ataques SSRF.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+    "puntuacion_cvss": 4.7,
+    "severidad": "MEDIA",
+    "publicada_en": "2024-02-22"
+  },
+  {
+    "cve_id": "CVE-2024-27351",
+    "titulo": "Consumo excesivo de ciclos de CPU por Regex catastrófico en Django",
+    "descripcion": "Evaluación no lineal de expresiones regulares en validadores de formularios que permite provocar una condición de denegación de servicio sostenida.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+    "puntuacion_cvss": 5.3,
+    "severidad": "MEDIA",
+    "publicada_en": "2024-03-04"
+  },
+  {
+    "cve_id": "CVE-2023-26136",
+    "titulo": "Contaminación de prototipo de objeto en biblioteca tough-cookie",
+    "descripcion": "Inyección de propiedades reservadas en objetos JSON al serializar cookies HTTP procedentes de terceros.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+    "puntuacion_cvss": 6.5,
+    "severidad": "MEDIA",
+    "publicada_en": "2023-07-01"
+  },
+  {
+    "cve_id": "VFU-2026-0005",
+    "titulo": "Fuga parcial de metadatos de usuario en cabeceras de depuración",
+    "descripcion": "Inclusión de identificadores internos de cliente en respuestas HTTP 500 bajo estándar CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 6.3,
+    "severidad": "MEDIA",
+    "publicada_en": "2026-03-12"
+  },
+  {
+    "cve_id": "VFU-2026-0006",
+    "titulo": "Bloqueo por contención de hilos en cola de eventos interna",
+    "descripcion": "Retardo acumulativo en la sincronización de bitácoras de auditoría bajo CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 4.8,
+    "severidad": "MEDIA",
+    "publicada_en": "2026-03-15"
+  },
+  {
+    "cve_id": "CVE-2024-0001",
+    "titulo": "Divulgación de cabeceras de versión del servidor web y módulos instalados",
+    "descripcion": "Respuestas HTTP con cabeceras Server y X-Powered-By detalladas que facilitan la fase de reconocimiento a potenciales atacantes.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "puntuacion_cvss": 3.7,
+    "severidad": "BAJA",
+    "publicada_en": "2024-01-05"
+  },
+  {
+    "cve_id": "CVE-2023-45853",
+    "titulo": "Desbordamiento de entero en descompresión de archivos zip heredados",
+    "descripcion": "Requiere interacción voluntaria del usuario abriendo un archivo comprimido especialmente manipulado en utilidades de respaldo secundarias.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:N/I:N/A:L",
+    "puntuacion_cvss": 2.5,
+    "severidad": "BAJA",
+    "publicada_en": "2023-10-14"
+  },
+  {
+    "cve_id": "VFU-2026-0007",
+    "titulo": "Lectura no sincronizada de marca temporal en log local de consola",
+    "descripcion": "Condición de carrera no explotable para corrupción de memoria pero con desalineación menor de marcas horarias bajo CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:L/AC:H/AT:P/PR:H/UI:R/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 1.8,
+    "severidad": "BAJA",
+    "publicada_en": "2026-03-20"
+  },
+  {
+    "cve_id": "VFU-2026-0008",
+    "titulo": "Acceso físico no autenticado al puerto serie de depuración de rack",
+    "descripcion": "Requiere acceso presencial físico al rack protegido del centro de datos sin posibilidad de acceso remoto bajo CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 2.1,
+    "severidad": "BAJA",
+    "publicada_en": "2026-03-22"
+  },
+  {
+    "cve_id": "VFU-INFO-001",
+    "titulo": "Verificación de configuración de cifrado en tránsito TLS 1.3 y HSTS",
+    "descripcion": "Comprobación rutinaria de cumplimiento de directrices DORA: todos los canales de pago y banca online aplican suites criptográficas robustas.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+    "puntuacion_cvss": 0.0,
+    "severidad": "INFORMATIVA",
+    "publicada_en": "2026-01-01"
+  },
+  {
+    "cve_id": "VFU-INFO-002",
+    "titulo": "Auditoría de cumplimiento de rotación de certificados intermedios PKI",
+    "descripcion": "Registro informativo que constata la renovación anticipada de certificados X.509 conforme al marco regulatorio DORA bajo CVSS v4.0.",
+    "version_cvss": "4.0",
+    "vector_cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N",
+    "puntuacion_cvss": 0.0,
+    "severidad": "INFORMATIVA",
+    "publicada_en": "2026-01-15"
+  }
+]

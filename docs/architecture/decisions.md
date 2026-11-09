@@ -44,14 +44,17 @@ Este documento recoge las decisiones técnicas tomadas (y las pendientes de conf
 
 ---
 
-## ADR-004: Tecnología de Persistencia en Java (JDBC vs JPA)
+## ADR-004: Tecnología de Persistencia en Java (JDBC)
 
-- **Estado**: Pendiente de decisión.
+- **Estado**: Aprobada.
 - **Contexto**: El backend Java debe persistir y consultar activos, vulnerabilidades, CVSS, hallazgos, remediaciones, proveedores TIC, contratos y registros de auditoría en PostgreSQL.
-- **Opciones en evaluación**:
-  1. **JDBC (con pool de conexiones como HikariCP y patrón DAO)**: Control total del SQL, alineación directa con conocimientos de Acceso a Datos y depuración explícita de consultas complejas.
-  2. **JPA / Hibernate**: Mapeo objeto-relacional declarativo y reducción de código repetitivo en operaciones CRUD estándar, o enfoque mixto (JDBC + JPA según módulo).
-- **Próximo paso**: Confirmar la elección conforme a los requisitos del módulo de **Acceso a Datos (AD)** y actualizar este registro antes de implementar la capa de persistencia.
+- **Decisión**:
+  - Se utilizará **JDBC estándar** junto con un pool de conexiones de alto rendimiento (**HikariCP**) y el patrón de diseño **DAO (Data Access Object)**.
+  - Todas las consultas SQL estarán escritas y controladas explícitamente mediante `PreparedStatement` para garantizar protección absoluta contra inyecciones SQL (*SQL Injection*).
+- **Justificación**:
+  - Máxima alineación con los contenidos y competencias evaluadas en el módulo de **Acceso a Datos (AD)** de 2º de DAM.
+  - Control granular sobre las transacciones, concurrencia y consultas complejas de agregación (por ejemplo, cálculo de severidad CVSS y hallazgos).
+  - Mayor transparencia y facilidad de depuración frente a la complejidad de JPA/Hibernate.
 
 ---
 
