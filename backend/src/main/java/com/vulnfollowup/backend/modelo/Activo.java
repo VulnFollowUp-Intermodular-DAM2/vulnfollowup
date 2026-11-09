@@ -3,29 +3,62 @@ package com.vulnfollowup.backend.modelo;
 import java.time.OffsetDateTime;
 
 /**
- * Modelo POJO que representa la entidad 'activos' en PostgreSQL.
- * Mapea los atributos de la tabla creada en V002__create_activos_proveedores_contratos.sql.
+ * Clase POJO (Plain Old Java Object) que representa la tabla 'activos' de la BBDD.
+ *
+ * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
+ * - Esta clase actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
+ * - El DAO (ActivoDaoJdbcImpl) lee las filas de PostgreSQL con un ResultSet y rellena
+ *   objetos de esta clase para enviarlos a los controladores REST y a las vistas.
  */
 public class Activo {
 
+    //1. Atributos que reflejan las columnas de la tabla 'activos' de PostgreSQL
+
+    //clave primaria autoincremental de 64 bits (bigserial en PostgreSQL)
     private Long id;
+
+    //nombre descriptivo del activo a proteger
     private String nombre;
+
+    //codigo de inventario unico corporativo (ej. ACT-PAY-001)
     private String codigoInventario;
+
+    //tipo de activo tecnologico (SERVIDOR, ESTACION_TRABAJO, DISPOSITIVO_RED, BASE_DATOS, APLICACION_WEB, etc.)
     private String tipoActivo;
+
+    //direccion IP (tipo INET en PostgreSQL, gestionado como String en Java)
     private String direccionIp;
+
+    //nombre de dominio completo (FQDN)
     private String fqdn;
+
+    //ubicacion fisica (datacenter, sala SOC) o logica (cloud VPC, nodo)
     private String ubicacion;
+
+    //criticidad del activo para la organizacion (BAJA, MEDIA, ALTA, CRITICA)
     private String criticidad;
+
+    //clave foranea hacia usuarios (responsable tecnico asignado)
     private Long responsableId;
+
+    //clave foranea hacia proveedores TIC (proveedor externo responsable)
     private Integer proveedorId;
+
+    //clave foranea hacia contratos (acuerdo SLA asociado)
     private Integer contratoId;
+
+    //estado del activo (activo o dado de baja)
     private boolean activo;
+
+    //marcas de tiempo de auditoria
     private OffsetDateTime creadoEn;
     private OffsetDateTime actualizadoEn;
 
+    //Constructor vacio, para rellenar con los metodos set cuando se lee el resultado desde la BBDD
     public Activo() {
     }
 
+    //Constructor con parametros, para crear un nuevo activo en Java antes de insertarlo en PostgreSQL
     public Activo(String nombre, String codigoInventario, String tipoActivo, String direccionIp,
                   String fqdn, String ubicacion, String criticidad, Long responsableId,
                   Integer proveedorId, Integer contratoId) {
@@ -39,8 +72,10 @@ public class Activo {
         this.responsableId = responsableId;
         this.proveedorId = proveedorId;
         this.contratoId = contratoId;
-        this.activo = true;
+        this.activo = true; //todos por defecto nacen activos
     }
+
+    //Getters y setters
 
     public Long getId() {
         return id;

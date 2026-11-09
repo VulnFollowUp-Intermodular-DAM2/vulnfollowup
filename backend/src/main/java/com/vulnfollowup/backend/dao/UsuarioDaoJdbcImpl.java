@@ -17,6 +17,7 @@ import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 
+//@Repository permite que Spring Boot reconozca esta clase como componente de persistencia para inyeccion de dependencias
 @Repository
 public class UsuarioDaoJdbcImpl implements UsuarioDao {
 

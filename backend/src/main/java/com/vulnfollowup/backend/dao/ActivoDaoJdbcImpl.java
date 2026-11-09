@@ -1,5 +1,8 @@
 package com.vulnfollowup.backend.dao;
 
+//Implementacion JDBC del patron DAO para la entidad activo
+//Utiliza PreparedStatement y ResultSet conectados al pool de HikariCP
+
 import com.vulnfollowup.backend.conexion.DatabaseConnection;
 import com.vulnfollowup.backend.modelo.Activo;
 import org.slf4j.Logger;
@@ -21,6 +24,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
 
     private static final Logger log = LoggerFactory.getLogger(ActivoDaoJdbcImpl.class);
 
+    //Consulta base reutilizable: se utiliza host(direccion_ip) para convertir limpiamente el tipo nativo INET a texto
     private static final String SQL_SELECT_BASE = """
             SELECT id, nombre, codigo_inventario, tipo_activo,
                    host(direccion_ip) AS direccion_ip, fqdn, ubicacion, criticidad,
@@ -28,14 +32,19 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
             FROM activos
             """;
 
+    //Consulta para obtener todos los activos del inventario ordenados ascendentemente por ID
     private static final String SQL_FIND_ALL = SQL_SELECT_BASE + " ORDER BY id ASC";
 
+    //Consulta para buscar un activo por su clave primaria ID
     private static final String SQL_FIND_BY_ID = SQL_SELECT_BASE + " WHERE id = ?";
 
+    //Consulta para buscar un activo por su codigo unico corporativo de inventario
     private static final String SQL_FIND_BY_CODIGO = SQL_SELECT_BASE + " WHERE codigo_inventario = ?";
 
+    //Consulta para filtrar activos por su clasificacion de criticidad
     private static final String SQL_FIND_BY_CRITICIDAD = SQL_SELECT_BASE + " WHERE criticidad = ? ORDER BY id ASC";
 
+    //Sentencia SQL para insertar un activo nuevo (usa casteo ?::inet para PostgreSQL y clausula RETURNING)
     private static final String SQL_INSERT = """
             INSERT INTO activos (nombre, codigo_inventario, tipo_activo, direccion_ip, fqdn,
                                  ubicacion, criticidad, responsable_id, proveedor_id, contrato_id, activo)
@@ -43,6 +52,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
             RETURNING id, creado_en, actualizado_en
             """;
 
+    //Sentencia SQL para actualizar un activo existente modificando sus campos y refrescando 'actualizado_en'
     private static final String SQL_UPDATE = """
             UPDATE activos
             SET nombre = ?, codigo_inventario = ?, tipo_activo = ?, direccion_ip = ?::inet,
@@ -55,10 +65,12 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
     @Override
     public List<Activo> findAll() {
         List<Activo> lista = new ArrayList<>();
+        //try-with-resources: asegura el cierre automatico de conexion, consulta y resultado
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_ALL);
              ResultSet rs = pstmt.executeQuery()) {
 
+            //Iteramos sobre cada fila devuelta por PostgreSQL y la mapeamos a un objeto Activo
             while (rs.next()) {
                 lista.add(mapearActivo(rs));
             }
@@ -71,12 +83,14 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
 
     @Override
     public Optional<Activo> findById(Long id) {
+        //Validacion defensiva previa para evitar consultas innecesarias con ID nulo
         if (id == null) {
             return Optional.empty();
         }
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ID)) {
 
+            //Rellenamos el ? numero 1 con el ID solicitado
             pstmt.setLong(1, id);
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
@@ -92,12 +106,14 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
 
     @Override
     public Optional<Activo> findByCodigoInventario(String codigoInventario) {
+        //Validacion del codigo de inventario
         if (codigoInventario == null || codigoInventario.isBlank()) {
             return Optional.empty();
         }
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_CODIGO)) {
 
+            //Rellenamos el parametro de busqueda
             pstmt.setString(1, codigoInventario);
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
@@ -105,8 +121,8 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
                 }
             }
         } catch (SQLException e) {
-            log.error("Error SQL al buscar activo por código de inventario: {}", codigoInventario, e);
-            throw new RuntimeException("Error al buscar activo por código de inventario", e);
+            log.error("Error SQL al buscar activo por codigo de inventario: {}", codigoInventario, e);
+            throw new RuntimeException("Error al buscar activo por codigo de inventario", e);
         }
         return Optional.empty();
     }
@@ -120,6 +136,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_CRITICIDAD)) {
 
+            //Filtro por nivel de criticidad (ej. ALTA, CRITICA)
             pstmt.setString(1, criticidad);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
@@ -140,6 +157,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         }
 
         try (Connection conn = DatabaseConnection.getConnection()) {
+            //Caso 1: Si no tiene ID asignado, ejecutamos INSERT y recuperamos id y marcas temporales
             if (activo.getId() == null) {
                 try (PreparedStatement pstmt = conn.prepareStatement(SQL_INSERT)) {
                     setPstmtParametros(pstmt, activo);
@@ -152,6 +170,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
                     }
                 }
             } else {
+                //Caso 2: Si ya tiene ID, ejecutamos UPDATE y recuperamos la fecha de actualizacion
                 try (PreparedStatement pstmt = conn.prepareStatement(SQL_UPDATE)) {
                     setPstmtParametros(pstmt, activo);
                     pstmt.setLong(12, activo.getId());
@@ -169,11 +188,13 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         }
     }
 
+    //metodo auxiliar para setear los parametros del PreparedStatement gestionando nulos en foreign keys y direccion IP
     private void setPstmtParametros(PreparedStatement pstmt, Activo activo) throws SQLException {
         pstmt.setString(1, activo.getNombre());
         pstmt.setString(2, activo.getCodigoInventario());
         pstmt.setString(3, activo.getTipoActivo());
 
+        //Direccion IP: si esta presente se pasa como cadena para casteo con ?::inet en PostgreSQL
         if (activo.getDireccionIp() != null && !activo.getDireccionIp().isBlank()) {
             pstmt.setString(4, activo.getDireccionIp());
         } else {
@@ -184,6 +205,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         pstmt.setString(6, activo.getUbicacion());
         pstmt.setString(7, activo.getCriticidad());
 
+        //Claves foraneas: si son nulas, se utiliza setNull para no insertar ceros por defecto
         if (activo.getResponsableId() != null) {
             pstmt.setLong(8, activo.getResponsableId());
         } else {
@@ -205,6 +227,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         pstmt.setBoolean(11, activo.isActivo());
     }
 
+    //metodo auxiliar que transforma una fila del ResultSet en un objeto activo
     private Activo mapearActivo(ResultSet rs) throws SQLException {
         Activo a = new Activo();
         a.setId(rs.getLong("id"));
@@ -216,6 +239,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         a.setUbicacion(rs.getString("ubicacion"));
         a.setCriticidad(rs.getString("criticidad"));
 
+        //Para foreign keys usamos rs.wasNull(): evita asignar 0 cuando la columna en BBDD es NULL
         long respId = rs.getLong("responsable_id");
         a.setResponsableId(rs.wasNull() ? null : respId);
 

@@ -3,32 +3,58 @@ package com.vulnfollowup.backend.modelo;
 import java.time.OffsetDateTime;
 
 /**
- * Modelo POJO que representa la entidad 'proveedores' en PostgreSQL.
- * Mapea los atributos de la tabla creada en V002__create_activos_proveedores_contratos.sql.
+ * Clase POJO (Plain Old Java Object) que representa la tabla 'proveedores' de la BBDD.
+ *
+ * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
+ * - Esta clase actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
+ * - El DAO (ProveedorDaoJdbcImpl) lee las filas de PostgreSQL con un ResultSet y rellena
+ *   objetos de esta clase para enviarlos al resto de la aplicacion (controladores REST).
  */
 public class Proveedor {
 
+    //1. Atributos que reflejan las columnas de la tabla 'proveedores' en PostgreSQL
+
+    //clave primaria autoincremental (serial en PostgreSQL)
     private Integer id;
+
+    //nombre comercial o razon social del proveedor TIC (unico en BBDD)
     private String nombre;
+
+    //identificador fiscal unico (CIF / NIF)
     private String cifNif;
+
+    //correo electronico de contacto para soporte o notificaciones
     private String emailContacto;
+
+    //telefono de contacto directo
     private String telefonoContacto;
+
+    //nivel de criticidad segun clasificacion SGE / DORA (BAJA, MEDIA, ALTA, CRITICA)
     private String criticidad;
+
+    //indica si el proveedor sigue activo en la organizacion
     private boolean activo;
+
+    //marcas de tiempo de auditoria
     private OffsetDateTime creadoEn;
     private OffsetDateTime actualizadoEn;
 
+    //Constructor vacio, para rellenar con los metodos set cuando se lee el resultado desde la BBDD
     public Proveedor() {
     }
 
+    //Constructor con parametros, cuando queramos crear un proveedor nuevo en Java
+    //antes de mandarlo a guardar en la BBDD mediante un insert
     public Proveedor(String nombre, String cifNif, String emailContacto, String telefonoContacto, String criticidad) {
         this.nombre = nombre;
         this.cifNif = cifNif;
         this.emailContacto = emailContacto;
         this.telefonoContacto = telefonoContacto;
         this.criticidad = (criticidad != null && !criticidad.isBlank()) ? criticidad : "MEDIA";
-        this.activo = true;
+        this.activo = true; //todos por defecto nacen activos
     }
+
+    //Getters y setters
 
     public Integer getId() {
         return id;

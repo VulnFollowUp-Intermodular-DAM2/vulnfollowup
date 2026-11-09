@@ -21,7 +21,9 @@ public class DatabaseConnection {
                 .ignoreIfMissing()
                 .load();
 
-            // Si se ejecuta dentro de backend/, busca tambien en el directorio padre
+            //Resolucion dual del archivo .env: si ejecutamos desde la subcarpeta backend/,
+            //el archivo .env real esta en la raiz (../). Verificamos si no se cargo la contrasena
+            //en el primer intento y, si es asi, lo cargamos desde el directorio padre para trabajar comodamente
             if (dotenv.get("POSTGRES_PASSWORD") == null || dotenv.get("POSTGRES_PASSWORD").isBlank()) {
                 Dotenv parentDotenv = Dotenv.configure()
                     .directory("../")
