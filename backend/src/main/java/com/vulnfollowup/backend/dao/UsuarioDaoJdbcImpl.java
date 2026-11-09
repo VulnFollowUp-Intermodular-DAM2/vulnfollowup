@@ -1,0 +1,94 @@
+package com.vulnfollowup.backend.dao;
+
+
+//Implementacion JDBC del patron DAO para la entidad usuario
+//Utiliza PreparedStatement  y ResultSet conectados al pool de HikariCP
+
+import com.vulnfollowup.backend.conexion.DatabaseConnection;
+import com.vulnfollowup.backend.modelo.Usuario;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.mindrot.jbcrypt.BCrypt;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.OffsetDateTime;
+import java.util.Optional;
+
+public class UsuarioDaoJdbcImpl implements UsuarioDao {
+
+private static final Logger log = LoggerFactory.getLogger(UsuarioDaoJdbcImpl.class);
+
+//Definimos el String completo que es la consulta directa a la base de datos
+    private static final String SQL_BUSCAR_POR_EMAIL = """
+            SELECT u.id, u.nombre_usuario, u.email, u.password_hash, u.activo,
+                   u.creado_en, u.actualizado_en, r.nombre AS rol
+            FROM usuarios u
+            LEFT JOIN usuario_rol ur ON u.id = ur.usuario_id
+            LEFT JOIN roles r ON ur.rol_id = r.id
+            WHERE u.email = ?
+            """;
+
+    //Que luego se inserta aqui una vez establecida la conexión a la base de datos
+    @Override
+    public Optional<Usuario> buscarPorEmail(String email) {
+        //try-with-resources: cierra automaticamente la conexion  y la consulta al terminar
+
+        try(Connection conn = DatabaseConnection.getConnection();
+        PreparedStatement pstmt = conn.prepareStatement(SQL_BUSCAR_POR_EMAIL)){
+
+            //Rellenamos el ? numero 1 de la consulta SQL con el email
+            pstmt.setString(1, email);
+
+            //Ejecutamos la consulta y guardamos las filas devueltas en 'rs' (ResulSet)
+
+            try(ResultSet rs = pstmt.executeQuery()){
+                if (rs.next()){
+                    return Optional.of(mapearUsuario(rs));
+                }
+
+            }
+
+        }catch (SQLException e){
+            log.error("Error SQL al buscar el usuario con email: {}", email, e);
+
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Autentica a un usuario encadenando filtros funcionales sobre Optional (sin bloques if/else):
+     * 1. Busca el usuario por email en PostgreSQL.
+     * 2. Filtra que la cuenta esté activa (Usuario::isActivo).
+     * 3. Normaliza el prefijo del hash ($2b$ o $2y$ -> $2a$) con Regex por compatibilidad futura
+     *    y verifica matemáticamente la contraseña con BCrypt.checkpw().
+     */
+    @Override
+    public Optional<Usuario> autenticar(String email, String passwordPlana) {
+        return buscarPorEmail(email)
+            .filter(Usuario::isActivo)
+            .filter(u->BCrypt.checkpw(passwordPlana,
+                u.getPasswordHash().replaceFirst("^\\$2[by]\\$", "\\$2a\\$")));
+    }
+
+    //metodo auxiliar que transforma una fila del ResultSet en un objeto usuario
+
+    private Usuario mapearUsuario(ResultSet rs) throws SQLException{
+        Usuario usuario = new Usuario();
+        usuario.setId(rs.getLong("id"));
+        usuario.setNombreUsuario(rs.getString("nombre_usuario"));
+        usuario.setEmail(rs.getString("email"));
+        usuario.setPasswordHash(rs.getString("password_hash"));
+        usuario.setActivo(rs.getBoolean("activo"));
+        usuario.setRol(rs.getString("rol"));
+        usuario.setCreadoEn(rs.getObject("creado_en", OffsetDateTime.class));
+        usuario.setActualizadoEn(rs.getObject("actualizado_en", OffsetDateTime.class));
+
+
+        return usuario;
+
+
+
+    }
+}
