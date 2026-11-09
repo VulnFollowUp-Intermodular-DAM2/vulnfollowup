@@ -9,6 +9,7 @@ import com.vulnfollowup.backend.modelo.Usuario;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.stereotype.Repository;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -16,6 +17,8 @@ import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 
+//@Repository permite que Spring Boot reconozca esta clase como componente de persistencia para inyeccion de dependencias
+@Repository
 public class UsuarioDaoJdbcImpl implements UsuarioDao {
 
 private static final Logger log = LoggerFactory.getLogger(UsuarioDaoJdbcImpl.class);

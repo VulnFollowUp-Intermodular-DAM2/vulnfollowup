@@ -5,7 +5,14 @@
                              http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <!--Coordenadas del proyecto VulnFollowUp Backend -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+
+    <!-- Coordenadas del proyecto VulnFollowUp Backend -->
     <groupId>com.vulnfollowup</groupId>
     <artifactId>backend</artifactId>
     <version>1.0.0-SNAPSHOT</version>
@@ -14,6 +21,7 @@
 
     <properties>
         <!-- Versión de Java 25 utilizada en clase -->
+        <java.version>25</java.version>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -23,57 +31,63 @@
         <hikaricp.version>5.1.0</hikaricp.version>
         <dotenv.version>3.0.0</dotenv.version>
         <jbcrypt.version>0.4</jbcrypt.version>
-        <slf4j.version>1.7.36</slf4j.version>
     </properties>
 
     <dependencies>
-        <!--Driver oficial de PostgreSQL para JDBC -->
+        <!-- Spring Boot Web Starter para controladores y API REST -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Driver oficial de PostgreSQL para JDBC -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
         </dependency>
 
-        <!--Pool de conexiones de alto rendimiento HikariCP -->
+        <!-- Pool de conexiones de alto rendimiento HikariCP -->
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
             <version>${hikaricp.version}</version>
         </dependency>
 
-        <!--Lector de variables de entorno locales (.env) -->
+        <!-- Lector de variables de entorno locales (.env) -->
         <dependency>
             <groupId>io.github.cdimascio</groupId>
             <artifactId>dotenv-java</artifactId>
             <version>${dotenv.version}</version>
         </dependency>
 
-        <!--Hashing seguro y verificación de contraseñas con BCrypt -->
+        <!-- Hashing seguro y verificación de contraseñas con BCrypt -->
         <dependency>
             <groupId>org.mindrot</groupId>
             <artifactId>jbcrypt</artifactId>
             <version>${jbcrypt.version}</version>
         </dependency>
 
-        <!--Sistema de logging estándar requerido por HikariCP -->
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-simple</artifactId>
-            <version>${slf4j.version}</version>
-        </dependency>
+        <!-- Nota: slf4j-simple se reemplaza por el sistema nativo de logging de Spring Boot
+             (spring-boot-starter-logging / Logback) para evitar conflictos de múltiples bindings SLF4J -->
     </dependencies>
 
     <build>
         <plugins>
-            <!-- Plugin para empaquetar y compilar código Java moderno -->
+            <!-- Plugin de compilación Java 25 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <source>25</source>
-                    <target>25</target>
+                    <release>25</release>
                 </configuration>
+            </plugin>
+
+            <!-- Plugin de Spring Boot para empaquetado y arranque local -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

@@ -17,9 +17,22 @@ public class DatabaseConnection {
         try {
             //para leer el archivo .env, se utiliza la libreria Dotenv
             Dotenv dotenv = Dotenv.configure()
-            .directory("./")
+                .directory("./")
                 .ignoreIfMissing()
                 .load();
+
+            //Resolucion dual del archivo .env: si ejecutamos desde la subcarpeta backend/,
+            //el archivo .env real esta en la raiz (../). Verificamos si no se cargo la contrasena
+            //en el primer intento y, si es asi, lo cargamos desde el directorio padre para trabajar comodamente
+            if (dotenv.get("POSTGRES_PASSWORD") == null || dotenv.get("POSTGRES_PASSWORD").isBlank()) {
+                Dotenv parentDotenv = Dotenv.configure()
+                    .directory("../")
+                    .ignoreIfMissing()
+                    .load();
+                if (parentDotenv.get("POSTGRES_PASSWORD") != null && !parentDotenv.get("POSTGRES_PASSWORD").isBlank()) {
+                    dotenv = parentDotenv;
+                }
+            }
 
             //host (donde está postgre)
             String host = dotenv.get("DB_HOST","127.0.0.1");
