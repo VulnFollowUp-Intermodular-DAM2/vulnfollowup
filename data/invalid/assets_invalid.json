@@ -1,0 +1,72 @@
+[
+  {
+    "nombre": null,
+    "codigo_inventario": "ACT-INV-001",
+    "tipo_activo": "SERVIDOR",
+    "direccion_ip": "10.20.30.50",
+    "fqdn": "srv-null-name.banco-vuln.interno",
+    "ubicacion": "PRODUCCION / Datacenter Madrid",
+    "criticidad": "CRITICA",
+    "responsable": "analyst_sec",
+    "proveedor": "HostingSur S.L.",
+    "contrato_codigo": "CTR-2025-HOST-001",
+    "activo": true,
+    "_error_esperado": "ERROR: Campo obligatorio 'nombre' no puede ser null (restriccion NOT NULL)."
+  },
+  {
+    "nombre": "Servidor con tipo de activo inexistente",
+    "codigo_inventario": "ACT-INV-002",
+    "tipo_activo": "MAQUINA_CUANTICA_DESCONOCIDA",
+    "direccion_ip": "10.20.30.51",
+    "fqdn": "quantum-srv.banco-vuln.interno",
+    "ubicacion": "LAB / Sandbox I+D",
+    "criticidad": "ALTA",
+    "responsable": "analyst_sec",
+    "proveedor": "HostingSur S.L.",
+    "contrato_codigo": "CTR-2025-HOST-001",
+    "activo": true,
+    "_error_esperado": "ERROR: 'tipo_activo' invalido. Debe ser uno de los enums permitidos (chk_activos_tipo)."
+  },
+  {
+    "nombre": "Servidor con IP fuera de formato valido",
+    "codigo_inventario": "ACT-INV-003",
+    "tipo_activo": "SERVIDOR",
+    "direccion_ip": "999.999.999.999",
+    "fqdn": "bad-ip.banco-vuln.interno",
+    "ubicacion": "PRODUCCION / Datacenter Madrid",
+    "criticidad": "MEDIA",
+    "responsable": "analyst_sec",
+    "proveedor": "HostingSur S.L.",
+    "contrato_codigo": "CTR-2025-HOST-001",
+    "activo": true,
+    "_error_esperado": "ERROR: 'direccion_ip' no cumple con el formato INET (IPv4 o IPv6 valido)."
+  },
+  {
+    "nombre": "Servidor con criticidad no soportada",
+    "codigo_inventario": "ACT-INV-004",
+    "tipo_activo": "BASE_DATOS",
+    "direccion_ip": "10.10.10.99",
+    "fqdn": "db-invalid-crit.banco-vuln.interno",
+    "ubicacion": "PRODUCCION / Datacenter Madrid",
+    "criticidad": "SUPER_MEGA_URGENTE",
+    "responsable": "admin_sec",
+    "proveedor": "HostingSur S.L.",
+    "contrato_codigo": "CTR-2025-HOST-001",
+    "activo": true,
+    "_error_esperado": "ERROR: 'criticidad' invalida. Debe ser BAJA, MEDIA, ALTA o CRITICA (chk_activos_criticidad)."
+  },
+  {
+    "nombre": "Servidor con proveedor inexistente",
+    "codigo_inventario": "ACT-INV-005",
+    "tipo_activo": "SERVIDOR",
+    "direccion_ip": "10.20.30.52",
+    "fqdn": "srv-fake-prov.banco-vuln.interno",
+    "ubicacion": "PRODUCCION / Datacenter Madrid",
+    "criticidad": "MEDIA",
+    "responsable": "analyst_sec",
+    "proveedor": "Proveedor Fantasma Inexistente S.L.",
+    "contrato_codigo": "CTR-2025-FAKE-001",
+    "activo": true,
+    "_error_esperado": "ERROR: Clave foranea rota. El proveedor especificado no existe en la base de datos."
+  }
+]
