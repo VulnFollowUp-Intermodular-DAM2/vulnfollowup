@@ -87,7 +87,12 @@ La aplicación no acepta información a ciegas, sino que valida estrictamente lo
 
 ## 5. Datasets de Prueba en el Repositorio
 
-- **Válidos (`data/valid/`)**: `providers.json` (6 registros), `assets.json` (10 registros) y `vulnerabilities_valid.json` (24 registros).
+- **Válidos (`data/valid/`)**:
+  - `providers.json` (6 registros): Catálogo de proveedores TIC y sus contratos SLA asociados.
+  - `assets.json` (10 registros): Inventario de servidores, bases de datos y aplicaciones vinculadas a proveedores.
+  - `vulnerabilities_valid.json` (24 registros): Catálogo de vulnerabilidades CVSS v3.1 y v4.0 coherentes.
 - **Inválidos (`data/invalid/`)**:
-  - `vulnerabilities_malformed_syntax.json`: Error sintáctico JSON (HTTP 400).
-  - `vulnerabilities_invalid_rollback.json`: Incoherencias CVSS y valores fuera de rango para probar el Rollback.
+  - `assets_invalid.json` (8 registros): Activos con errores intencionados de nulidad ('null'), bypass con espacios en blanco, formato IP inválido, intento de inyección (XSS/SQLi), código duplicado ('UNIQUE') y clave foránea inexistente.
+  - `providers_invalid.json` (6 registros): Proveedores con CIF inválido, desbordamiento de longitud máxima ('VARCHAR'), email sin formato válido, CIF duplicado y contratos con fechas invertidas ('fecha_fin < fecha_inicio').
+  - `vulnerabilities_invalid_rollback.json` (10 registros): Lote mixto (4 válidos seguidos de 6 inválidos con incoherencias CVSS, formato CVE falso y notas fuera de rango '0.0 - 10.0') para verificar el 'ROLLBACK' transaccional.
+  - `vulnerabilities_malformed_syntax.json`: Archivo con sintaxis JSON rota intencionadamente para verificar el rechazo inmediato ('HTTP 400 Bad Request') antes de tocar PostgreSQL.

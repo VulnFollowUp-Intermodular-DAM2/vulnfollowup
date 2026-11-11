@@ -47,5 +47,25 @@
         "activo": true
       }
     ]
+  },
+  {
+    "nombre": "Proveedor con desbordamiento de longitud en CIF",
+    "cif_nif": "B-123456789012345678901234567890_EXCESO_DE_LONGITUD",
+    "email_contacto": "overflow@proveedor.es",
+    "telefono_contacto": "+34 911 555 666",
+    "criticidad": "ALTA",
+    "activo": true,
+    "_error_esperado": "ERROR: Desbordamiento de longitud maxima. 'cif_nif' supera los 20 caracteres permitidos (VARCHAR(20)).",
+    "contratos": []
+  },
+  {
+    "nombre": "Proveedor con CIF duplicado",
+    "cif_nif": "B-84920115",
+    "email_contacto": "duplicado@proveedor.es",
+    "telefono_contacto": "+34 911 777 888",
+    "criticidad": "MEDIA",
+    "activo": true,
+    "_error_esperado": "ERROR: Violacion de restriccion UNIQUE. El cif_nif 'B-84920115' ya pertenece a otro proveedor.",
+    "contratos": []
   }
 ]

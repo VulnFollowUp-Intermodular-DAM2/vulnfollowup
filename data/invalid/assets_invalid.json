@@ -68,5 +68,47 @@
     "contrato_codigo": "CTR-2025-FAKE-001",
     "activo": true,
     "_error_esperado": "ERROR: Clave foranea rota. El proveedor especificado no existe en la base de datos."
+  },
+  {
+    "nombre": "   ",
+    "codigo_inventario": "ACT-INV-006",
+    "tipo_activo": "SERVIDOR",
+    "direccion_ip": "10.20.30.53",
+    "fqdn": "srv-blank-name.banco-vuln.interno",
+    "ubicacion": "PRODUCCION / Datacenter Madrid",
+    "criticidad": "ALTA",
+    "responsable": "analyst_sec",
+    "proveedor": "HostingSur S.L.",
+    "contrato_codigo": "CTR-2025-HOST-001",
+    "activo": true,
+    "_error_esperado": "ERROR: Bypass de NOT NULL detectado. El campo 'nombre' contiene solo espacios en blanco."
+  },
+  {
+    "nombre": "<script>alert('XSS')</script>",
+    "codigo_inventario": "ACT-01'; DROP TABLE activos;--",
+    "tipo_activo": "APLICACION_WEB",
+    "direccion_ip": "10.20.30.54",
+    "fqdn": "xss-app.banco-vuln.interno",
+    "ubicacion": "DMZ",
+    "criticidad": "CRITICA",
+    "responsable": "admin_sec",
+    "proveedor": "HostingSur S.L.",
+    "contrato_codigo": "CTR-2025-HOST-001",
+    "activo": true,
+    "_error_esperado": "ERROR SEGURIDAD: Caracteres peligrosos o intento de inyeccion (XSS / SQLi) en codigo_inventario o nombre."
+  },
+  {
+    "nombre": "Servidor con codigo de inventario duplicado",
+    "codigo_inventario": "ACT-PAY-001",
+    "tipo_activo": "SERVIDOR",
+    "direccion_ip": "10.20.30.55",
+    "fqdn": "dup-srv.banco-vuln.interno",
+    "ubicacion": "PRODUCCION / Datacenter Madrid",
+    "criticidad": "CRITICA",
+    "responsable": "admin_sec",
+    "proveedor": "HostingSur S.L.",
+    "contrato_codigo": "CTR-2025-HOST-001",
+    "activo": true,
+    "_error_esperado": "ERROR: Violacion de restriccion UNIQUE. El codigo_inventario 'ACT-PAY-001' ya existe."
   }
 ]
