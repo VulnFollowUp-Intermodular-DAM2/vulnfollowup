@@ -1,0 +1,71 @@
+[
+  {
+    "nombre": "Proveedor con CIF invalido",
+    "cif_nif": "CIF_TOTALMENTE_INVALIDO",
+    "email_contacto": "contacto@invalido.es",
+    "telefono_contacto": "+34 911 000 111",
+    "criticidad": "ALTA",
+    "activo": true,
+    "_error_esperado": "ERROR: 'cif_nif' no cumple con el formato estandar español de identificador fiscal.",
+    "contratos": []
+  },
+  {
+    "nombre": "Proveedor con email malformado",
+    "cif_nif": "B-11223344",
+    "email_contacto": "correo_sin_arroba_ni_dominio",
+    "telefono_contacto": "+34 911 222 333",
+    "criticidad": "MEDIA",
+    "activo": true,
+    "_error_esperado": "ERROR: 'email_contacto' no cumple la expresion regular RFC 5322 (chk_proveedores_email).",
+    "contratos": []
+  },
+  {
+    "nombre": "Proveedor con criticidad fuera de catalogo",
+    "cif_nif": "B-22334455",
+    "email_contacto": "soporte@critico.es",
+    "telefono_contacto": "+34 911 333 444",
+    "criticidad": "INEXISTENTE",
+    "activo": true,
+    "_error_esperado": "ERROR: 'criticidad' no permitida. Debe ser BAJA, MEDIA, ALTA o CRITICA (chk_proveedores_criticidad).",
+    "contratos": []
+  },
+  {
+    "nombre": "Proveedor con contrato de fechas invertidas",
+    "cif_nif": "B-33445566",
+    "email_contacto": "contratos@fechas.es",
+    "telefono_contacto": "+34 911 444 555",
+    "criticidad": "BAJA",
+    "activo": true,
+    "_error_esperado": "ERROR: Violacion de regla de integridad temporal. fecha_fin no puede ser anterior a fecha_inicio (chk_contratos_fechas).",
+    "contratos": [
+      {
+        "codigo_referencia": "CTR-INV-FECHAS-001",
+        "descripcion": "Contrato con fecha de fin anterior al inicio",
+        "fecha_inicio": "2026-06-01",
+        "fecha_fin": "2024-01-01",
+        "nivel_sla": "8x5 Estandar",
+        "activo": true
+      }
+    ]
+  },
+  {
+    "nombre": "Proveedor con desbordamiento de longitud en CIF",
+    "cif_nif": "B-123456789012345678901234567890_EXCESO_DE_LONGITUD",
+    "email_contacto": "overflow@proveedor.es",
+    "telefono_contacto": "+34 911 555 666",
+    "criticidad": "ALTA",
+    "activo": true,
+    "_error_esperado": "ERROR: Desbordamiento de longitud maxima. 'cif_nif' supera los 20 caracteres permitidos (VARCHAR(20)).",
+    "contratos": []
+  },
+  {
+    "nombre": "Proveedor con CIF duplicado",
+    "cif_nif": "B-84920115",
+    "email_contacto": "duplicado@proveedor.es",
+    "telefono_contacto": "+34 911 777 888",
+    "criticidad": "MEDIA",
+    "activo": true,
+    "_error_esperado": "ERROR: Violacion de restriccion UNIQUE. El cif_nif 'B-84920115' ya pertenece a otro proveedor.",
+    "contratos": []
+  }
+]

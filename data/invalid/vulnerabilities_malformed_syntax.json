@@ -1,0 +1,15 @@
+[
+  {
+    "cve_id": "VFU-SYN-0001",
+    "titulo": "Fallo sintáctico por coma final y llave sin cerrar",
+    "descripcion": "Este archivo contiene intencionadamente un error de sintaxis JSON para comprobar que el parser aborta la lectura sin llegar a la base de datos.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "puntuacion_cvss": 9.8,
+    "severidad": "CRITICA",
+    "publicada_en": "2026-03-01",
+  }
+  // ERROR SINTÁCTICO: Falta la coma entre elementos, comentarios no permitidos en JSON estándar y corchete final sin cerrar
+  {
+    "cve_id": "VFU-SYN-0002"
+    "titulo": "Falta dos puntos y comas",

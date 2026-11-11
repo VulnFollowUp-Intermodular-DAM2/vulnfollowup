@@ -88,5 +88,15 @@
     "puntuacion_cvss": 3.5,
     "severidad": "BAJA",
     "publicada_en": "2026-03-09"
+  },
+  {
+    "cve_id": "CODIGO_CVE_SIN_FORMATO_OFICIAL",
+    "titulo": "ERROR INTENCIONADO 6: Identificador CVE y vector CVSS con formato invalido",
+    "descripcion": "El cve_id no cumple el patron CVE-YYYY-NNNN ni VFU-XXXX y el vector contiene metricas inexistentes.",
+    "version_cvss": "3.1",
+    "vector_cvss": "CVSS:3.1/VECTOR_FALSO_INVENTADO",
+    "puntuacion_cvss": 7.5,
+    "severidad": "ALTA",
+    "publicada_en": "2026-03-10"
   }
 ]
