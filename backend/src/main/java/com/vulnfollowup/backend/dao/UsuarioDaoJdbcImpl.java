@@ -8,7 +8,6 @@ import com.vulnfollowup.backend.conexion.DatabaseConnection;
 import com.vulnfollowup.backend.modelo.Usuario;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
-import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.stereotype.Repository;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -35,7 +34,7 @@ private static final Logger log = LoggerFactory.getLogger(UsuarioDaoJdbcImpl.cla
 
     //Que luego se inserta aqui una vez establecida la conexión a la base de datos
     @Override
-    public Optional<Usuario> buscarPorEmail(String email) {
+    public Optional<Usuario> findByEmail(String email) {
         //try-with-resources: cierra automaticamente la conexion  y la consulta al terminar
 
         try(Connection conn = DatabaseConnection.getConnection();
@@ -60,20 +59,6 @@ private static final Logger log = LoggerFactory.getLogger(UsuarioDaoJdbcImpl.cla
         return Optional.empty();
     }
 
-    /**
-     * Autentica a un usuario encadenando filtros funcionales sobre Optional (sin bloques if/else):
-     * 1. Busca el usuario por email en PostgreSQL.
-     * 2. Filtra que la cuenta esté activa (Usuario::isActivo).
-     * 3. Normaliza el prefijo del hash ($2b$ o $2y$ -> $2a$) con Regex por compatibilidad futura
-     *    y verifica matemáticamente la contraseña con BCrypt.checkpw().
-     */
-    @Override
-    public Optional<Usuario> autenticar(String email, String passwordPlana) {
-        return buscarPorEmail(email)
-            .filter(Usuario::isActivo)
-            .filter(u->BCrypt.checkpw(passwordPlana,
-                u.getPasswordHash().replaceFirst("^\\$2[by]\\$", "\\$2a\\$")));
-    }
 
     //metodo auxiliar que transforma una fila del ResultSet en un objeto usuario
 
