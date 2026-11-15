@@ -6,8 +6,8 @@ Servidor de **API REST en Java** para **VulnFollowUp**, encargado de centralizar
 ---
 
 ## Arquitectura y Tecnologías
-- **Java 21 LTS**: Entorno de ejecución y compilación estándar del proyecto (bytecode release 21 compatible con Spring Boot 3.3.5 y ejecutable en JDK 21-25).
-- **Spring Boot 3.3.5 (Web)**: Framework para exponer los endpoints REST v1, controladores y serialización JSON (Jackson).
+- **Java 25**: Entorno de ejecución y compilación estándar del proyecto (Java 25 inamovible).
+- **Spring Boot 3.5.7 (Web, Security, Validation)**: Framework para exponer los endpoints REST v1, controladores, validaciones Jakarta y seguridad con Spring Security / BCrypt.
 - **Principio de Capas Cerradas**: Separación estricta de responsabilidades donde ningún `@RestController` puede invocar directamente a un `@Repository` / `DAO`:
   $$\text{Petición HTTP (JSON)} \longrightarrow \text{controller/} \longrightarrow \text{dto/} \longrightarrow \text{servicio/} \longrightarrow \text{dao/} \longrightarrow \text{PostgreSQL}$$
 - **Persistencia con JDBC Puro y Patrón DAO**: Sin ORM/JPA, utilizando `Connection`, `PreparedStatement` y `ResultSet` con `try-with-resources`.
@@ -24,19 +24,25 @@ com.vulnfollowup.backend
 ├── VulnFollowUpApplication.java         # Clase principal Spring Boot (excluye DataSourceAutoConfiguration)
 ├── conexion
 │   └── DatabaseConnection.java          # Pool estático HikariCP y carga de variables de entorno (.env)
+├── config
+│   └── SecurityConfig.java              # Configuración Spring Security, BCrypt (coste 12) y autorización
 ├── controller
+│   ├── AuthController.java              # POST /api/v1/auth/login (autenticación de usuarios)
 │   ├── HealthController.java            # GET /api/v1/health (verificación API y base de datos)
 │   ├── ActivoController.java            # GET /api/v1/activos (catálogo de activos)
 │   ├── ProveedorController.java         # GET /api/v1/proveedores (proveedores TIC)
 │   ├── VulnerabilidadController.java    # GET, POST /api/v1/vulnerabilidades (catálogo CVSS)
 │   └── HallazgoController.java          # GET, POST /api/v1/hallazgos (vulnerabilidades en activos)
 ├── dto
+│   ├── LoginRequestDto.java             # DTO de entrada para login (validado con Jakarta)
+│   ├── UsuarioResponseDto.java          # DTO de respuesta con datos del usuario y sus roles
 │   ├── ActivoDto.java                   # DTO para activos tecnológicos
 │   ├── ProveedorDto.java                # DTO para proveedores TIC
 │   ├── VulnerabilidadDto.java           # DTO para catálogo de vulnerabilidades
 │   ├── HallazgoRequestDto.java          # DTO de entrada para registrar un hallazgo
 │   └── HallazgoResponseDto.java         # DTO de salida enriquecido con nombres y CVEs
 ├── servicio
+│   ├── UsuarioService.java              # Autenticación segura BCrypt y asignación de roles RBAC
 │   ├── ActivoService.java               # Lógica de negocio y filtrado de activos
 │   ├── ProveedorService.java            # Lógica de negocio de proveedores TIC
 │   ├── VulnerabilidadService.java       # Validaciones CVSS, severidad y unicidad CVE
@@ -96,6 +102,12 @@ El servidor quedará a la escucha en `http://127.0.0.1:8080`.
 ---
 
 ## Endpoints REST v1 Disponibles
+
+### 0. Autenticación y Control de Acceso
+- **Ruta:** `POST /api/v1/auth/login`
+- **Descripción:** Valida credenciales contra `usuarios`, verifica hash BCrypt (coste 12) y devuelve el usuario con sus roles asociados (`ADMINISTRADOR`, `ANALISTA_SEGURIDAD`, `AUDITOR`, `GESTOREQUIPO`).
+- **Body JSON:** `LoginRequestDto` (`username` o `email`, `password`).
+- **Códigos HTTP:** `200 OK` (autenticado), `401 UNAUTHORIZED` (credenciales inválidas), `400 BAD REQUEST` (validación Jakarta).
 
 ### 1. Estado del Servicio (`Health Check`)
 - **Ruta:** `GET /api/v1/health`

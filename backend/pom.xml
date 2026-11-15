@@ -20,10 +20,10 @@
     <description>Servidor API y capa de persistencia JDBC para VulnFollowUp</description>
 
     <properties>
-        <!-- Versión de compatibilidad de bytecode Java 21 LTS (compatible con Spring Boot 3.3.5 y ejecutable en JDK 21-25) -->
-        <java.version>21</java.version>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <!-- Versión de Java 25 utilizada en el proyecto -->
+        <java.version>25</java.version>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Versiones fijadas de dependencias para reproducibilidad -->
@@ -88,32 +88,20 @@
 
     <build>
         <plugins>
-            <!-- Plugin de compilación Java con release 21 -->
+            <!-- Plugin de compilación Java 25 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <release>21</release>
+                    <release>25</release>
                 </configuration>
             </plugin>
 
-            <!-- Plugin de Spring Boot para arranque local y gestión de dependencias -->
+            <!-- Plugin de Spring Boot para empaquetado y arranque local -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>repackage</id>
-                        <goals>
-                            <goal>repackage</goal>
-                        </goals>
-                        <configuration>
-                            <!-- Se omite el repackage fat-jar por compatibilidad con bytecode Java 25 (version 69) en ASM -->
-                            <skip>true</skip>
-                        </configuration>
-                    </execution>
-                </executions>
                 <configuration>
                     <mainClass>com.vulnfollowup.backend.VulnFollowUpApplication</mainClass>
                 </configuration>
