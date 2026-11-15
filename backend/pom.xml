@@ -8,7 +8,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.5</version>
+        <version>3.5.7</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
@@ -67,6 +67,20 @@
             <artifactId>jbcrypt</artifactId>
             <version>${jbcrypt.version}</version>
         </dependency>
+
+        <!--Spring security para passwordEncoder (Bcrypt) y control de acceso-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!--Bean validation para @Valid, @BNotBlank y @Email en los DTOs -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+
 
         <!-- Nota: slf4j-simple se reemplaza por el sistema nativo de logging de Spring Boot
              (spring-boot-starter-logging / Logback) para evitar conflictos de múltiples bindings SLF4J -->
