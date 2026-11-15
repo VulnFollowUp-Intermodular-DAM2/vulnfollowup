@@ -1,9 +1,10 @@
 # Modelo de Control de Acceso Basado en Roles (`user-role-model.md`)
 
-En resumen, aquí se especifican la matriz y la tabla de qué puede hacer cada rol (ADMIN, ANALYST, VIEWER).
-- ADMIN -> Es el administrador de seguridad, por lo que puede gestionar los accesos, tiene total control del sistema, puede registrar y eliminar usuarios, además de otorgar roles, entre otras cosas.
-- ANALYST -> Es el analista de ciberseguridad, por lo que puede gestionar el inventario, registrar y actualizar activos, además de catalogar vulnerabilidades, entre otras cosas.
-- VIEWER -> Es el cliente financiero, por lo que solo tiene permisos de lectura, no puede alterar registros ni añadir comentarios.
+En este documento se especifica el modelo de control de acceso basado en roles (RBAC) y el alcance de los tres perfiles del sistema:
+
+- **ADMIN**: Administrador de seguridad con control total del sistema. Gestiona usuarios, asigna roles, administra proveedores TIC y contratos DORA, y supervisa la configuración global.
+- **ANALYST**: Analista de ciberseguridad. Gestiona el inventario de activos, cataloga vulnerabilidades (CVSS), vincula hallazgos y coordina el ciclo de remediación con evidencias técnicas.
+- **VIEWER**: Auditor u observador de cumplimiento DORA (perfil interno de solo lectura). Consulta cuadros de mando, activos, vulnerabilidades e informes de seguimiento, sin permisos de modificación ni aportación de comentarios.
 
 ---
 
