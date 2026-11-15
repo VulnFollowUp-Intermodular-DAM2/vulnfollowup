@@ -97,23 +97,14 @@ public class DatabaseConnection {
     }
 
     public static void main(String[] args) {
-        
-            System.out.println("Intentando conectar con la base de datos...");
-            try (Connection conn = DatabaseConnection.getConnection()) {
-                if (conn != null && !conn.isClosed()) {
-                    System.out.println("¡CONEXIÓN EXITOSA con PostgreSQL!");
-                    System.out.println("Base de datos: " + conn.getCatalog());
 
-                    // Probamos nuestro UsuarioDaoJdbcImpl contra los datos reales de Docker
-                    com.vulnfollowup.backend.dao.UsuarioDao usuarioDao = new com.vulnfollowup.backend.dao.UsuarioDaoJdbcImpl();
-
-                    System.out.println("Prueba 1 (Login correcto): " +
-                        usuarioDao.autenticar("admin@vulnfollowup.local", "Admin#Vuln2026!"));
-
-                    System.out.println("Prueba 2 (Clave errónea):  " +
-                        usuarioDao.autenticar("admin@vulnfollowup.local", "ClaveFalsa123"));
-                }
-            } catch (SQLException e) {
+        System.out.println("Intentando conectar con la base de datos...");
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            if (conn != null && !conn.isClosed()) {
+                System.out.println("¡CONEXIÓN EXITOSA con PostgreSQL!");
+                System.out.println("Base de datos: " + conn.getCatalog());
+            }
+            } catch(SQLException e){
                 System.err.println("Fallo al conectar: " + e.getMessage());
                 e.printStackTrace();
             }

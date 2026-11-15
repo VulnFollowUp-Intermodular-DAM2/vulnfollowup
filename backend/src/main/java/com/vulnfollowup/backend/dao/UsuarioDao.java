@@ -10,10 +10,6 @@ public interface UsuarioDao {
 
     //Busca usuario y su rol en PostgreSQL a partir del mail
 
-    Optional<Usuario> buscarPorEmail(String email);
-
-    //Verifica email y contraseña con BCrypt para inicio de sesion
-
-    Optional<Usuario> autenticar(String email, String passwordPlana);
+    Optional<Usuario> findByEmail(String email);
 
 }
