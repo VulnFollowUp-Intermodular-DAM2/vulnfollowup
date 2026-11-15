@@ -20,7 +20,7 @@
     <description>Servidor API y capa de persistencia JDBC para VulnFollowUp</description>
 
     <properties>
-        <!-- Versión de Java 25 utilizada en clase -->
+        <!-- Versión de Java 25 utilizada en el proyecto -->
         <java.version>25</java.version>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
@@ -102,6 +102,9 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.vulnfollowup.backend.VulnFollowUpApplication</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>
