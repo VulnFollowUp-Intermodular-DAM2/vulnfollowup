@@ -1,116 +1,106 @@
 package com.vulnfollowup.backend.conexion;
+
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import io.github.cdimascio.dotenv.Dotenv;
+import jakarta.annotation.PreDestroy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Optional;
 
+/**
+ * Componente centralizado de conexión a PostgreSQL mediante pool HikariCP.
+ *
+ * Seguridad y configuración externalizada (12-Factor App / OWASP):
+ * - NO contiene puertos, hosts, usuarios ni contraseñas hardcodeados en el código fuente.
+ * - Todas las propiedades obligatorias son inyectadas por Spring Boot desde el entorno externo
+ *   (variables de entorno del servidor de Sistemas, archivo externo de producción o '.env' local no versionado).
+ * - Política Fail-Fast: si falta o está vacía cualquier propiedad obligatoria, la aplicación
+ *   aborta el arranque de inmediato en lugar de utilizar valores por defecto inseguros.
+ */
+@Component
 public class DatabaseConnection {
 
-    //Pool central unico (static) y protegido (private) para gestionar las conexiones a PostgreSQL
-    private static HikariDataSource dataSource;
+    private static final Logger log = LoggerFactory.getLogger(DatabaseConnection.class);
 
-    //bloque estatico: inicializa el pool de conexiones al arrancar la app y lo deja alerta para responder peticiones
-    static {
+    // Pool central único gestionado por el ciclo de vida de Spring (@Component / @PreDestroy)
+    private static volatile HikariDataSource dataSource;
 
-        try {
-            //para leer el archivo .env, se utiliza la libreria Dotenv
-            Dotenv dotenv = Dotenv.configure()
-                .directory("./")
-                .ignoreIfMissing()
-                .load();
+    public DatabaseConnection(
+            @Value("${vulnfollowup.db.host}") String host,
+            @Value("${vulnfollowup.db.port}") String port,
+            @Value("${vulnfollowup.db.name}") String dbName,
+            @Value("${vulnfollowup.db.user}") String user,
+            @Value("${vulnfollowup.db.password}") String password,
+            @Value("${vulnfollowup.db.pool.max-size}") int maxPoolSize,
+            @Value("${vulnfollowup.db.pool.min-idle}") int minIdle,
+            @Value("${vulnfollowup.db.pool.timeout-ms}") long connectionTimeoutMs,
+            @Value("${vulnfollowup.db.pool.name}") String poolName
+    ) {
+        String validHost = requireNonBlank(host, "vulnfollowup.db.host (DB_HOST)");
+        String validPort = requireValidPort(port, "vulnfollowup.db.port (DB_PORT)");
+        String validDbName = requireNonBlank(dbName, "vulnfollowup.db.name (DB_NAME)");
+        String validUser = requireNonBlank(user, "vulnfollowup.db.user (POSTGRES_USER)");
+        String validPassword = requireNonBlank(password, "vulnfollowup.db.password (POSTGRES_PASSWORD)");
 
-            //Resolucion dual del archivo .env: si ejecutamos desde la subcarpeta backend/,
-            //el archivo .env real esta en la raiz (../). Verificamos si no se cargo la contrasena
-            //en el primer intento y, si es asi, lo cargamos desde el directorio padre para trabajar comodamente
-            if (dotenv.get("POSTGRES_PASSWORD") == null || dotenv.get("POSTGRES_PASSWORD").isBlank()) {
-                Dotenv parentDotenv = Dotenv.configure()
-                    .directory("../")
-                    .ignoreIfMissing()
-                    .load();
-                if (parentDotenv.get("POSTGRES_PASSWORD") != null && !parentDotenv.get("POSTGRES_PASSWORD").isBlank()) {
-                    dotenv = parentDotenv;
-                }
-            }
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(String.format("jdbc:postgresql://%s:%s/%s", validHost, validPort, validDbName));
+        config.setUsername(validUser);
+        config.setPassword(validPassword);
+        config.setMaximumPoolSize(maxPoolSize);
+        config.setMinimumIdle(minIdle);
+        config.setConnectionTimeout(connectionTimeoutMs);
+        config.setPoolName(poolName);
 
-            //host (donde está postgre)
-            String host = dotenv.get("DB_HOST","127.0.0.1");
-
-            //puerto de docker
-            String port= dotenv.get("DB_PORT", "5433");
-
-            //nombre de la base de datos
-            String dbName= dotenv.get("DB_NAME", "vulnfollowup_dev");
-
-            //usuario de la base de datos
-            String user = dotenv.get("POSTGRES_USER", "vulnfollowup_local_user");
-
-            String password = dotenv.get("POSTGRES_PASSWORD" , "");
-
-            HikariConfig config = new HikariConfig();
-
-            //url DE POSTGRESQL
-            config.setJdbcUrl("jdbc:postgresql://" + host + ":" + port + "/" + dbName);
-
-            //le pasamos usuario y contraseña
-
-            config.setUsername(user);
-            config.setPassword(password);
-
-            //Ajustes de rendimiento y encender pool
-
-            //Maximo de conexiones simultáneas
-            config.setMaximumPoolSize(10);
-
-            //Conexiones minimas que siempre estarán esperando en reposo
-            config.setMinimumIdle(2);
-
-            //Tiempo maximo de espera en milisegundos (30 segundos) antes de dar error
-            config.setConnectionTimeout(30000);
-
-            //Nombre propio de nuestro pool para verlo en los logs
-            config.setPoolName("VulnFollowUp-Pool");
-
-            //Activandolo pasandole a la configuracion el datasource
-            dataSource = new HikariDataSource(config);
-
-        }catch (Exception e){
-
-            System.err.println("Error al inicializar pool de conexiones: " + e.getMessage());
-            e.printStackTrace();
-
-        }
-
-
-
+        dataSource = new HikariDataSource(config);
+        log.info("Pool de conexiones '{}' inicializado correctamente mediante configuración externalizada.", poolName);
     }
 
-    public static Connection getConnection() throws SQLException{
-
-        if (dataSource== null){
-            throw new SQLException("El pool de conexiones no está inicializado");
-
-        }
-
-        return dataSource.getConnection();
+    /**
+     * Obtiene una conexión activa del pool central HikariCP para la capa DAO (JDBC puro).
+     */
+    public static Connection getConnection() throws SQLException {
+        HikariDataSource pool = Optional.ofNullable(dataSource)
+                .orElseThrow(() -> new SQLException("El pool de conexiones HikariCP no está inicializado."));
+        return pool.getConnection();
     }
 
-    public static void main(String[] args) {
+    /**
+     * Cierra limpiamente el pool HikariCP cuando se detiene el servidor Spring Boot,
+     * evitando conexiones huérfanas en PostgreSQL.
+     */
+    @PreDestroy
+    public void cerrarPool() {
+        Optional.ofNullable(dataSource)
+                .filter(pool -> !pool.isClosed())
+                .ifPresent(pool -> {
+                    log.info("Cerrando pool de conexiones '{}' de forma segura...", pool.getPoolName());
+                    pool.close();
+                });
+    }
 
-        System.out.println("Intentando conectar con la base de datos...");
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            if (conn != null && !conn.isClosed()) {
-                System.out.println("¡CONEXIÓN EXITOSA con PostgreSQL!");
-                System.out.println("Base de datos: " + conn.getCatalog());
-            }
-            } catch(SQLException e){
-                System.err.println("Fallo al conectar: " + e.getMessage());
-                e.printStackTrace();
-            }
-        }
+    private static String requireNonBlank(String value, String propertyName) {
+        return Optional.ofNullable(value)
+                .map(String::trim)
+                .filter(v -> !v.isEmpty())
+                .orElseThrow(() -> new IllegalStateException(
+                        "Error crítico de configuración: falta la propiedad obligatoria '" + propertyName
+                                + "'. Defínela en el entorno o archivo de configuración externo."));
+    }
 
-
-
+    private static String requireValidPort(String value, String propertyName) {
+        return Optional.of(requireNonBlank(value, propertyName))
+                .filter(p -> p.matches("\\d{1,5}"))
+                .filter(p -> {
+                    int portNum = Integer.parseInt(p);
+                    return portNum >= 1 && portNum <= 65535;
+                })
+                .orElseThrow(() -> new IllegalStateException(
+                        "Error crítico de configuración: valor de puerto inválido en '" + propertyName + "'."));
+    }
 }
 
