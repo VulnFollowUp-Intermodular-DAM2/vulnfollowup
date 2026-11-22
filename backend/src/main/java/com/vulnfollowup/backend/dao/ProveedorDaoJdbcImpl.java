@@ -3,12 +3,12 @@ package com.vulnfollowup.backend.dao;
 //Implementacion JDBC del patron DAO para la entidad proveedor
 //Utiliza PreparedStatement y ResultSet conectados al pool de HikariCP
 
-import com.vulnfollowup.backend.conexion.DatabaseConnection;
 import com.vulnfollowup.backend.modelo.Proveedor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -22,6 +22,12 @@ import java.util.Optional;
 public class ProveedorDaoJdbcImpl implements ProveedorDao {
 
     private static final Logger log = LoggerFactory.getLogger(ProveedorDaoJdbcImpl.class);
+
+    private final DataSource dataSource;
+
+    public ProveedorDaoJdbcImpl(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
 
     //Definimos la consulta SQL para recuperar todos los proveedores ordenados por su identificador
     private static final String SQL_FIND_ALL = """
@@ -67,7 +73,7 @@ public class ProveedorDaoJdbcImpl implements ProveedorDao {
     public List<Proveedor> findAll() {
         List<Proveedor> lista = new ArrayList<>();
         //try-with-resources: cierra automaticamente la conexion y los recursos JDBC al terminar
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_ALL);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -89,7 +95,7 @@ public class ProveedorDaoJdbcImpl implements ProveedorDao {
             return Optional.empty();
         }
         //try-with-resources: conexion y preparedStatement protegidos
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ID)) {
 
             //Rellenamos el ? numero 1 con el ID solicitado
@@ -112,7 +118,7 @@ public class ProveedorDaoJdbcImpl implements ProveedorDao {
         if (cifNif == null || cifNif.isBlank()) {
             return Optional.empty();
         }
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_CIF_NIF)) {
 
             //Rellenamos el ? numero 1 con el CIF/NIF
@@ -135,7 +141,7 @@ public class ProveedorDaoJdbcImpl implements ProveedorDao {
             throw new IllegalArgumentException("El proveedor a persistir no puede ser nulo");
         }
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
+        try (Connection conn = dataSource.getConnection()) {
             //Caso 1: Si no tiene ID asignado, se trata de una insercion (INSERT)
             if (proveedor.getId() == null) {
                 try (PreparedStatement pstmt = conn.prepareStatement(SQL_INSERT)) {

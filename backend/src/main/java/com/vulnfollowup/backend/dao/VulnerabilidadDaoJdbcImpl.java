@@ -3,12 +3,12 @@ package com.vulnfollowup.backend.dao;
 //Implementacion JDBC del patron DAO para la entidad vulnerabilidad
 //Utiliza PreparedStatement y ResultSet conectados al pool de HikariCP
 
-import com.vulnfollowup.backend.conexion.DatabaseConnection;
 import com.vulnfollowup.backend.modelo.Vulnerabilidad;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -23,6 +23,12 @@ import java.util.Optional;
 public class VulnerabilidadDaoJdbcImpl implements VulnerabilidadDao {
 
     private static final Logger log = LoggerFactory.getLogger(VulnerabilidadDaoJdbcImpl.class);
+
+    private final DataSource dataSource;
+
+    public VulnerabilidadDaoJdbcImpl(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
 
     //Consulta base para seleccionar todas las columnas de la tabla 'vulnerabilidades'
     private static final String SQL_SELECT_BASE = """
@@ -62,7 +68,7 @@ public class VulnerabilidadDaoJdbcImpl implements VulnerabilidadDao {
     public List<Vulnerabilidad> findAll() {
         List<Vulnerabilidad> lista = new ArrayList<>();
         //try-with-resources: asegura el cierre automatico de la conexion y del ResultSet
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_ALL);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -81,7 +87,7 @@ public class VulnerabilidadDaoJdbcImpl implements VulnerabilidadDao {
         if (id == null) {
             return Optional.empty();
         }
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ID)) {
 
             pstmt.setLong(1, id);
@@ -102,7 +108,7 @@ public class VulnerabilidadDaoJdbcImpl implements VulnerabilidadDao {
         if (cve == null || cve.isBlank()) {
             return Optional.empty();
         }
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_CVE)) {
 
             pstmt.setString(1, cve.trim());
@@ -124,7 +130,7 @@ public class VulnerabilidadDaoJdbcImpl implements VulnerabilidadDao {
             throw new IllegalArgumentException("La vulnerabilidad a persistir no puede ser nula");
         }
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
+        try (Connection conn = dataSource.getConnection()) {
             //Caso 1: Si no tiene ID asignado, se ejecuta un INSERT
             if (vulnerabilidad.getId() == null) {
                 try (PreparedStatement pstmt = conn.prepareStatement(SQL_INSERT)) {
