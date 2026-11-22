@@ -38,7 +38,7 @@ public class ActivoController {
         List<ActivoDto> activos;
         //Si se proporciona el parametro de consulta, delegamos en el servicio para filtrar; en caso contrario, listamos todos
         if (criticidad != null && !criticidad.isBlank()) {
-            activos = activoService.findByCriticidad(criticidad.toUpperCase());
+            activos = activoService.findByCriticidad(criticidad.trim().toUpperCase());
         } else {
             activos = activoService.findAll();
         }
