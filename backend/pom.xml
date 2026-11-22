@@ -28,7 +28,6 @@
 
         <!-- Versiones fijadas de dependencias para reproducibilidad -->
         <postgresql.version>42.7.14</postgresql.version>
-        <jbcrypt.version>0.4</jbcrypt.version>
     </properties>
 
     <dependencies>
@@ -49,13 +48,6 @@
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
-        </dependency>
-
-        <!-- Hashing seguro y verificación de contraseñas con BCrypt -->
-        <dependency>
-            <groupId>org.mindrot</groupId>
-            <artifactId>jbcrypt</artifactId>
-            <version>${jbcrypt.version}</version>
         </dependency>
 
         <!--Spring security para passwordEncoder (Bcrypt) y control de acceso-->
