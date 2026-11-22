@@ -9,7 +9,9 @@ import java.util.Optional;
 public interface UsuarioDao {
 
     //Busca usuario y su rol en PostgreSQL a partir del mail
-
     Optional<Usuario> findByEmail(String email);
+
+    //Busca usuario y su rol en PostgreSQL a partir de su identificador primario
+    Optional<Usuario> findById(Long id);
 
 }
