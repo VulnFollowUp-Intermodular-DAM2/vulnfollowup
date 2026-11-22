@@ -4,11 +4,12 @@ package com.vulnfollowup.backend.dao;
 //Implementacion JDBC del patron DAO para la entidad usuario
 //Utiliza PreparedStatement  y ResultSet conectados al pool de HikariCP
 
-import com.vulnfollowup.backend.conexion.DatabaseConnection;
 import com.vulnfollowup.backend.modelo.Usuario;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -20,7 +21,13 @@ import java.util.Optional;
 @Repository
 public class UsuarioDaoJdbcImpl implements UsuarioDao {
 
-private static final Logger log = LoggerFactory.getLogger(UsuarioDaoJdbcImpl.class);
+    private static final Logger log = LoggerFactory.getLogger(UsuarioDaoJdbcImpl.class);
+
+    private final DataSource dataSource;
+
+    public UsuarioDaoJdbcImpl(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
 
 //Definimos el String completo que es la consulta directa a la base de datos
     private static final String SQL_BUSCAR_POR_EMAIL = """
@@ -37,7 +44,7 @@ private static final Logger log = LoggerFactory.getLogger(UsuarioDaoJdbcImpl.cla
     public Optional<Usuario> findByEmail(String email) {
         //try-with-resources: cierra automaticamente la conexion  y la consulta al terminar
 
-        try(Connection conn = DatabaseConnection.getConnection();
+        try(Connection conn = dataSource.getConnection();
         PreparedStatement pstmt = conn.prepareStatement(SQL_BUSCAR_POR_EMAIL)){
 
             //Rellenamos el ? numero 1 de la consulta SQL con el email

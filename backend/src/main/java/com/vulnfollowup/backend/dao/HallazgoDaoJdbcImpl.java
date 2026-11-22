@@ -3,12 +3,12 @@ package com.vulnfollowup.backend.dao;
 //Implementacion JDBC del patron DAO para la entidad hallazgo
 //Utiliza PreparedStatement y ResultSet conectados al pool de HikariCP
 
-import com.vulnfollowup.backend.conexion.DatabaseConnection;
 import com.vulnfollowup.backend.modelo.Hallazgo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -24,6 +24,12 @@ import java.util.Optional;
 public class HallazgoDaoJdbcImpl implements HallazgoDao {
 
     private static final Logger log = LoggerFactory.getLogger(HallazgoDaoJdbcImpl.class);
+
+    private final DataSource dataSource;
+
+    public HallazgoDaoJdbcImpl(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
 
     //Consulta base para seleccionar todas las columnas de la tabla 'hallazgos'
     private static final String SQL_SELECT_BASE = """
@@ -66,7 +72,7 @@ public class HallazgoDaoJdbcImpl implements HallazgoDao {
     public List<Hallazgo> findAll() {
         List<Hallazgo> lista = new ArrayList<>();
         //try-with-resources: gestion segura de conexion y cursor
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_ALL);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -85,7 +91,7 @@ public class HallazgoDaoJdbcImpl implements HallazgoDao {
         if (id == null) {
             return Optional.empty();
         }
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ID)) {
 
             pstmt.setLong(1, id);
@@ -107,7 +113,7 @@ public class HallazgoDaoJdbcImpl implements HallazgoDao {
         if (activoId == null) {
             return lista;
         }
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ACTIVO)) {
 
             pstmt.setLong(1, activoId);
@@ -128,7 +134,7 @@ public class HallazgoDaoJdbcImpl implements HallazgoDao {
         if (activoId == null || vulnerabilidadId == null) {
             return Optional.empty();
         }
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ACTIVO_AND_VULN)) {
 
             pstmt.setLong(1, activoId);
@@ -151,7 +157,7 @@ public class HallazgoDaoJdbcImpl implements HallazgoDao {
             throw new IllegalArgumentException("El hallazgo a persistir no puede ser nulo");
         }
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
+        try (Connection conn = dataSource.getConnection()) {
             //Caso 1: Si no tiene ID asignado, ejecutamos un INSERT
             if (hallazgo.getId() == null) {
                 try (PreparedStatement pstmt = conn.prepareStatement(SQL_INSERT)) {
