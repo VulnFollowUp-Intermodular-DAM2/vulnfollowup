@@ -4,6 +4,8 @@ package com.vulnfollowup.backend.dao;
 //nuevamente en esta interfaz
 import com.vulnfollowup.backend.modelo.Vulnerabilidad;
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,5 +22,9 @@ public interface VulnerabilidadDao {
 
     //Guarda una nueva vulnerabilidad (INSERT) o actualiza una existente (UPDATE)
     Vulnerabilidad save(Vulnerabilidad vulnerabilidad);
+
+    //Inserta o actualiza por cve_id usando una Connection transaccional compartida (No cierra 'conn'
+    Vulnerabilidad upsert(Vulnerabilidad vulnerabilidad, Connection conn) throws SQLException;
+
 }
 
