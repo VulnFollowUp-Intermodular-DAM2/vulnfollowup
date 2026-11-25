@@ -8,7 +8,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.5</version>
+        <version>3.5.7</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
@@ -20,7 +20,7 @@
     <description>Servidor API y capa de persistencia JDBC para VulnFollowUp</description>
 
     <properties>
-        <!-- Versión de Java 25 utilizada en clase -->
+        <!-- Versión de Java 25 utilizada en el proyecto -->
         <java.version>25</java.version>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
@@ -28,9 +28,6 @@
 
         <!-- Versiones fijadas de dependencias para reproducibilidad -->
         <postgresql.version>42.7.14</postgresql.version>
-        <hikaricp.version>5.1.0</hikaricp.version>
-        <dotenv.version>3.0.0</dotenv.version>
-        <jbcrypt.version>0.4</jbcrypt.version>
     </properties>
 
     <dependencies>
@@ -47,26 +44,25 @@
             <version>${postgresql.version}</version>
         </dependency>
 
-        <!-- Pool de conexiones de alto rendimiento HikariCP -->
+        <!-- Pool de conexiones de alto rendimiento HikariCP (versión gestionada por el BOM de Spring Boot) -->
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
-            <version>${hikaricp.version}</version>
         </dependency>
 
-        <!-- Lector de variables de entorno locales (.env) -->
+        <!--Spring security para passwordEncoder (Bcrypt) y control de acceso-->
         <dependency>
-            <groupId>io.github.cdimascio</groupId>
-            <artifactId>dotenv-java</artifactId>
-            <version>${dotenv.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
-        <!-- Hashing seguro y verificación de contraseñas con BCrypt -->
+        <!--Bean validation para @Valid, @BNotBlank y @Email en los DTOs -->
         <dependency>
-            <groupId>org.mindrot</groupId>
-            <artifactId>jbcrypt</artifactId>
-            <version>${jbcrypt.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
+
+
 
         <!-- Nota: slf4j-simple se reemplaza por el sistema nativo de logging de Spring Boot
              (spring-boot-starter-logging / Logback) para evitar conflictos de múltiples bindings SLF4J -->
@@ -88,6 +84,9 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.vulnfollowup.backend.VulnFollowUpApplication</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>

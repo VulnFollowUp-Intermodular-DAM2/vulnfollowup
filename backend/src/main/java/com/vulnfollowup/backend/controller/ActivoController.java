@@ -1,8 +1,8 @@
 package com.vulnfollowup.backend.controller;
 
 //Controlador REST que expone el catalogo de activos protegidos de la organizacion
-import com.vulnfollowup.backend.dao.ActivoDao;
-import com.vulnfollowup.backend.modelo.Activo;
+import com.vulnfollowup.backend.dto.ActivoDto;
+import com.vulnfollowup.backend.servicio.ActivoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,38 +15,40 @@ import java.util.List;
 /**
  * Controlador REST que gestiona las peticiones sobre activos tecnologicos (/api/v1/activos).
  *
- * Utiliza el patron DAO con JDBC puro (a traves de ActivoDao) para interactuar directamente
- * con la tabla 'activos' de PostgreSQL sin depender de JPA.
+ * Cumplimiento estricto de la arquitectura de Capas Cerradas:
+ * - El controlador no interactua directamente con la capa DAO / Repository.
+ * - Toda la logica de negocio, filtrado y mapeo pasa por 'ActivoService'.
+ * - La comunicacion se realiza exclusivamente mediante objetos 'ActivoDto'.
  */
 @RestController
 @RequestMapping("/api/v1/activos")
 public class ActivoController {
 
-    private final ActivoDao activoDao;
+    private final ActivoService activoService;
 
-    //Inyeccion de dependencias por constructor recomendada en Spring Boot para facilitar pruebas unitarias
-    public ActivoController(ActivoDao activoDao) {
-        this.activoDao = activoDao;
+    //Inyeccion de dependencias por constructor del servicio de activos
+    public ActivoController(ActivoService activoService) {
+        this.activoService = activoService;
     }
 
-    //Endpoint GET /api/v1/activos: devuelve el listado completo o filtrado por parametro 'criticidad'
+    //Endpoint GET /api/v1/activos: devuelve el listado completo de activos o filtrado por parametro 'criticidad'
     @GetMapping
-    public ResponseEntity<List<Activo>> listarActivos(
+    public ResponseEntity<List<ActivoDto>> listarActivos(
             @RequestParam(required = false) String criticidad) {
-        List<Activo> activos;
-        //Si se proporciona el parametro de consulta, filtramos en BBDD; en caso contrario, devolvemos todos
+        List<ActivoDto> activos;
+        //Si se proporciona el parametro de consulta, delegamos en el servicio para filtrar; en caso contrario, listamos todos
         if (criticidad != null && !criticidad.isBlank()) {
-            activos = activoDao.findByCriticidad(criticidad.toUpperCase());
+            activos = activoService.findByCriticidad(criticidad.toUpperCase());
         } else {
-            activos = activoDao.findAll();
+            activos = activoService.findAll();
         }
         return ResponseEntity.ok(activos);
     }
 
     //Endpoint GET /api/v1/activos/{id}: busca un activo por su clave primaria ID (devuelve 200 OK o 404 Not Found)
     @GetMapping("/{id}")
-    public ResponseEntity<Activo> obtenerActivoPorId(@PathVariable Long id) {
-        return activoDao.findById(id)
+    public ResponseEntity<ActivoDto> obtenerActivoPorId(@PathVariable Long id) {
+        return activoService.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

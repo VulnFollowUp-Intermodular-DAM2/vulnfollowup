@@ -3,12 +3,12 @@ package com.vulnfollowup.backend.dao;
 //Implementacion JDBC del patron DAO para la entidad activo
 //Utiliza PreparedStatement y ResultSet conectados al pool de HikariCP
 
-import com.vulnfollowup.backend.conexion.DatabaseConnection;
 import com.vulnfollowup.backend.modelo.Activo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -23,6 +23,12 @@ import java.util.Optional;
 public class ActivoDaoJdbcImpl implements ActivoDao {
 
     private static final Logger log = LoggerFactory.getLogger(ActivoDaoJdbcImpl.class);
+
+    private final DataSource dataSource;
+
+    public ActivoDaoJdbcImpl(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
 
     //Consulta base reutilizable: se utiliza host(direccion_ip) para convertir limpiamente el tipo nativo INET a texto
     private static final String SQL_SELECT_BASE = """
@@ -66,7 +72,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
     public List<Activo> findAll() {
         List<Activo> lista = new ArrayList<>();
         //try-with-resources: asegura el cierre automatico de conexion, consulta y resultado
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_ALL);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -87,7 +93,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         if (id == null) {
             return Optional.empty();
         }
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ID)) {
 
             //Rellenamos el ? numero 1 con el ID solicitado
@@ -110,7 +116,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         if (codigoInventario == null || codigoInventario.isBlank()) {
             return Optional.empty();
         }
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_CODIGO)) {
 
             //Rellenamos el parametro de busqueda
@@ -133,7 +139,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         if (criticidad == null || criticidad.isBlank()) {
             return lista;
         }
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_CRITICIDAD)) {
 
             //Filtro por nivel de criticidad (ej. ALTA, CRITICA)
@@ -156,7 +162,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
             throw new IllegalArgumentException("El activo a persistir no puede ser nulo");
         }
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
+        try (Connection conn = dataSource.getConnection()) {
             //Caso 1: Si no tiene ID asignado, ejecutamos INSERT y recuperamos id y marcas temporales
             if (activo.getId() == null) {
                 try (PreparedStatement pstmt = conn.prepareStatement(SQL_INSERT)) {
