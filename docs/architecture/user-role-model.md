@@ -8,33 +8,44 @@ En este documento se especifica el modelo de control de acceso basado en roles (
 
 ---
 
+
+
+
+
+
+
 ## 1. Contexto y Principio de Arquitectura (ADR-002)
-
 VulnFollowUp implementa un modelo **RBAC (Role-Based Access Control)** estricto para gestionar los permisos de los usuarios que interactúan con la plataforma (a través de `desktop-client` o `android-app`).
-
 Siguiendo la decisión de arquitectura **ADR-002**:
 - La base de datos PostgreSQL almacena exclusivamente la estructura relacional mínima: `usuarios`, `roles` y la tabla intermedia `usuario_rol`.
 - **No existen tablas de permisos granulares en PostgreSQL**.
-- Las políticas de autorización (qué recurso y verbo HTTP puede ejecutar cada usuario) se evalúan y aplican exclusivamente en la capa de seguridad del backend Java (`com.vulnfollowup.backend.servicio` y controladores), desacoplando la lógica de negocio de la base de datos.
+- Las políticas de autorización (qué recurso y verbo HTTP puede ejecutar cada usuario) se evalúan y aplican exclusivamente en la capa de seguridad del backend Java (`com.vulnfollowup.backend.servicio` y controladores), desacoplando la lógica de negocio de la estructura de base de datos.
 - Por directriz de seguridad estricta, los DTOs de salida (`UsuarioResponseDto`) **nunca exponen el hash de la contraseña** (`password_hash`), devolviendo únicamente los datos de sesión y el rol activo.
-
 ---
 
-## 2. Definición de los Tres Roles del Sistema
 
+
+
+
+
+
+## 2. Definición de los Tres Roles del Sistema
 El sistema establece tres perfiles funcionales bien diferenciados:
 
 | Rol | Denominación | Propósito Principal | Ámbito de Acción en la Plataforma |
 | :---: | :--- | :--- | :--- |
 | **`ADMIN`** | Administrador de Seguridad | Gestión integral de accesos, infraestructura y proveedores TIC. | Control total del sistema. Alta y baja de usuarios, asignación de roles, registro y edición de proveedores TIC y contratos DORA, auditoría global y ejecución de cargas por lotes masivas. |
 | **`ANALYST`** | Analista de Ciberseguridad | Gestión técnica del inventario, catálogo de vulnerabilidades y remediación. | Registro y actualización de activos tecnológicos, catalogación de vulnerabilidades (CVSS), vinculación de hallazgos sobre activos (`hallazgos`), actualización de estados de remediación, aportación de comentarios técnicos y registro de evidencias. |
-| **`VIEWER`** | Auditor / Cliente Financiero | Consulta, supervisión y verificación de cumplimiento DORA (Solo Lectura). | Acceso de solo lectura a cuadros de mando (*dashboards*), inventario de activos, vulnerabilidades, hallazgos e informes por proveedor. No puede alterar ningún registro ni añadir comentarios. |
-
+| **`VIEWER`** | Auditor / Observador de Cumplimiento DORA | Consulta, supervisión y verificación de cumplimiento DORA (Solo Lectura). | Acceso de solo lectura a cuadros de mando (*dashboards*), inventario de activos, vulnerabilidades, hallazgos e informes por proveedor. No puede alterar ningún registro ni añadir comentarios. |
 ---
 
-## 3. Matriz de Capacidades y Operaciones del Dominio
 
-Esta tabla resume qué operaciones de negocio puede realizar cada rol sobre las entidades de VulnFollowUp:
+
+
+
+
+## 3. Matriz de Capacidades y Operaciones del Dominio
+Esta tabla resume qué operaciones de negocio puede realizar cada uno de los roles sobre las entidades de VulnFollowUp:
 
 | Área Funcional / Entidad | Operación de Dominio | `ADMIN` | `ANALYST` | `VIEWER` | Regla de Negocio / Justificación |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -47,15 +58,17 @@ Esta tabla resume qué operaciones de negocio puede realizar cada rol sobre las 
 | **Vulnerabilidades** | Catalogar vulnerabilidad y calcular CVSS | **Sí** | **Sí** | No | Registro técnico reservado a perfiles con capacidad de análisis. |
 | **Vulnerabilidades** | Consultar catálogo y filtrar por severidad | **Sí** | **Sí** | **Sí** | Lectura transversal de amenazas conocidas. |
 | **Hallazgos (`Findings`)**| Vincular vulnerabilidad con activo detectado | **Sí** | **Sí** | No | Creación del hallazgo operativo tras auditoría o escaneo. |
-| **Remediación** | Cambiar estado (`REMEDIADA`, `CERRADA`), asignar responsable | **Sí** | **Sí** | No | Gestión técnica del ciclo de remediación. |
+| **Remediación** | Cambiar estado (`ABIERTO`, `EN_ANALISIS`, `EN_REMEDIACION`, `MITIGADO`, `ACEPTADO`, `FALSO_POSITIVO`), asignar responsable | **Sí** | **Sí** | No | Gestión técnica del ciclo de remediación conforme a estados de PostgreSQL. |
 | **Remediación** | Añadir comentarios técnicos y metadatos de evidencia | **Sí** | **Sí** | No | Documentación de la solución aplicada por analistas. |
-| **Informes y Auditoría** | Generar reportes ejecutivos y ver métricas | **Sí** | **Sí** | **Sí** | Permite al `VIEWER` financiero justificar resiliencia ante reguladores. |
+| **Informes y Auditoría** | Generar reportes ejecutivos y ver métricas | **Sí** | **Sí** | **Sí** | Permite al auditor interno DORA justificar resiliencia ante reguladores. |
 | **Ingesta Masiva** | Importar lotes JSON con rollback transaccional | **Sí** | No | No | Operación de mantenimiento masivo reservada a administración. |
-
 ---
 
-## 4. Matriz de Autorización por Endpoints REST
 
+
+
+
+## 4. Matriz de Autorización por Endpoints REST
 Correspondencia exacta entre las rutas HTTP expuestas por el backend y los roles autorizados:
 
 | Verbo HTTP | Endpoint | Descripción | Roles Autorizados | Código si No Autorizado |
