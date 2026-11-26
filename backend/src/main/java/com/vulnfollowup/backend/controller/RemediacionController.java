@@ -76,7 +76,7 @@ public class RemediacionController {
             @RequestBody(required = false) RemediacionRequestDto requestDto) {
         Long verificadorId = (verificadoPor != null)
                 ? verificadoPor
-                : (requestDto != null ? requestDto.getVerificadoPor() : null);
+                : (requestDto != null ? requestDto.verificadoPor() : null);
         return ResponseEntity.ok(remediacionService.verificarRemediacion(id, verificadorId));
     }
 }

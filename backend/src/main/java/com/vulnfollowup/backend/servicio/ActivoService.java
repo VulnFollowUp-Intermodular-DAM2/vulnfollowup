@@ -120,29 +120,29 @@ public class ActivoService {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del activo no pueden ser nulos.");
         }
-        return (dto.getId() == null) ? crearActivo(dto) : actualizarActivo(dto.getId(), dto);
+        return (dto.id() == null) ? crearActivo(dto) : actualizarActivo(dto.id(), dto);
     }
 
     private Activo validarYPrepararActivo(ActivoDto dto, Long idActual) {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del activo son obligatorios.");
         }
-        if (dto.getNombre() == null || dto.getNombre().isBlank()) {
+        if (dto.nombre() == null || dto.nombre().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre del activo es obligatorio.");
         }
-        if (dto.getTipoActivo() == null || dto.getTipoActivo().isBlank()) {
+        if (dto.tipoActivo() == null || dto.tipoActivo().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El tipo de activo es obligatorio. Valores permitidos: " + TIPOS_ACTIVO_VALIDOS);
         }
 
-        String tipoNormalizado = dto.getTipoActivo().trim().toUpperCase();
+        String tipoNormalizado = dto.tipoActivo().trim().toUpperCase();
         if (!TIPOS_ACTIVO_VALIDOS.contains(tipoNormalizado)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Tipo de activo '" + tipoNormalizado + "' no valido. Valores permitidos: " + TIPOS_ACTIVO_VALIDOS);
         }
 
-        String criticidadNormalizada = (dto.getCriticidad() != null && !dto.getCriticidad().isBlank())
-                ? dto.getCriticidad().trim().toUpperCase()
+        String criticidadNormalizada = (dto.criticidad() != null && !dto.criticidad().isBlank())
+                ? dto.criticidad().trim().toUpperCase()
                 : "MEDIA";
         if (!CRITICIDADES_VALIDAS.contains(criticidadNormalizada)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -151,8 +151,8 @@ public class ActivoService {
 
         //Validacion estricta de IPv4/IPv6 sin resolucion DNS usando InetAddress.ofLiteral (Java 22+)
         String ipLimpia = null;
-        if (dto.getDireccionIp() != null && !dto.getDireccionIp().isBlank()) {
-            ipLimpia = dto.getDireccionIp().trim();
+        if (dto.direccionIp() != null && !dto.direccionIp().isBlank()) {
+            ipLimpia = dto.direccionIp().trim();
             try {
                 InetAddress.ofLiteral(ipLimpia);
             } catch (IllegalArgumentException e) {
@@ -163,8 +163,8 @@ public class ActivoService {
 
         //Unicidad de codigo_inventario (si viene informado)
         String codigoLimpio = null;
-        if (dto.getCodigoInventario() != null && !dto.getCodigoInventario().isBlank()) {
-            codigoLimpio = dto.getCodigoInventario().trim();
+        if (dto.codigoInventario() != null && !dto.codigoInventario().isBlank()) {
+            codigoLimpio = dto.codigoInventario().trim();
             Optional<Activo> duplicado = activoDao.findByCodigoInventario(codigoLimpio);
             if (duplicado.isPresent() && (idActual == null || !duplicado.get().getId().equals(idActual))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -173,34 +173,34 @@ public class ActivoService {
         }
 
         //Validacion de existencia de claves foraneas opcionales y coherencia proveedor <-> contrato
-        if (dto.getResponsableId() != null) {
-            usuarioDao.findById(dto.getResponsableId()).orElseThrow(() ->
+        if (dto.responsableId() != null) {
+            usuarioDao.findById(dto.responsableId()).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "El usuario responsable con ID " + dto.getResponsableId() + " no existe."));
+                            "El usuario responsable con ID " + dto.responsableId() + " no existe."));
         }
-        if (dto.getProveedorId() != null) {
-            proveedorDao.findById(dto.getProveedorId()).orElseThrow(() ->
+        if (dto.proveedorId() != null) {
+            proveedorDao.findById(dto.proveedorId()).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "El proveedor con ID " + dto.getProveedorId() + " no existe."));
+                            "El proveedor con ID " + dto.proveedorId() + " no existe."));
         }
-        if (dto.getContratoId() != null) {
-            Contrato contrato = contratoDao.findById(dto.getContratoId()).orElseThrow(() ->
+        if (dto.contratoId() != null) {
+            Contrato contrato = contratoDao.findById(dto.contratoId()).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "El contrato con ID " + dto.getContratoId() + " no existe."));
-            if (dto.getProveedorId() != null && !contrato.getProveedorId().equals(dto.getProveedorId())) {
+                            "El contrato con ID " + dto.contratoId() + " no existe."));
+            if (dto.proveedorId() != null && !contrato.getProveedorId().equals(dto.proveedorId())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "El contrato con ID " + dto.getContratoId() + " pertenece al proveedor " +
-                                contrato.getProveedorId() + ", no al proveedor " + dto.getProveedorId() + ".");
+                        "El contrato con ID " + dto.contratoId() + " pertenece al proveedor " +
+                                contrato.getProveedorId() + ", no al proveedor " + dto.proveedorId() + ".");
             }
         }
 
         Activo entidad = dto.toEntity();
-        entidad.setNombre(dto.getNombre().trim());
+        entidad.setNombre(dto.nombre().trim());
         entidad.setCodigoInventario(codigoLimpio);
         entidad.setTipoActivo(tipoNormalizado);
         entidad.setDireccionIp(ipLimpia);
-        entidad.setFqdn(dto.getFqdn() != null ? dto.getFqdn().trim() : null);
-        entidad.setUbicacion(dto.getUbicacion() != null ? dto.getUbicacion().trim() : null);
+        entidad.setFqdn(dto.fqdn() != null ? dto.fqdn().trim() : null);
+        entidad.setUbicacion(dto.ubicacion() != null ? dto.ubicacion().trim() : null);
         entidad.setCriticidad(criticidadNormalizada);
         return entidad;
     }

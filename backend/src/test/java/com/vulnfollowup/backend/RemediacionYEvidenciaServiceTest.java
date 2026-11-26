@@ -102,21 +102,26 @@ class RemediacionYEvidenciaServiceTest {
             return ev;
         });
 
-        EvidenciaRequestDto req = new EvidenciaRequestDto();
-        req.setHallazgoId(1L);
-        req.setNombreFichero("../../secretos/log_parche.txt");
-        req.setTipoMime("text/plain");
-        req.setContenidoBase64(Base64.getEncoder().encodeToString("OK parche aplicado".getBytes(StandardCharsets.UTF_8)));
-        req.setSubidoPor(2L);
+        EvidenciaRequestDto req = new EvidenciaRequestDto(
+                1L,
+                null,
+                "../../secretos/log_parche.txt",
+                "text/plain",
+                null,
+                null,
+                Base64.getEncoder().encodeToString("OK parche aplicado".getBytes(StandardCharsets.UTF_8)),
+                null,
+                2L
+        );
 
         EvidenciaResponseDto resp = evidenciaService.registrarEvidencia(req);
 
-        assertEquals(50L, resp.getId());
-        assertEquals("log_parche.txt", resp.getNombreFichero());
-        assertEquals(18L, resp.getTamanoBytes());
-        assertEquals(64, resp.getHashSha256().length());
-        assertTrue(resp.getHashSha256().matches("^[a-fA-F0-9]{64}$"));
-        assertEquals("analyst_sec", resp.getSubidoPorNombre());
+        assertEquals(50L, resp.id());
+        assertEquals("log_parche.txt", resp.nombreFichero());
+        assertEquals(18L, resp.tamanoBytes());
+        assertEquals(64, resp.hashSha256().length());
+        assertTrue(resp.hashSha256().matches("^[a-fA-F0-9]{64}$"));
+        assertEquals("analyst_sec", resp.subidoPorNombre());
     }
 
     @Test
@@ -174,11 +179,11 @@ class RemediacionYEvidenciaServiceTest {
 
         RemediacionResponseDto resp = remediacionService.verificarRemediacion(10L, 1L);
 
-        assertTrue(resp.isVerificado());
-        assertEquals(1L, resp.getVerificadoPor());
-        assertEquals("admin_sec", resp.getVerificadoPorNombre());
-        assertEquals("RESUELTO", resp.getHallazgoEstado());
-        assertNotNull(resp.getVerificadoEn());
+        assertTrue(resp.verificado());
+        assertEquals(1L, resp.verificadoPor());
+        assertEquals("admin_sec", resp.verificadoPorNombre());
+        assertEquals("RESUELTO", resp.hallazgoEstado());
+        assertNotNull(resp.verificadoEn());
         verify(conn).commit();
     }
 }

@@ -183,33 +183,33 @@ public class HallazgoService {
         }
 
         //Validacion de campos clave obligatorios
-        if (requestDto.getActivoId() == null) {
+        if (requestDto.activoId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El campo 'activoId' es obligatorio.");
         }
-        if (requestDto.getVulnerabilidadId() == null) {
+        if (requestDto.vulnerabilidadId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El campo 'vulnerabilidadId' es obligatorio.");
         }
 
         //1. Validar que el activo exista realmente en PostgreSQL (devuelve 404 si no existe)
-        Activo activo = activoDao.findById(requestDto.getActivoId()).orElseThrow(() ->
+        Activo activo = activoDao.findById(requestDto.activoId()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El activo con ID " + requestDto.getActivoId() + " no fue encontrado en el inventario."));
+                        "El activo con ID " + requestDto.activoId() + " no fue encontrado en el inventario."));
 
         //2. Validar que la vulnerabilidad exista en PostgreSQL (devuelve 404 si no existe)
-        Vulnerabilidad vuln = vulnerabilidadDao.findById(requestDto.getVulnerabilidadId()).orElseThrow(() ->
+        Vulnerabilidad vuln = vulnerabilidadDao.findById(requestDto.vulnerabilidadId()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "La vulnerabilidad con ID " + requestDto.getVulnerabilidadId() + " no existe en el catalogo."));
+                        "La vulnerabilidad con ID " + requestDto.vulnerabilidadId() + " no existe en el catalogo."));
 
         //3. Validar la restriccion de unicidad uq_hallazgo_activo_vulnerabilidad (devuelve 409 Conflict si ya existe)
-        if (hallazgoDao.findByActivoIdAndVulnerabilidadId(requestDto.getActivoId(), requestDto.getVulnerabilidadId()).isPresent()) {
+        if (hallazgoDao.findByActivoIdAndVulnerabilidadId(requestDto.activoId(), requestDto.vulnerabilidadId()).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ya existe un hallazgo registrado para el activo '" + activo.getNombre() +
                             "' (ID: " + activo.getId() + ") y la vulnerabilidad '" + vuln.getCveId() + "' (ID: " + vuln.getId() + ").");
         }
 
         //4. Validar estado (si no se proporciona se asigna 'ABIERTO' por defecto)
-        String estado = (requestDto.getEstado() != null && !requestDto.getEstado().isBlank())
-                ? requestDto.getEstado().trim().toUpperCase()
+        String estado = (requestDto.estado() != null && !requestDto.estado().isBlank())
+                ? requestDto.estado().trim().toUpperCase()
                 : "ABIERTO";
 
         if (!ESTADOS_VALIDOS.contains(estado)) {
@@ -218,8 +218,8 @@ public class HallazgoService {
         }
 
         //5. Validar prioridad (si no se proporciona se asigna 'MEDIA' por defecto)
-        String prioridad = (requestDto.getPrioridad() != null && !requestDto.getPrioridad().isBlank())
-                ? requestDto.getPrioridad().trim().toUpperCase()
+        String prioridad = (requestDto.prioridad() != null && !requestDto.prioridad().isBlank())
+                ? requestDto.prioridad().trim().toUpperCase()
                 : "MEDIA";
 
         if (!PRIORIDADES_VALIDAS.contains(prioridad)) {
@@ -229,13 +229,13 @@ public class HallazgoService {
 
         //Construccion de la entidad de dominio y persistencia mediante JDBC puro
         Hallazgo hallazgo = new Hallazgo();
-        hallazgo.setActivoId(requestDto.getActivoId());
-        hallazgo.setVulnerabilidadId(requestDto.getVulnerabilidadId());
+        hallazgo.setActivoId(requestDto.activoId());
+        hallazgo.setVulnerabilidadId(requestDto.vulnerabilidadId());
         hallazgo.setEstado(estado);
         hallazgo.setPrioridad(prioridad);
         hallazgo.setDetectadoEn(OffsetDateTime.now());
-        hallazgo.setAsignadoA(requestDto.getAsignadoA());
-        hallazgo.setFechaLimite(requestDto.getFechaLimite());
+        hallazgo.setAsignadoA(requestDto.asignadoA());
+        hallazgo.setFechaLimite(requestDto.fechaLimite());
 
         Hallazgo guardado = hallazgoDao.save(hallazgo);
 

@@ -98,9 +98,9 @@ public class ContratoService {
     public ContratoResponseDto crearContrato(ContratoRequestDto dto) {
         String codigoNormalizado = validarDatosContrato(dto);
 
-        Proveedor proveedor = proveedorDao.findById(dto.getProveedorId()).orElseThrow(() ->
+        Proveedor proveedor = proveedorDao.findById(dto.proveedorId()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El proveedor con ID " + dto.getProveedorId() + " no existe."));
+                        "El proveedor con ID " + dto.proveedorId() + " no existe."));
 
         if (contratoDao.findByCodigoReferencia(codigoNormalizado).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -108,15 +108,15 @@ public class ContratoService {
         }
 
         Contrato contrato = new Contrato(
-                dto.getProveedorId(),
+                dto.proveedorId(),
                 codigoNormalizado,
-                dto.getDescripcion() != null ? dto.getDescripcion().trim() : null,
-                dto.getFechaInicio(),
-                dto.getFechaFin(),
-                dto.getNivelSla() != null ? dto.getNivelSla().trim() : null
+                dto.descripcion() != null ? dto.descripcion().trim() : null,
+                dto.fechaInicio(),
+                dto.fechaFin(),
+                dto.nivelSla() != null ? dto.nivelSla().trim() : null
         );
-        if (dto.getActivo() != null) {
-            contrato.setActivo(dto.getActivo());
+        if (dto.activo() != null) {
+            contrato.setActivo(dto.activo());
         }
 
         Contrato guardado = contratoDao.save(contrato);
@@ -138,9 +138,9 @@ public class ContratoService {
 
         String codigoNormalizado = validarDatosContrato(dto);
 
-        Proveedor proveedor = proveedorDao.findById(dto.getProveedorId()).orElseThrow(() ->
+        Proveedor proveedor = proveedorDao.findById(dto.proveedorId()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El proveedor con ID " + dto.getProveedorId() + " no existe."));
+                        "El proveedor con ID " + dto.proveedorId() + " no existe."));
 
         Optional<Contrato> duplicado = contratoDao.findByCodigoReferencia(codigoNormalizado);
         if (duplicado.isPresent() && !duplicado.get().getId().equals(id)) {
@@ -148,14 +148,14 @@ public class ContratoService {
                     "Ya existe otro contrato con el codigo de referencia: " + codigoNormalizado);
         }
 
-        existente.setProveedorId(dto.getProveedorId());
+        existente.setProveedorId(dto.proveedorId());
         existente.setCodigoReferencia(codigoNormalizado);
-        existente.setDescripcion(dto.getDescripcion() != null ? dto.getDescripcion().trim() : null);
-        existente.setFechaInicio(dto.getFechaInicio());
-        existente.setFechaFin(dto.getFechaFin());
-        existente.setNivelSla(dto.getNivelSla() != null ? dto.getNivelSla().trim() : null);
-        if (dto.getActivo() != null) {
-            existente.setActivo(dto.getActivo());
+        existente.setDescripcion(dto.descripcion() != null ? dto.descripcion().trim() : null);
+        existente.setFechaInicio(dto.fechaInicio());
+        existente.setFechaFin(dto.fechaFin());
+        existente.setNivelSla(dto.nivelSla() != null ? dto.nivelSla().trim() : null);
+        if (dto.activo() != null) {
+            existente.setActivo(dto.activo());
         }
 
         Contrato actualizado = contratoDao.save(existente);
@@ -185,22 +185,22 @@ public class ContratoService {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del contrato son obligatorios.");
         }
-        if (dto.getProveedorId() == null) {
+        if (dto.proveedorId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El campo 'proveedorId' es obligatorio.");
         }
-        if (dto.getCodigoReferencia() == null || dto.getCodigoReferencia().isBlank()) {
+        if (dto.codigoReferencia() == null || dto.codigoReferencia().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El codigo de referencia es obligatorio.");
         }
-        if (dto.getFechaInicio() == null) {
+        if (dto.fechaInicio() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha de inicio es obligatoria.");
         }
         //Restriccion CHECK de V002: chk_contratos_fechas (fecha_fin >= fecha_inicio)
-        if (dto.getFechaFin() != null && dto.getFechaFin().isBefore(dto.getFechaInicio())) {
+        if (dto.fechaFin() != null && dto.fechaFin().isBefore(dto.fechaInicio())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "La fecha de fin (" + dto.getFechaFin() + ") no puede ser anterior a la fecha de inicio (" +
-                            dto.getFechaInicio() + ").");
+                    "La fecha de fin (" + dto.fechaFin() + ") no puede ser anterior a la fecha de inicio (" +
+                            dto.fechaInicio() + ").");
         }
-        return dto.getCodigoReferencia().trim().toUpperCase();
+        return dto.codigoReferencia().trim().toUpperCase();
     }
 
     private ContratoResponseDto enriquecerDto(Contrato c, LocalDate fechaCorte, LocalDate limiteProximo) {

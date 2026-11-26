@@ -54,7 +54,7 @@ public class HallazgoController {
             @RequestBody(required = false) HallazgoRequestDto body) {
         String estadoObjetivo = (estado != null && !estado.isBlank())
                 ? estado
-                : (body != null ? body.getEstado() : null);
+                : (body != null ? body.estado() : null);
         return ResponseEntity.ok(hallazgoService.actualizarEstado(id, estadoObjetivo));
     }
 

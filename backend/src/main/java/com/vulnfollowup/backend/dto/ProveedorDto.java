@@ -8,34 +8,38 @@ import jakarta.validation.constraints.Size;
 import java.time.OffsetDateTime;
 
 /**
- * Objeto de Transferencia de Datos (DTO) para la entidad Proveedor TIC.
- * Utilizado para responder las peticiones de proveedores sin exponer detalles internos.
+ * Objeto de Transferencia de Datos (DTO) inmutable para la entidad Proveedor TIC.
+ * Utilizado para recibir y responder peticiones de proveedores sin exponer detalles internos.
  */
-public class ProveedorDto {
+public record ProveedorDto(
+        Integer id,
 
-    private Integer id;
+        @NotBlank(message = "El nombre del proveedor es obligatorio")
+        @Size(max = 100, message = "El nombre del proveedor no puede superar los 100 caracteres")
+        String nombre,
 
-    @NotBlank(message = "El nombre del proveedor es obligatorio")
-    @Size(max = 100, message = "El nombre del proveedor no puede superar los 100 caracteres")
-    private String nombre;
+        @NotBlank(message = "El CIF/NIF del proveedor es obligatorio")
+        @Size(max = 20, message = "El CIF/NIF no puede superar los 20 caracteres")
+        String cifNif,
 
-    @NotBlank(message = "El CIF/NIF del proveedor es obligatorio")
-    @Size(max = 20, message = "El CIF/NIF no puede superar los 20 caracteres")
-    private String cifNif;
+        @Email(message = "El formato del correo electronico no es valido")
+        @Size(max = 120, message = "El correo de contacto no puede superar los 120 caracteres")
+        String emailContacto,
 
-    @Email(message = "El formato del correo electronico no es valido")
-    @Size(max = 120, message = "El correo de contacto no puede superar los 120 caracteres")
-    private String emailContacto;
+        @Size(max = 25, message = "El telefono de contacto no puede superar los 25 caracteres")
+        String telefonoContacto,
 
-    @Size(max = 25, message = "El telefono de contacto no puede superar los 25 caracteres")
-    private String telefonoContacto;
+        String criticidad,
+        Boolean activo,
+        OffsetDateTime creadoEn,
+        OffsetDateTime actualizadoEn
+) {
 
-    private String criticidad;
-    private boolean activo = true;
-    private OffsetDateTime creadoEn;
-    private OffsetDateTime actualizadoEn;
-
-    public ProveedorDto() {
+    //Constructor compacto para asegurar el valor por defecto activo = true cuando no viene informado en JSON
+    public ProveedorDto {
+        if (activo == null) {
+            activo = true;
+        }
     }
 
     //Factoria para convertir una entidad de dominio Proveedor a su DTO correspondiente
@@ -43,17 +47,17 @@ public class ProveedorDto {
         if (p == null) {
             return null;
         }
-        ProveedorDto dto = new ProveedorDto();
-        dto.setId(p.getId());
-        dto.setNombre(p.getNombre());
-        dto.setCifNif(p.getCifNif());
-        dto.setEmailContacto(p.getEmailContacto());
-        dto.setTelefonoContacto(p.getTelefonoContacto());
-        dto.setCriticidad(p.getCriticidad());
-        dto.setActivo(p.isActivo());
-        dto.setCreadoEn(p.getCreadoEn());
-        dto.setActualizadoEn(p.getActualizadoEn());
-        return dto;
+        return new ProveedorDto(
+                p.getId(),
+                p.getNombre(),
+                p.getCifNif(),
+                p.getEmailContacto(),
+                p.getTelefonoContacto(),
+                p.getCriticidad(),
+                p.isActivo(),
+                p.getCreadoEn(),
+                p.getActualizadoEn()
+        );
     }
 
     //Transforma el DTO a la entidad de persistencia
@@ -65,84 +69,9 @@ public class ProveedorDto {
         p.setEmailContacto(this.emailContacto);
         p.setTelefonoContacto(this.telefonoContacto);
         p.setCriticidad(this.criticidad);
-        p.setActivo(this.activo);
+        p.setActivo(Boolean.TRUE.equals(this.activo));
         p.setCreadoEn(this.creadoEn);
         p.setActualizadoEn(this.actualizadoEn);
         return p;
     }
-
-    //Getters y setters
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getCifNif() {
-        return cifNif;
-    }
-
-    public void setCifNif(String cifNif) {
-        this.cifNif = cifNif;
-    }
-
-    public String getEmailContacto() {
-        return emailContacto;
-    }
-
-    public void setEmailContacto(String emailContacto) {
-        this.emailContacto = emailContacto;
-    }
-
-    public String getTelefonoContacto() {
-        return telefonoContacto;
-    }
-
-    public void setTelefonoContacto(String telefonoContacto) {
-        this.telefonoContacto = telefonoContacto;
-    }
-
-    public String getCriticidad() {
-        return criticidad;
-    }
-
-    public void setCriticidad(String criticidad) {
-        this.criticidad = criticidad;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
-
-    public OffsetDateTime getCreadoEn() {
-        return creadoEn;
-    }
-
-    public void setCreadoEn(OffsetDateTime creadoEn) {
-        this.creadoEn = creadoEn;
-    }
-
-    public OffsetDateTime getActualizadoEn() {
-        return actualizadoEn;
-    }
-
-    public void setActualizadoEn(OffsetDateTime actualizadoEn) {
-        this.actualizadoEn = actualizadoEn;
-    }
 }
-

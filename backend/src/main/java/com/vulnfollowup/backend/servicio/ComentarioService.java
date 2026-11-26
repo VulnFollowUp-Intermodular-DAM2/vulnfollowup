@@ -61,26 +61,26 @@ public class ComentarioService {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del comentario son obligatorios.");
         }
-        if (dto.getHallazgoId() == null) {
+        if (dto.hallazgoId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El campo 'hallazgoId' es obligatorio.");
         }
-        if (dto.getContenido() == null || dto.getContenido().isBlank()) {
+        if (dto.contenido() == null || dto.contenido().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El contenido del comentario es obligatorio.");
         }
 
-        hallazgoDao.findById(dto.getHallazgoId()).orElseThrow(() ->
+        hallazgoDao.findById(dto.hallazgoId()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El hallazgo con ID " + dto.getHallazgoId() + " no existe."));
+                        "El hallazgo con ID " + dto.hallazgoId() + " no existe."));
 
         String autorNombre = null;
-        if (dto.getUsuarioId() != null) {
-            Usuario usuario = usuarioDao.findById(dto.getUsuarioId()).orElseThrow(() ->
+        if (dto.usuarioId() != null) {
+            Usuario usuario = usuarioDao.findById(dto.usuarioId()).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "El usuario autor con ID " + dto.getUsuarioId() + " no existe."));
+                            "El usuario autor con ID " + dto.usuarioId() + " no existe."));
             autorNombre = usuario.getNombreUsuario();
         }
 
-        Comentario nuevo = new Comentario(dto.getHallazgoId(), dto.getUsuarioId(), dto.getContenido().trim());
+        Comentario nuevo = new Comentario(dto.hallazgoId(), dto.usuarioId(), dto.contenido().trim());
         Comentario guardado = comentarioDao.save(nuevo);
         return ComentarioDto.fromEntityEnriched(guardado, autorNombre);
     }

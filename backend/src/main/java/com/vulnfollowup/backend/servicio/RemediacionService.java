@@ -86,18 +86,18 @@ public class RemediacionService {
         if (requestDto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos de la remediacion son obligatorios.");
         }
-        if (requestDto.getHallazgoId() == null) {
+        if (requestDto.hallazgoId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El campo 'hallazgoId' es obligatorio.");
         }
-        if (requestDto.getPlanAccion() == null || requestDto.getPlanAccion().isBlank()) {
+        if (requestDto.planAccion() == null || requestDto.planAccion().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El plan de accion es obligatorio.");
         }
 
         //Validar existencia del tecnico responsable si viene informado
-        if (requestDto.getRemediadoPor() != null) {
-            usuarioDao.findById(requestDto.getRemediadoPor()).orElseThrow(() ->
+        if (requestDto.remediadoPor() != null) {
+            usuarioDao.findById(requestDto.remediadoPor()).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "El usuario tecnico con ID " + requestDto.getRemediadoPor() + " no existe."));
+                            "El usuario tecnico con ID " + requestDto.remediadoPor() + " no existe."));
         }
 
         Remediacion remediacionGuardada;
@@ -107,9 +107,9 @@ public class RemediacionService {
             boolean autoCommitPrevio = conn.getAutoCommit();
             conn.setAutoCommit(false);
             try {
-                Hallazgo hallazgo = hallazgoDao.findById(conn, requestDto.getHallazgoId()).orElseThrow(() ->
+                Hallazgo hallazgo = hallazgoDao.findById(conn, requestDto.hallazgoId()).orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.NOT_FOUND,
-                                "El hallazgo con ID " + requestDto.getHallazgoId() + " no existe."));
+                                "El hallazgo con ID " + requestDto.hallazgoId() + " no existe."));
 
                 if (ESTADOS_CERRADOS.contains(hallazgo.getEstado())) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -117,12 +117,12 @@ public class RemediacionService {
                 }
 
                 Remediacion nueva = new Remediacion(
-                        requestDto.getHallazgoId(),
-                        requestDto.getPlanAccion().trim(),
-                        requestDto.getFechaLimite(),
-                        requestDto.getRemediadoPor()
+                        requestDto.hallazgoId(),
+                        requestDto.planAccion().trim(),
+                        requestDto.fechaLimite(),
+                        requestDto.remediadoPor()
                 );
-                nueva.setAplicadaEn(requestDto.getAplicadaEn());
+                nueva.setAplicadaEn(requestDto.aplicadaEn());
 
                 remediacionGuardada = remediacionDao.save(conn, nueva);
 

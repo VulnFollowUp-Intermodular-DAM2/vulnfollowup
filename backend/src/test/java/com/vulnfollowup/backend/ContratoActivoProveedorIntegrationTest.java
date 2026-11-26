@@ -92,8 +92,8 @@ class ContratoActivoProveedorIntegrationTest {
 
         List<ContratoResponseDto> alertas = service.obtenerAlertasDora(30, corte);
         assertEquals(2, alertas.size());
-        assertEquals("VENCIDO", alertas.get(0).getEstadoDora());
-        assertEquals("PROXIMO_A_VENCER", alertas.get(1).getEstadoDora());
+        assertEquals("VENCIDO", alertas.get(0).estadoDora());
+        assertEquals("PROXIMO_A_VENCER", alertas.get(1).estadoDora());
     }
 
     @Test
@@ -107,10 +107,9 @@ class ContratoActivoProveedorIntegrationTest {
         ProveedorService proveedorService = new ProveedorService(proveedorDao);
 
         // IP invalida -> 400 BAD_REQUEST
-        ActivoDto ipMala = new ActivoDto();
-        ipMala.setNombre("Servidor Test");
-        ipMala.setTipoActivo("SERVIDOR");
-        ipMala.setDireccionIp("999.999.1.1");
+        ActivoDto ipMala = new ActivoDto(
+                null, "Servidor Test", null, "SERVIDOR", "999.999.1.1",
+                null, null, null, null, null, null, null, null, null);
         ResponseStatusException exIp = assertThrows(ResponseStatusException.class,
                 () -> activoService.crearActivo(ipMala));
         assertEquals(HttpStatus.BAD_REQUEST, exIp.getStatusCode());
@@ -121,10 +120,8 @@ class ContratoActivoProveedorIntegrationTest {
         when(proveedorDao.findByNombre("Otro Prov")).thenReturn(Optional.empty());
         when(proveedorDao.findByCifNif("B-11111111")).thenReturn(Optional.of(provExistente));
 
-        ProveedorDto provDup = new ProveedorDto();
-        provDup.setNombre("Otro Prov");
-        provDup.setCifNif("b-11111111");
-        provDup.setCriticidad("ALTA");
+        ProveedorDto provDup = new ProveedorDto(
+                null, "Otro Prov", "b-11111111", null, null, "ALTA", null, null, null);
         ResponseStatusException exCif = assertThrows(ResponseStatusException.class,
                 () -> proveedorService.crearProveedor(provDup));
         assertEquals(HttpStatus.CONFLICT, exCif.getStatusCode());
@@ -155,42 +152,37 @@ class ContratoActivoProveedorIntegrationTest {
                 // 1. Verificar deteccion del contrato vencido S002 (CloudSecure Iberia S.A., fecha_fin 2026-02-28)
                 List<ContratoResponseDto> alertasDora = contratoService.obtenerAlertasDora(30, LocalDate.of(2026, 11, 22));
                 assertTrue(alertasDora.stream().anyMatch(c ->
-                        "CTR-2024-CSEC-002".equals(c.getCodigoReferencia()) && "VENCIDO".equals(c.getEstadoDora())));
+                        "CTR-2024-CSEC-002".equals(c.codigoReferencia()) && "VENCIDO".equals(c.estadoDora())));
 
-                // 2. Crear Proveedor -> Contrato -> Activo temporales
-                ProveedorDto provReq = new ProveedorDto();
-                provReq.setNombre("Proveedor Test " + sufijo);
-                provReq.setCifNif("B-99" + sufijo);
-                provReq.setEmailContacto("test@prov-vuln.es");
-                provReq.setCriticidad("ALTA");
+                // 2. Crear Proveedor -> Contrato -> Activo temporales (activo=null debe asumir true en compact constructor)
+                ProveedorDto provReq = new ProveedorDto(
+                        null, "Proveedor Test " + sufijo, "B-99" + sufijo,
+                        "test@prov-vuln.es", null, "ALTA", null, null, null);
+                assertTrue(provReq.activo());
                 ProveedorDto provCreado = proveedorService.crearProveedor(provReq);
-                provId = provCreado.getId();
+                provId = provCreado.id();
 
                 ContratoRequestDto ctrReq = new ContratoRequestDto(
                         provId, "CTR-T-" + sufijo, "SLA Test",
                         LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 15), "24x7", true);
                 ContratoResponseDto ctrCreado = contratoService.crearContrato(ctrReq);
-                ctrId = ctrCreado.getId();
+                ctrId = ctrCreado.id();
 
-                ActivoDto actReq = new ActivoDto();
-                actReq.setNombre("Activo Test " + sufijo);
-                actReq.setCodigoInventario("ACT-T-" + sufijo);
-                actReq.setTipoActivo("SERVICIO_CLOUD");
-                actReq.setDireccionIp("10.50.0.10");
-                actReq.setCriticidad("ALTA");
-                actReq.setProveedorId(provId);
-                actReq.setContratoId(ctrId);
+                ActivoDto actReq = new ActivoDto(
+                        null, "Activo Test " + sufijo, "ACT-T-" + sufijo, "SERVICIO_CLOUD",
+                        "10.50.0.10", null, null, "ALTA", null, provId, ctrId, null, null, null);
+                assertTrue(actReq.activo());
                 ActivoDto actCreado = activoService.crearActivo(actReq);
-                actId = actCreado.getId();
+                actId = actCreado.id();
 
                 // 3. Desactivacion logica en los 3 recursos y verificacion en PostgreSQL
                 activoService.desactivarActivo(actId);
                 contratoService.desactivarContrato(ctrId);
                 proveedorService.desactivarProveedor(provId);
 
-                assertFalse(activoService.findById(actId).orElseThrow().isActivo());
-                assertFalse(contratoService.findById(ctrId).orElseThrow().isActivo());
-                assertFalse(proveedorService.findById(provId).orElseThrow().isActivo());
+                assertFalse(activoService.findById(actId).orElseThrow().activo());
+                assertFalse(contratoService.findById(ctrId).orElseThrow().activo());
+                assertFalse(proveedorService.findById(provId).orElseThrow().activo());
             } finally {
                 try (Connection cleanConn = ds.getConnection()) {
                     if (actId != null) {

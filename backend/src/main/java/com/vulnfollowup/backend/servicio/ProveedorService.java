@@ -88,25 +88,25 @@ public class ProveedorService {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del proveedor no pueden ser nulos.");
         }
-        return (dto.getId() == null) ? crearProveedor(dto) : actualizarProveedor(dto.getId(), dto);
+        return (dto.id() == null) ? crearProveedor(dto) : actualizarProveedor(dto.id(), dto);
     }
 
     private Proveedor validarYPrepararProveedor(ProveedorDto dto, Integer idActual) {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del proveedor son obligatorios.");
         }
-        if (dto.getNombre() == null || dto.getNombre().isBlank()) {
+        if (dto.nombre() == null || dto.nombre().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre del proveedor es obligatorio.");
         }
-        if (dto.getCifNif() == null || dto.getCifNif().isBlank()) {
+        if (dto.cifNif() == null || dto.cifNif().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El CIF/NIF del proveedor es obligatorio.");
         }
 
-        String nombreLimpio = dto.getNombre().trim();
-        String cifLimpio = dto.getCifNif().trim().toUpperCase();
+        String nombreLimpio = dto.nombre().trim();
+        String cifLimpio = dto.cifNif().trim().toUpperCase();
 
-        String criticidadNormalizada = (dto.getCriticidad() != null && !dto.getCriticidad().isBlank())
-                ? dto.getCriticidad().trim().toUpperCase()
+        String criticidadNormalizada = (dto.criticidad() != null && !dto.criticidad().isBlank())
+                ? dto.criticidad().trim().toUpperCase()
                 : "MEDIA";
         if (!CRITICIDADES_VALIDAS.contains(criticidadNormalizada)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -114,8 +114,8 @@ public class ProveedorService {
         }
 
         String emailLimpio = null;
-        if (dto.getEmailContacto() != null && !dto.getEmailContacto().isBlank()) {
-            emailLimpio = dto.getEmailContacto().trim();
+        if (dto.emailContacto() != null && !dto.emailContacto().isBlank()) {
+            emailLimpio = dto.emailContacto().trim();
             if (!PATRON_EMAIL.matcher(emailLimpio).matches()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "El correo de contacto '" + emailLimpio + "' no tiene un formato valido.");
@@ -139,7 +139,7 @@ public class ProveedorService {
         entidad.setNombre(nombreLimpio);
         entidad.setCifNif(cifLimpio);
         entidad.setEmailContacto(emailLimpio);
-        entidad.setTelefonoContacto(dto.getTelefonoContacto() != null ? dto.getTelefonoContacto().trim() : null);
+        entidad.setTelefonoContacto(dto.telefonoContacto() != null ? dto.telefonoContacto().trim() : null);
         entidad.setCriticidad(criticidadNormalizada);
         return entidad;
     }

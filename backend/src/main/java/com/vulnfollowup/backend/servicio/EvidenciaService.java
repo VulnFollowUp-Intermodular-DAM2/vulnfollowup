@@ -103,11 +103,11 @@ public class EvidenciaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos de la evidencia son obligatorios.");
         }
 
-        validarIntegridadReferencial(dto.getHallazgoId(), dto.getRemediacionId(), dto.getSubidoPor());
+        validarIntegridadReferencial(dto.hallazgoId(), dto.remediacionId(), dto.subidoPor());
 
-        String nombreLimpio = sanearNombreFichero(dto.getNombreFichero());
-        String tipoMime = (dto.getTipoMime() != null && !dto.getTipoMime().isBlank())
-                ? dto.getTipoMime().trim()
+        String nombreLimpio = sanearNombreFichero(dto.nombreFichero());
+        String tipoMime = (dto.tipoMime() != null && !dto.tipoMime().isBlank())
+                ? dto.tipoMime().trim()
                 : null;
         if (tipoMime == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El tipo MIME es obligatorio.");
@@ -116,24 +116,24 @@ public class EvidenciaService {
         byte[] contenidoBytes;
         long tamanoCalculado;
 
-        if (dto.getContenidoBase64() != null && !dto.getContenidoBase64().isBlank()) {
+        if (dto.contenidoBase64() != null && !dto.contenidoBase64().isBlank()) {
             try {
-                contenidoBytes = Base64.getDecoder().decode(dto.getContenidoBase64().trim());
+                contenidoBytes = Base64.getDecoder().decode(dto.contenidoBase64().trim());
                 tamanoCalculado = contenidoBytes.length;
             } catch (IllegalArgumentException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "El campo 'contenidoBase64' no contiene un Base64 valido.");
             }
-        } else if (dto.getContenidoTexto() != null) {
-            contenidoBytes = dto.getContenidoTexto().getBytes(StandardCharsets.UTF_8);
+        } else if (dto.contenidoTexto() != null) {
+            contenidoBytes = dto.contenidoTexto().getBytes(StandardCharsets.UTF_8);
             tamanoCalculado = contenidoBytes.length;
         } else {
-            if (dto.getTamanoBytes() == null || dto.getTamanoBytes() < 0) {
+            if (dto.tamanoBytes() == null || dto.tamanoBytes() < 0) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Debe enviarse 'contenidoBase64', 'contenidoTexto' o un 'tamanoBytes' valido >= 0.");
             }
-            tamanoCalculado = dto.getTamanoBytes();
-            String payloadCanonico = dto.getHallazgoId() + "|" + nombreLimpio + "|" + tipoMime + "|" + tamanoCalculado;
+            tamanoCalculado = dto.tamanoBytes();
+            String payloadCanonico = dto.hallazgoId() + "|" + nombreLimpio + "|" + tipoMime + "|" + tamanoCalculado;
             contenidoBytes = payloadCanonico.getBytes(StandardCharsets.UTF_8);
         }
 
@@ -143,17 +143,17 @@ public class EvidenciaService {
                     "El hash SHA-256 generado no cumple el formato hexadecimal esperado de 64 caracteres.");
         }
 
-        String ruta = construirRutaLogica(dto.getRutaAlmacenamiento(), nombreLimpio);
+        String ruta = construirRutaLogica(dto.rutaAlmacenamiento(), nombreLimpio);
 
         Evidencia nueva = new Evidencia(
-                dto.getHallazgoId(),
-                dto.getRemediacionId(),
+                dto.hallazgoId(),
+                dto.remediacionId(),
                 nombreLimpio,
                 hashSha256,
                 tipoMime,
                 ruta,
                 tamanoCalculado,
-                dto.getSubidoPor()
+                dto.subidoPor()
         );
 
         Evidencia guardada = evidenciaDao.save(nueva);
