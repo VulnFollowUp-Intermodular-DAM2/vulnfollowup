@@ -14,10 +14,12 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
 
 @Repository
 public class VulnerabilidadDaoJdbcImpl implements VulnerabilidadDao {
@@ -63,6 +65,24 @@ public class VulnerabilidadDaoJdbcImpl implements VulnerabilidadDao {
             WHERE id = ?
             RETURNING actualizado_en
             """;
+
+  // Sentencia SQL idempotente para importaciones por lotes (actualiza si cve_id ya existe)
+    private static final String SQL_UPSERT = """
+            INSERT INTO vulnerabilidades (cve_id, titulo, descripcion, vector_cvss,
+                                          puntuacion_cvss, severidad, publicada_en)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (cve_id) DO UPDATE SET
+                titulo = EXCLUDED.titulo,
+                descripcion = EXCLUDED.descripcion,
+                vector_cvss = EXCLUDED.vector_cvss,
+                puntuacion_cvss = EXCLUDED.puntuacion_cvss,
+                severidad = EXCLUDED.severidad,
+                publicada_en = EXCLUDED.publicada_en,
+                actualizado_en = CURRENT_TIMESTAMP
+            RETURNING id, creado_en, actualizado_en
+            """;
+
+
 
     @Override
     public List<Vulnerabilidad> findAll() {
@@ -186,6 +206,29 @@ public class VulnerabilidadDaoJdbcImpl implements VulnerabilidadDao {
             throw new RuntimeException("Error al guardar vulnerabilidad en base de datos", e);
         }
     }
+    @Override
+    public Vulnerabilidad upsert(Vulnerabilidad vulnerabilidad, Connection conn) throws SQLException {
+        // Usa la Connection compartida sin cerrarla para permitir commit/rollback atómico en el servicio
+        try (PreparedStatement pstmt = conn.prepareStatement(SQL_UPSERT)) {
+            pstmt.setString(1, vulnerabilidad.getCveId());
+            pstmt.setString(2, vulnerabilidad.getTitulo());
+            pstmt.setString(3, vulnerabilidad.getDescripcion());
+            pstmt.setString(4, vulnerabilidad.getVectorCvss());
+            pstmt.setDouble(5, vulnerabilidad.getPuntuacionCvss());
+            pstmt.setString(6, vulnerabilidad.getSeveridad());
+            pstmt.setObject(7, vulnerabilidad.getPublicadaEn(), Types.DATE);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    vulnerabilidad.setId(rs.getLong("id"));
+                    vulnerabilidad.setCreadoEn(rs.getObject("creado_en", OffsetDateTime.class));
+                    vulnerabilidad.setActualizadoEn(rs.getObject("actualizado_en", OffsetDateTime.class));
+                }
+            }
+        }
+        return vulnerabilidad;
+    }
+
 
     //metodo auxiliar que transforma una fila del ResultSet en un objeto Vulnerabilidad
     private Vulnerabilidad mapearVulnerabilidad(ResultSet rs) throws SQLException {
