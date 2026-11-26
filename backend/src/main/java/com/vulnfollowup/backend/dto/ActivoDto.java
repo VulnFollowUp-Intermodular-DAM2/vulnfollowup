@@ -1,6 +1,8 @@
 package com.vulnfollowup.backend.dto;
 
 import com.vulnfollowup.backend.modelo.Activo;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.time.OffsetDateTime;
 
@@ -11,17 +13,31 @@ import java.time.OffsetDateTime;
 public class ActivoDto {
 
     private Long id;
+
+    @NotBlank(message = "El nombre del activo es obligatorio")
+    @Size(max = 100, message = "El nombre del activo no puede superar los 100 caracteres")
     private String nombre;
+
+    @Size(max = 50, message = "El codigo de inventario no puede superar los 50 caracteres")
     private String codigoInventario;
+
+    @NotBlank(message = "El tipo de activo es obligatorio")
+    @Size(max = 30, message = "El tipo de activo no puede superar los 30 caracteres")
     private String tipoActivo;
+
     private String direccionIp;
+
+    @Size(max = 255, message = "El FQDN no puede superar los 255 caracteres")
     private String fqdn;
+
+    @Size(max = 100, message = "La ubicacion no puede superar los 100 caracteres")
     private String ubicacion;
+
     private String criticidad;
     private Long responsableId;
     private Integer proveedorId;
     private Integer contratoId;
-    private boolean activo;
+    private boolean activo = true;
     private OffsetDateTime creadoEn;
     private OffsetDateTime actualizadoEn;
 

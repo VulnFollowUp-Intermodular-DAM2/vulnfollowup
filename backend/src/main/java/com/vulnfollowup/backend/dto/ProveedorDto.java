@@ -1,6 +1,9 @@
 package com.vulnfollowup.backend.dto;
 
 import com.vulnfollowup.backend.modelo.Proveedor;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.time.OffsetDateTime;
 
@@ -11,12 +14,24 @@ import java.time.OffsetDateTime;
 public class ProveedorDto {
 
     private Integer id;
+
+    @NotBlank(message = "El nombre del proveedor es obligatorio")
+    @Size(max = 100, message = "El nombre del proveedor no puede superar los 100 caracteres")
     private String nombre;
+
+    @NotBlank(message = "El CIF/NIF del proveedor es obligatorio")
+    @Size(max = 20, message = "El CIF/NIF no puede superar los 20 caracteres")
     private String cifNif;
+
+    @Email(message = "El formato del correo electronico no es valido")
+    @Size(max = 120, message = "El correo de contacto no puede superar los 120 caracteres")
     private String emailContacto;
+
+    @Size(max = 25, message = "El telefono de contacto no puede superar los 25 caracteres")
     private String telefonoContacto;
+
     private String criticidad;
-    private boolean activo;
+    private boolean activo = true;
     private OffsetDateTime creadoEn;
     private OffsetDateTime actualizadoEn;
 
