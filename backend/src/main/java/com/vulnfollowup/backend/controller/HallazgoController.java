@@ -7,10 +7,12 @@ import com.vulnfollowup.backend.servicio.HallazgoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -34,10 +36,26 @@ public class HallazgoController {
         this.hallazgoService = hallazgoService;
     }
 
-    //Endpoint GET /api/v1/hallazgos: devuelve el listado completo de hallazgos enriquecidos (HTTP 200 OK)
+    //Endpoint GET /api/v1/hallazgos: devuelve el listado completo o filtrado por '?estado=...' (HTTP 200 OK)
     @GetMapping
-    public ResponseEntity<List<HallazgoResponseDto>> listarHallazgos() {
+    public ResponseEntity<List<HallazgoResponseDto>> listarHallazgos(
+            @RequestParam(required = false) String estado) {
+        if (estado != null && !estado.isBlank()) {
+            return ResponseEntity.ok(hallazgoService.findByEstado(estado));
+        }
         return ResponseEntity.ok(hallazgoService.findAll());
+    }
+
+    //Endpoint PATCH /api/v1/hallazgos/{id}/estado: transiciona el estado validando el flujo permitido
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<HallazgoResponseDto> actualizarEstado(
+            @PathVariable Long id,
+            @RequestParam(required = false) String estado,
+            @RequestBody(required = false) HallazgoRequestDto body) {
+        String estadoObjetivo = (estado != null && !estado.isBlank())
+                ? estado
+                : (body != null ? body.estado() : null);
+        return ResponseEntity.ok(hallazgoService.actualizarEstado(id, estadoObjetivo));
     }
 
     //Endpoint GET /api/v1/hallazgos/{id}: consulta un hallazgo especifico por su ID (HTTP 200 OK o 404 Not Found)

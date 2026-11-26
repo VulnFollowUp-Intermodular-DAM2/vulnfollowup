@@ -1,0 +1,58 @@
+package com.vulnfollowup.backend.dto;
+
+import com.vulnfollowup.backend.modelo.Comentario;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+import java.time.OffsetDateTime;
+
+/**
+ * Objeto de Transferencia de Datos (DTO) inmutable para la entidad Comentario.
+ * Utilizado tanto en creacion (POST /api/v1/comentarios) como en respuesta de consultas (GET).
+ */
+public record ComentarioDto(
+        Long id,
+
+        @NotNull(message = "El campo 'hallazgoId' es obligatorio")
+        Long hallazgoId,
+
+        Long usuarioId,
+        String autorNombre,
+
+        @NotBlank(message = "El contenido del comentario es obligatorio")
+        String contenido,
+
+        OffsetDateTime creadoEn
+) {
+
+    //Factoria basica entidad -> DTO
+    public static ComentarioDto fromEntity(Comentario c) {
+        return fromEntityEnriched(c, null);
+    }
+
+    //Factoria enriquecida con el nombre de usuario del autor del comentario
+    public static ComentarioDto fromEntityEnriched(Comentario c, String autorNombre) {
+        if (c == null) {
+            return null;
+        }
+        return new ComentarioDto(
+                c.getId(),
+                c.getHallazgoId(),
+                c.getUsuarioId(),
+                autorNombre,
+                c.getContenido(),
+                c.getCreadoEn()
+        );
+    }
+
+    //Convierte este DTO en la entidad POJO de persistencia
+    public Comentario toEntity() {
+        Comentario c = new Comentario();
+        c.setId(this.id);
+        c.setHallazgoId(this.hallazgoId);
+        c.setUsuarioId(this.usuarioId);
+        c.setContenido(this.contenido);
+        c.setCreadoEn(this.creadoEn);
+        return c;
+    }
+}

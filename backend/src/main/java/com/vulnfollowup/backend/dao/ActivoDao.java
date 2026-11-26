@@ -23,4 +23,7 @@ public interface ActivoDao {
 
     //Persiste un nuevo activo con INSERT o actualiza sus datos con UPDATE
     Activo save(Activo activo);
+
+    //Desactiva logicamente un activo estableciendo activo = FALSE
+    boolean desactivar(Long id);
 }

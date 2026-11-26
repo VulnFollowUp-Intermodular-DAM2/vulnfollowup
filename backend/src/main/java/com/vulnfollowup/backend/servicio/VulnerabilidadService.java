@@ -57,33 +57,33 @@ public class VulnerabilidadService {
         }
 
         //Validacion de campos obligatorios
-        if (dto.getCveId() == null || dto.getCveId().isBlank()) {
+        if (dto.cveId() == null || dto.cveId().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El identificador CVE es obligatorio.");
         }
-        if (dto.getTitulo() == null || dto.getTitulo().isBlank()) {
+        if (dto.titulo() == null || dto.titulo().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El titulo de la vulnerabilidad es obligatorio.");
         }
-        if (dto.getDescripcion() == null || dto.getDescripcion().isBlank()) {
+        if (dto.descripcion() == null || dto.descripcion().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La descripcion técnica es obligatoria.");
         }
-        if (dto.getPuntuacionCvss() == null) {
+        if (dto.puntuacionCvss() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La puntuacion CVSS es obligatoria.");
         }
 
         //Validacion del rango de puntuacion CVSS (0.0 a 10.0)
-        if (dto.getPuntuacionCvss() < 0.0 || dto.getPuntuacionCvss() > 10.0) {
+        if (dto.puntuacionCvss() < 0.0 || dto.puntuacionCvss() > 10.0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "La puntuacion CVSS debe estar comprendida estrictamente entre 0.0 y 10.0 (recibido: " + dto.getPuntuacionCvss() + ").");
+                    "La puntuacion CVSS debe estar comprendida estrictamente entre 0.0 y 10.0 (recibido: " + dto.puntuacionCvss() + ").");
         }
 
         //Validacion de severidad admitida
-        if (dto.getSeveridad() == null || !SEVERIDADES_VALIDAS.contains(dto.getSeveridad().trim().toUpperCase())) {
+        if (dto.severidad() == null || !SEVERIDADES_VALIDAS.contains(dto.severidad().trim().toUpperCase())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La severidad debe ser una de las siguientes: INFORMATIVA, BAJA, MEDIA, ALTA, CRITICA.");
         }
 
         //Comprobacion de unicidad del codigo CVE (evita colisiones y devuelve 409 Conflict)
-        String cveNormalizado = dto.getCveId().trim().toUpperCase();
+        String cveNormalizado = dto.cveId().trim().toUpperCase();
         if (vulnerabilidadDao.findByCve(cveNormalizado).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ya existe una vulnerabilidad registrada con el codigo CVE: " + cveNormalizado);
@@ -92,7 +92,7 @@ public class VulnerabilidadService {
         //Mapeo a entidad y persistencia en PostgreSQL mediante el DAO
         Vulnerabilidad entidad = dto.toEntity();
         entidad.setCveId(cveNormalizado);
-        entidad.setSeveridad(dto.getSeveridad().trim().toUpperCase());
+        entidad.setSeveridad(dto.severidad().trim().toUpperCase());
 
         Vulnerabilidad guardada = vulnerabilidadDao.save(entidad);
         return VulnerabilidadDto.fromEntity(guardada);
