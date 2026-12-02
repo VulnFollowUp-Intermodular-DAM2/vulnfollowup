@@ -47,18 +47,15 @@ Abrir y cerrar una conexión física contra PostgreSQL en cada petición HTTP ge
 - **Asignación y destrucción de memoria**: PostgreSQL genera un proceso hijo (`postgres: user db client`) que reserva búferes de memoria de trabajo (`work_mem`), saturando la RAM del servidor.
 - **Generación de calor innecesario**: La CPU del servidor experimenta picos térmicos constantes para gestionar procesos que viven apenas unas milésimas de segundo.
 
-### 2.2. Implementación de HikariCP en VulnFollowUp (`DatabaseConnection.java`)
-Siguiendo la decisión de arquitectura **ADR-004**, VulnFollowUp emplea **HikariCP**, ampliamente reconocido como el pool de conexiones JDBC más rápido, ligero y eficiente del ecosistema JVM:
+### 2.2. Implementación de HikariCP en VulnFollowUp (`DataSourceConfig.java` + `DbProperties.java` + Carga Externa XML/XSD)
+Siguiendo la decisión de arquitectura **ADR-004**, VulnFollowUp gestiona el pool **HikariCP** mediante un bean Spring desacoplado (`DataSourceConfig.java`) alimentado por propiedades tipadas (`DbProperties.java`) y una carga temprana de configuración externa validada por esquema (`XMLConfigurationLoader` + `XMLEnvironmentPostProcessor`):
+1. **Validación temprana *fail-fast* con XML/XSD**: Antes de arrancar el pool ni consumir recursos innecesarios en tiempo de ejecución, `XMLConfigurationLoader` valida `config/infraestructura.xml` frente a `src/main/resources/config/infraestructura.xsd` mediante `SchemaFactory` y lee de forma segura los secretos locales en `secrets/` sin exponer credenciales en logs ni en `application.properties`.
+2. **Bean `DataSourceConfig.java` + `DbProperties.java`**: Inyecta los parámetros validados del entorno sobre `HikariConfig` / `HikariDataSource`, acotando el tamaño del pool y reutilizando conexiones físicas persistentes contra PostgreSQL.
 ```text
-HikariConfig config = new HikariConfig();
-config.setJdbcUrl(dbUrl);
-config.setUsername(dbUser);
-config.setPassword(dbPass);
-config.setMaximumPoolSize(10);        /* Tamaño estrictamente acotado para evitar saturación de RAM */
-config.setMinimumIdle(2);            /* Mantiene mínimas conexiones en reposo */
-config.setIdleTimeout(30000);        /* Cierra conexiones inactivas tras 30 segundos */
-config.setMaxLifetime(1800000);      /* Recicla conexiones de forma ordenada cada 30 min */
-dataSource = new HikariDataSource(config);
+config/infraestructura.xml + infraestructura.xsd + secrets/
+        |  (Validación fail-fast con SchemaFactory antes del arranque)
+        V
+XMLEnvironmentPostProcessor --> DbProperties.java --> DataSourceConfig.java (Bean HikariDataSource)
 ```
 
 ### 2.3. Beneficios Ecológicos de HikariCP
