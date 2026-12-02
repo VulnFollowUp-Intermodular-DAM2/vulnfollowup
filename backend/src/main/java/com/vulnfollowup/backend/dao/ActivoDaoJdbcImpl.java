@@ -44,11 +44,18 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
     //Consulta para buscar un activo por su clave primaria ID
     private static final String SQL_FIND_BY_ID = SQL_SELECT_BASE + " WHERE id = ?";
 
-    //Consulta para buscar un activo por su codigo unico corporativo de inventario
-    private static final String SQL_FIND_BY_CODIGO = SQL_SELECT_BASE + " WHERE codigo_inventario = ?";
+    //Consulta para buscar un activo por su codigo unico corporativo de inventario (insensible a mayusculas)
+    private static final String SQL_FIND_BY_CODIGO = SQL_SELECT_BASE + " WHERE UPPER(codigo_inventario) = UPPER(?)";
 
     //Consulta para filtrar activos por su clasificacion de criticidad
     private static final String SQL_FIND_BY_CRITICIDAD = SQL_SELECT_BASE + " WHERE criticidad = ? ORDER BY id ASC";
+
+    //Sentencia SQL para desactivar logicamente un activo conservando trazabilidad de hallazgos
+    private static final String SQL_DESACTIVAR = """
+            UPDATE activos
+            SET activo = FALSE, actualizado_en = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """;
 
     //Sentencia SQL para insertar un activo nuevo (usa casteo ?::inet para PostgreSQL y clausula RETURNING)
     private static final String SQL_INSERT = """
@@ -120,7 +127,7 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_CODIGO)) {
 
             //Rellenamos el parametro de busqueda
-            pstmt.setString(1, codigoInventario);
+            pstmt.setString(1, codigoInventario.trim());
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     return Optional.of(mapearActivo(rs));
@@ -191,6 +198,21 @@ public class ActivoDaoJdbcImpl implements ActivoDao {
         } catch (SQLException e) {
             log.error("Error SQL al guardar activo: {}", activo, e);
             throw new RuntimeException("Error al guardar activo", e);
+        }
+    }
+
+    @Override
+    public boolean desactivar(Long id) {
+        if (id == null) {
+            return false;
+        }
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(SQL_DESACTIVAR)) {
+            pstmt.setLong(1, id);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            log.error("Error SQL al desactivar activo con ID: {}", id, e);
+            throw new RuntimeException("Error al desactivar activo", e);
         }
     }
 

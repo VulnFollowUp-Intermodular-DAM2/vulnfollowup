@@ -29,15 +29,19 @@ public class UsuarioDaoJdbcImpl implements UsuarioDao {
         this.dataSource = dataSource;
     }
 
-//Definimos el String completo que es la consulta directa a la base de datos
-    private static final String SQL_BUSCAR_POR_EMAIL = """
+//Consulta base compartida con roles para reutilizacion en busqueda por email o ID
+    private static final String SQL_SELECT_BASE = """
             SELECT u.id, u.nombre_usuario, u.email, u.password_hash, u.activo,
                    u.creado_en, u.actualizado_en, r.nombre AS rol
             FROM usuarios u
             LEFT JOIN usuario_rol ur ON u.id = ur.usuario_id
             LEFT JOIN roles r ON ur.rol_id = r.id
-            WHERE u.email = ?
             """;
+
+//Definimos el String completo que es la consulta directa a la base de datos
+    private static final String SQL_BUSCAR_POR_EMAIL = SQL_SELECT_BASE + " WHERE u.email = ?";
+
+    private static final String SQL_BUSCAR_POR_ID = SQL_SELECT_BASE + " WHERE u.id = ?";
 
     //Que luego se inserta aqui una vez establecida la conexión a la base de datos
     @Override
@@ -62,6 +66,26 @@ public class UsuarioDaoJdbcImpl implements UsuarioDao {
         }catch (SQLException e){
             log.error("Error SQL al buscar el usuario con email: {}", email, e);
 
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<Usuario> findById(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(SQL_BUSCAR_POR_ID)) {
+            pstmt.setLong(1, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapearUsuario(rs));
+                }
+            }
+        } catch (SQLException e) {
+            log.error("Error SQL al buscar el usuario con ID: {}", id, e);
+            throw new RuntimeException("Error al buscar usuario por ID", e);
         }
         return Optional.empty();
     }

@@ -45,12 +45,27 @@ public class ProveedorDaoJdbcImpl implements ProveedorDao {
             WHERE id = ?
             """;
 
-    //Consulta para buscar un proveedor por su codigo fiscal CIF/NIF
+    //Consulta para buscar un proveedor por su nombre comercial (insensible a mayusculas)
+    private static final String SQL_FIND_BY_NOMBRE = """
+            SELECT id, nombre, cif_nif, email_contacto, telefono_contacto, criticidad,
+                   activo, creado_en, actualizado_en
+            FROM proveedores
+            WHERE UPPER(nombre) = UPPER(?)
+            """;
+
+    //Consulta para buscar un proveedor por su codigo fiscal CIF/NIF (insensible a mayusculas)
     private static final String SQL_FIND_BY_CIF_NIF = """
             SELECT id, nombre, cif_nif, email_contacto, telefono_contacto, criticidad,
                    activo, creado_en, actualizado_en
             FROM proveedores
-            WHERE cif_nif = ?
+            WHERE UPPER(cif_nif) = UPPER(?)
+            """;
+
+    //Sentencia SQL para desactivar logicamente un proveedor sin violar restricciones de contratos
+    private static final String SQL_DESACTIVAR = """
+            UPDATE proveedores
+            SET activo = FALSE, actualizado_en = CURRENT_TIMESTAMP
+            WHERE id = ?
             """;
 
     //Sentencia SQL para insertar un nuevo proveedor y recuperar id y timestamps mediante RETURNING
@@ -113,6 +128,27 @@ public class ProveedorDaoJdbcImpl implements ProveedorDao {
     }
 
     @Override
+    public Optional<Proveedor> findByNombre(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return Optional.empty();
+        }
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_NOMBRE)) {
+
+            pstmt.setString(1, nombre.trim());
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapearProveedor(rs));
+                }
+            }
+        } catch (SQLException e) {
+            log.error("Error SQL al buscar proveedor por nombre: {}", nombre, e);
+            throw new RuntimeException("Error al buscar proveedor por nombre", e);
+        }
+        return Optional.empty();
+    }
+
+    @Override
     public Optional<Proveedor> findByCifNif(String cifNif) {
         //Validacion previa del parametro de busqueda
         if (cifNif == null || cifNif.isBlank()) {
@@ -122,7 +158,7 @@ public class ProveedorDaoJdbcImpl implements ProveedorDao {
              PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_CIF_NIF)) {
 
             //Rellenamos el ? numero 1 con el CIF/NIF
-            pstmt.setString(1, cifNif);
+            pstmt.setString(1, cifNif.trim());
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     return Optional.of(mapearProveedor(rs));
@@ -183,6 +219,21 @@ public class ProveedorDaoJdbcImpl implements ProveedorDao {
         } catch (SQLException e) {
             log.error("Error SQL al guardar proveedor: {}", proveedor, e);
             throw new RuntimeException("Error al guardar proveedor", e);
+        }
+    }
+
+    @Override
+    public boolean desactivar(Integer id) {
+        if (id == null) {
+            return false;
+        }
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(SQL_DESACTIVAR)) {
+            pstmt.setInt(1, id);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            log.error("Error SQL al desactivar proveedor con ID: {}", id, e);
+            throw new RuntimeException("Error al desactivar proveedor", e);
         }
     }
 

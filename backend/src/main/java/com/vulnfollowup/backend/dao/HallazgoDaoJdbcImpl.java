@@ -47,8 +47,18 @@ public class HallazgoDaoJdbcImpl implements HallazgoDao {
     //Consulta de hallazgos filtrados por el activo tecnológico asociado
     private static final String SQL_FIND_BY_ACTIVO = SQL_SELECT_BASE + " WHERE activo_id = ? ORDER BY id ASC";
 
+    //Consulta de hallazgos filtrados por su estado en el ciclo de vida
+    private static final String SQL_FIND_BY_ESTADO = SQL_SELECT_BASE + " WHERE estado = ? ORDER BY id ASC";
+
     //Consulta para verificar si ya existe la combinacion unica activo-vulnerabilidad
     private static final String SQL_FIND_BY_ACTIVO_AND_VULN = SQL_SELECT_BASE + " WHERE activo_id = ? AND vulnerabilidad_id = ?";
+
+    //Sentencia SQL para actualizar unicamente el estado y refrescar la marca temporal de auditoria
+    private static final String SQL_ACTUALIZAR_ESTADO = """
+            UPDATE hallazgos
+            SET estado = ?, actualizado_en = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """;
 
     //Sentencia SQL para insertar un nuevo hallazgo y retornar los datos autogenerados
     private static final String SQL_INSERT = """
@@ -91,18 +101,26 @@ public class HallazgoDaoJdbcImpl implements HallazgoDao {
         if (id == null) {
             return Optional.empty();
         }
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ID)) {
+        try (Connection conn = dataSource.getConnection()) {
+            return findById(conn, id);
+        } catch (SQLException e) {
+            log.error("Error SQL al buscar hallazgo por ID: {}", id, e);
+            throw new RuntimeException("Error al buscar hallazgo por ID", e);
+        }
+    }
 
+    @Override
+    public Optional<Hallazgo> findById(Connection conn, Long id) throws SQLException {
+        if (id == null) {
+            return Optional.empty();
+        }
+        try (PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ID)) {
             pstmt.setLong(1, id);
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     return Optional.of(mapearHallazgo(rs));
                 }
             }
-        } catch (SQLException e) {
-            log.error("Error SQL al buscar hallazgo por ID: {}", id, e);
-            throw new RuntimeException("Error al buscar hallazgo por ID", e);
         }
         return Optional.empty();
     }
@@ -125,6 +143,28 @@ public class HallazgoDaoJdbcImpl implements HallazgoDao {
         } catch (SQLException e) {
             log.error("Error SQL al consultar hallazgos para el activo ID: {}", activoId, e);
             throw new RuntimeException("Error al consultar hallazgos por activo", e);
+        }
+        return lista;
+    }
+
+    @Override
+    public List<Hallazgo> findByEstado(String estado) {
+        List<Hallazgo> lista = new ArrayList<>();
+        if (estado == null || estado.isBlank()) {
+            return lista;
+        }
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(SQL_FIND_BY_ESTADO)) {
+
+            pstmt.setString(1, estado.trim().toUpperCase());
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapearHallazgo(rs));
+                }
+            }
+        } catch (SQLException e) {
+            log.error("Error SQL al consultar hallazgos con estado: {}", estado, e);
+            throw new RuntimeException("Error al consultar hallazgos por estado", e);
         }
         return lista;
     }
@@ -158,34 +198,54 @@ public class HallazgoDaoJdbcImpl implements HallazgoDao {
         }
 
         try (Connection conn = dataSource.getConnection()) {
-            //Caso 1: Si no tiene ID asignado, ejecutamos un INSERT
-            if (hallazgo.getId() == null) {
-                try (PreparedStatement pstmt = conn.prepareStatement(SQL_INSERT)) {
-                    setPstmtParametros(pstmt, hallazgo);
-                    try (ResultSet rs = pstmt.executeQuery()) {
-                        if (rs.next()) {
-                            hallazgo.setId(rs.getLong("id"));
-                            hallazgo.setCreadoEn(rs.getObject("creado_en", OffsetDateTime.class));
-                            hallazgo.setActualizadoEn(rs.getObject("actualizado_en", OffsetDateTime.class));
-                        }
-                    }
-                }
-            } else {
-                //Caso 2: Si ya tiene ID, ejecutamos un UPDATE
-                try (PreparedStatement pstmt = conn.prepareStatement(SQL_UPDATE)) {
-                    setPstmtParametros(pstmt, hallazgo);
-                    pstmt.setLong(8, hallazgo.getId());
-                    try (ResultSet rs = pstmt.executeQuery()) {
-                        if (rs.next()) {
-                            hallazgo.setActualizadoEn(rs.getObject("actualizado_en", OffsetDateTime.class));
-                        }
-                    }
-                }
-            }
-            return hallazgo;
+            return save(conn, hallazgo);
         } catch (SQLException e) {
             log.error("Error SQL al guardar hallazgo: {}", hallazgo, e);
             throw new RuntimeException("Error al guardar hallazgo en base de datos: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public Hallazgo save(Connection conn, Hallazgo hallazgo) throws SQLException {
+        if (hallazgo == null) {
+            throw new IllegalArgumentException("El hallazgo a persistir no puede ser nulo");
+        }
+        //Caso 1: Si no tiene ID asignado, ejecutamos un INSERT
+        if (hallazgo.getId() == null) {
+            try (PreparedStatement pstmt = conn.prepareStatement(SQL_INSERT)) {
+                setPstmtParametros(pstmt, hallazgo);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                        hallazgo.setId(rs.getLong("id"));
+                        hallazgo.setCreadoEn(rs.getObject("creado_en", OffsetDateTime.class));
+                        hallazgo.setActualizadoEn(rs.getObject("actualizado_en", OffsetDateTime.class));
+                    }
+                }
+            }
+        } else {
+            //Caso 2: Si ya tiene ID, ejecutamos un UPDATE
+            try (PreparedStatement pstmt = conn.prepareStatement(SQL_UPDATE)) {
+                setPstmtParametros(pstmt, hallazgo);
+                pstmt.setLong(8, hallazgo.getId());
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                        hallazgo.setActualizadoEn(rs.getObject("actualizado_en", OffsetDateTime.class));
+                    }
+                }
+            }
+        }
+        return hallazgo;
+    }
+
+    @Override
+    public boolean actualizarEstado(Connection conn, Long hallazgoId, String nuevoEstado) throws SQLException {
+        if (hallazgoId == null || nuevoEstado == null || nuevoEstado.isBlank()) {
+            return false;
+        }
+        try (PreparedStatement pstmt = conn.prepareStatement(SQL_ACTUALIZAR_ESTADO)) {
+            pstmt.setString(1, nuevoEstado.trim().toUpperCase());
+            pstmt.setLong(2, hallazgoId);
+            return pstmt.executeUpdate() > 0;
         }
     }
 
