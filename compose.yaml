@@ -3,7 +3,7 @@
 # =============================================================================
 # Requisitos de seguridad y reproducibilidad aplicados:
 # - Versión fijada explícitamente (sin etiqueta 'latest').
-# - Credenciales obligatorias leídas desde '.env' local (sin valores por defecto inseguros).
+# - Credenciales obligatorias leídas desde 'secrets/db_password.txt' (Docker Secret).
 # - Puerto expuesto únicamente en la interfaz loopback local (127.0.0.1).
 # - Persistencia mediante volumen gestionado por Docker (fuera del árbol Git).
 # - Sin herramientas de administración expuestas públicamente.
@@ -17,11 +17,13 @@ services:
     container_name: vulnfollowup-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: "${POSTGRES_DB:?Define POSTGRES_DB en tu archivo .env local}"
-      POSTGRES_USER: "${POSTGRES_USER:?Define POSTGRES_USER en tu archivo .env local}"
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en tu archivo .env local}"
+      POSTGRES_DB: "${POSTGRES_DB:-vulnfollowup_dev}"
+      POSTGRES_USER: "${POSTGRES_USER:-vulnfollowup_local_user}"
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:?Define POSTGRES_PORT en tu archivo .env local}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - vulnfollowup_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -30,6 +32,10 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
 
 volumes:
   vulnfollowup_pgdata:

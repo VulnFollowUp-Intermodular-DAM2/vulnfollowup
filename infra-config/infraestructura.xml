@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<infraestructura xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:noNamespaceSchemaLocation="infraestructura.xsd">
+
+    <aplicacion>
+        <nombre>vulnfollowup-backend</nombre>
+    </aplicacion>
+
+    <servidor>
+        <puerto>8443</puerto>
+
+        <ssl>
+            <enabled>true</enabled>
+            <key-store>keystore/localhost.p12</key-store>
+            <key-store-passwordFile>secrets/ssl_keystore_password.txt</key-store-passwordFile>
+            <key-store-type>PKCS12</key-store-type>
+            <key-alias>vulnfollowup</key-alias>
+            <protocol>TLS</protocol>
+        </ssl>
+    </servidor>
+
+    <baseDatos>
+        <motor>POSTGRESQL</motor>
+        <host>127.0.0.1</host>
+        <puerto>5433</puerto>
+        <nombre>vulnfollowup_dev</nombre>
+        <usuario>vulnfollowup_local_user</usuario>
+        <passwordFile>secrets/db_password.txt</passwordFile>
+        <ssl>false</ssl>
+    </baseDatos>
+
+</infraestructura>

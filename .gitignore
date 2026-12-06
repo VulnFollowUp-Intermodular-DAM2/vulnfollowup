@@ -139,3 +139,15 @@ temp/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+
+# Secretos locales (solo se versionan README y plantillas .example)
+secrets/*.txt
+
+# Keystores y certificados TLS locales
+keystore/*.p12
+keystore/*.jks
+
+
+
+
