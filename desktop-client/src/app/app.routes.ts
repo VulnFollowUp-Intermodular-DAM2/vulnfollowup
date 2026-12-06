@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -6,12 +7,17 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage)
   },
   {
+    path: 'activos',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/activos/activos.page').then((m) => m.ActivosPage)
+  },
+  {
     path: '',
-    redirectTo: 'login',
+    redirectTo: 'activos',
     pathMatch: 'full'
   },
   {
     path: '**',
-    redirectTo: 'login'
+    redirectTo: 'activos'
   }
 ];
