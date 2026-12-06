@@ -1,5 +1,5 @@
 .vfu-login-content {
-  --background: linear-gradient(135deg, #0f2942 0%, #1d5b8c 100%);
+  --background: linear-gradient(135deg, #0b1f3a 0%, #155e95 100%);
 }
 
 .vfu-login-wrapper {
@@ -14,7 +14,8 @@
   width: 100%;
   max-width: 440px;
   border-radius: 14px;
-  box-shadow: 0 14px 36px rgba(9, 25, 42, 0.28);
+  background: var(--vfu-surface);
+  box-shadow: 0 14px 36px rgba(11, 31, 58, 0.32);
 }
 
 .vfu-login-header {
@@ -27,8 +28,9 @@
   height: 52px;
   margin: 0 auto 10px;
   border-radius: 12px;
-  background: #ebf3fa;
-  color: #1d5b8c;
+  background: var(--vfu-sev-baja-bg);
+  border: 1px solid var(--vfu-sev-baja-border);
+  color: var(--ion-color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -37,7 +39,7 @@
 
 .vfu-field {
   margin-top: 12px;
-  --background: #ffffff;
+  --background: var(--vfu-surface);
 }
 
 .vfu-field-error {
@@ -50,9 +52,9 @@
   margin-top: 14px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #fce8e6;
-  border: 1px solid #f2b8b5;
-  color: #a50e0e;
+  background: var(--vfu-danger-bg);
+  border: 1px solid var(--vfu-danger-border);
+  color: var(--vfu-danger-text);
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -71,7 +73,7 @@
   a {
     display: inline-block;
     margin-top: 6px;
-    color: #0f2942;
+    color: var(--ion-color-secondary);
     font-weight: 600;
     text-decoration: underline;
   }
@@ -87,5 +89,5 @@
   margin: 14px 0 0;
   text-align: center;
   font-size: 0.75rem;
-  color: #52606d;
+  color: var(--vfu-text-secondary);
 }
