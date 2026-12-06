@@ -1,10 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import {
   AlertController,
-  IonBadge,
   IonButton,
   IonButtons,
   IonCard,
@@ -32,16 +31,41 @@ import {
   checkmarkCircleOutline,
   closeOutline,
   createOutline,
-  eyeOffOutline,
   informationCircleOutline,
   refreshOutline,
   serverOutline,
-  trashOutline
+  trashOutline,
+  warningOutline
 } from 'ionicons/icons';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ActivoDto, ContratoResponseDto, Criticidad, ProveedorDto, TipoActivo } from '../../models';
 import { ActivosService, ContratosService, ProveedoresService } from '../../services';
+
+const IPV4_REGEX =
+  /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+
+/**
+ * Valida que el campo opcional contenga una dirección IPv4 o IPv6 sintácticamente válida.
+ */
+function validadorDireccionIp(control: AbstractControl): ValidationErrors | null {
+  const raw = typeof control.value === 'string' ? control.value.trim() : '';
+  if (!raw) {
+    return null;
+  }
+  if (IPV4_REGEX.test(raw)) {
+    return null;
+  }
+  if (raw.includes(':')) {
+    try {
+      new URL(`http://[${raw}]`);
+      return null;
+    } catch {
+      return { ipInvalida: true };
+    }
+  }
+  return { ipInvalida: true };
+}
 
 @Component({
   selector: 'app-activos',
@@ -54,7 +78,6 @@ import { ActivosService, ContratosService, ProveedoresService } from '../../serv
     IonCardContent,
     IonButton,
     IonButtons,
-    IonBadge,
     IonIcon,
     IonSearchbar,
     IonSelect,
@@ -102,6 +125,8 @@ export class ActivosPage implements OnInit {
   readonly mostrarInactivos = signal<boolean>(true);
   readonly cargando = signal<boolean>(false);
   readonly mensajeError = signal<string | null>(null);
+  readonly avisoCatalogos = signal<string | null>(null);
+  readonly desactivandoId = signal<number | null>(null);
 
   // Estado del modal de alta / edición
   readonly modalAbierto = signal<boolean>(false);
@@ -110,7 +135,16 @@ export class ActivosPage implements OnInit {
   readonly errorModal = signal<string | null>(null);
   readonly proveedorSeleccionadoModal = signal<number | null>(null);
 
-  // Métricas KPI calculadas sobre los datos cargados
+  // Indicadores de filtros activos
+  readonly hayFiltroCriticidad = computed(() => this.criticidadFiltro() !== 'TODAS');
+  readonly hayFiltrosActivos = computed(
+    () =>
+      this.hayFiltroCriticidad() ||
+      this.terminoBusqueda().trim().length > 0 ||
+      !this.mostrarInactivos()
+  );
+
+  // Métricas KPI calculadas sobre los datos cargados desde servidor
   readonly totalActivos = computed(() => this.activos().length);
   readonly activosCriticos = computed(
     () => this.activos().filter((a) => (a.criticidad ?? '').toUpperCase() === 'CRITICA').length
@@ -155,7 +189,7 @@ export class ActivosPage implements OnInit {
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
     codigoInventario: ['', [Validators.maxLength(50)]],
     tipoActivo: ['SERVIDOR' as string, [Validators.required, Validators.maxLength(30)]],
-    direccionIp: [''],
+    direccionIp: ['', [Validators.maxLength(45), validadorDireccionIp]],
     fqdn: ['', [Validators.maxLength(255)]],
     ubicacion: ['', [Validators.maxLength(100)]],
     criticidad: ['MEDIA' as string, [Validators.required]],
@@ -173,8 +207,8 @@ export class ActivosPage implements OnInit {
       serverOutline,
       alertCircleOutline,
       checkmarkCircleOutline,
-      eyeOffOutline,
       informationCircleOutline,
+      warningOutline,
       closeOutline
     });
   }
@@ -201,14 +235,31 @@ export class ActivosPage implements OnInit {
     });
   }
 
+  recargarCatalogos(): void {
+    this.cargarCatalogosAuxiliares();
+  }
+
   onCambiarCriticidad(valor: unknown): void {
     const normalizada = typeof valor === 'string' && valor.trim() ? valor.trim().toUpperCase() : 'TODAS';
+    if (normalizada === this.criticidadFiltro()) {
+      return;
+    }
     this.criticidadFiltro.set(normalizada);
     this.cargarActivos();
   }
 
   onBuscar(valor: string | null | undefined): void {
     this.terminoBusqueda.set(valor ?? '');
+  }
+
+  limpiarFiltros(): void {
+    const requiereRecarga = this.criticidadFiltro() !== 'TODAS';
+    this.criticidadFiltro.set('TODAS');
+    this.terminoBusqueda.set('');
+    this.mostrarInactivos.set(true);
+    if (requiereRecarga) {
+      this.cargarActivos();
+    }
   }
 
   abrirModalCrear(): void {
@@ -274,6 +325,18 @@ export class ActivosPage implements OnInit {
     }
   }
 
+  onCambioContratoModal(valor: unknown): void {
+    const contratoId = typeof valor === 'number' ? valor : null;
+    if (contratoId == null) {
+      return;
+    }
+    const contrato = this.contratos().find((c) => c.id === contratoId);
+    if (contrato && this.formulario.controls.proveedorId.value !== contrato.proveedorId) {
+      this.formulario.controls.proveedorId.setValue(contrato.proveedorId);
+      this.proveedorSeleccionadoModal.set(contrato.proveedorId);
+    }
+  }
+
   guardarActivo(): void {
     if (!this.authService.canWrite() || this.guardando()) {
       return;
@@ -326,7 +389,7 @@ export class ActivosPage implements OnInit {
   }
 
   async confirmarDesactivacion(activo: ActivoDto): Promise<void> {
-    if (!this.authService.canWrite() || activo.id == null) {
+    if (!this.authService.canWrite() || activo.id == null || this.desactivandoId() !== null) {
       return;
     }
 
@@ -363,26 +426,35 @@ export class ActivosPage implements OnInit {
     );
   }
 
-  colorCriticidad(criticidad?: string | null): string {
+  claseCriticidad(criticidad?: string | null): string {
     switch ((criticidad ?? '').toUpperCase()) {
       case 'CRITICA':
-        return 'danger';
+        return 'vfu-badge vfu-sev-critica';
       case 'ALTA':
-        return 'warning';
+        return 'vfu-badge vfu-sev-alta';
       case 'MEDIA':
-        return 'primary';
+        return 'vfu-badge vfu-sev-media';
+      case 'BAJA':
+        return 'vfu-badge vfu-sev-baja';
       default:
-        return 'success';
+        return 'vfu-badge vfu-sev-informativa';
     }
   }
 
   private ejecutarDesactivacion(id: number): void {
+    if (this.desactivandoId() !== null) {
+      return;
+    }
+    this.desactivandoId.set(id);
+
     this.activosService.desactivar(id).subscribe({
       next: () => {
+        this.desactivandoId.set(null);
         this.cargarActivos();
         void this.mostrarToast('Activo desactivado lógicamente (204 No Content).', 'medium');
       },
       error: (err: unknown) => {
+        this.desactivandoId.set(null);
         void this.mostrarToast(
           this.extraerMensajeError(err, 'No se pudo desactivar el activo.'),
           'danger'
@@ -392,12 +464,39 @@ export class ActivosPage implements OnInit {
   }
 
   private cargarCatalogosAuxiliares(): void {
+    let falloProveedores = false;
+    let falloContratos = false;
+
     forkJoin({
-      proveedores: this.proveedoresService.listar().pipe(catchError(() => of([] as ProveedorDto[]))),
-      contratos: this.contratosService.listar().pipe(catchError(() => of([] as ContratoResponseDto[])))
+      proveedores: this.proveedoresService.listar().pipe(
+        catchError(() => {
+          falloProveedores = true;
+          return of([] as ProveedorDto[]);
+        })
+      ),
+      contratos: this.contratosService.listar().pipe(
+        catchError(() => {
+          falloContratos = true;
+          return of([] as ContratoResponseDto[]);
+        })
+      )
     }).subscribe(({ proveedores, contratos }) => {
       this.proveedores.set(proveedores);
       this.contratos.set(contratos);
+
+      if (falloProveedores || falloContratos) {
+        const afectados = [
+          falloProveedores ? 'proveedores TIC' : null,
+          falloContratos ? 'contratos DORA' : null
+        ]
+          .filter(Boolean)
+          .join(' y ');
+        this.avisoCatalogos.set(
+          `No se pudieron cargar los catálogos auxiliares (${afectados}). Se mostrarán los IDs numéricos hasta que se restablezca la conexión.`
+        );
+      } else {
+        this.avisoCatalogos.set(null);
+      }
     });
   }
 

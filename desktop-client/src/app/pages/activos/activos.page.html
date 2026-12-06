@@ -64,11 +64,20 @@
       </ion-card>
     </div>
 
+    @if (hayFiltroCriticidad()) {
+      <p class="vfu-kpi-scope-note">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        Los indicadores KPI muestran el subconjunto filtrado por criticidad
+        <strong>{{ criticidadFiltro() }}</strong>.
+      </p>
+    }
+
     <!-- Barra de filtros -->
     <div class="vfu-card vfu-filters-bar">
       <ion-searchbar
         placeholder="Buscar por nombre, código, IP, FQDN o ubicación..."
         [debounce]="200"
+        [value]="terminoBusqueda()"
         (ionInput)="onBuscar($event.detail.value)"
         class="vfu-searchbar"
       ></ion-searchbar>
@@ -94,10 +103,29 @@
         >
           Ver inactivos
         </ion-toggle>
+
+        @if (hayFiltrosActivos()) {
+          <ion-button fill="clear" size="small" color="primary" (click)="limpiarFiltros()">
+            Limpiar filtros
+          </ion-button>
+        }
       </div>
     </div>
 
-    <!-- Mensaje de error HTTP si falla la carga -->
+    <!-- Aviso no bloqueante si falló algún catálogo auxiliar -->
+    @if (avisoCatalogos()) {
+      <div class="vfu-warning-alert">
+        <div class="vfu-warning-text">
+          <ion-icon name="warning-outline"></ion-icon>
+          <span>{{ avisoCatalogos() }}</span>
+        </div>
+        <ion-button fill="outline" size="small" color="warning" (click)="recargarCatalogos()">
+          Reintentar
+        </ion-button>
+      </div>
+    }
+
+    <!-- Mensaje de error HTTP si falla la carga principal -->
     @if (mensajeError()) {
       <div class="vfu-error-alert">
         <ion-icon name="alert-circle-outline"></ion-icon>
@@ -116,6 +144,11 @@
         <div class="vfu-empty-state">
           <ion-icon name="server-outline"></ion-icon>
           <p>No hay activos que coincidan con los filtros seleccionados.</p>
+          @if (hayFiltrosActivos()) {
+            <ion-button fill="outline" size="small" color="primary" (click)="limpiarFiltros()">
+              Restablecer filtros
+            </ion-button>
+          }
         </div>
       } @else {
         <div class="vfu-table-scroll">
@@ -153,9 +186,9 @@
                   <td>{{ activo.tipoActivo }}</td>
                   <td class="vfu-mono">{{ activo.direccionIp || '—' }}</td>
                   <td>
-                    <ion-badge [color]="colorCriticidad(activo.criticidad)">
+                    <span [class]="claseCriticidad(activo.criticidad)">
                       {{ activo.criticidad || 'MEDIA' }}
-                    </ion-badge>
+                    </span>
                   </td>
                   <td>
                     <div>{{ nombreProveedor(activo.proveedorId) }}</div>
@@ -165,9 +198,9 @@
                   </td>
                   <td>
                     @if (activo.activo !== false) {
-                      <ion-badge color="success">Activo</ion-badge>
+                      <span class="vfu-badge vfu-status-activo">Activo</span>
                     } @else {
-                      <ion-badge color="medium">Inactivo</ion-badge>
+                      <span class="vfu-badge vfu-status-inactivo">Inactivo</span>
                     }
                   </td>
                   @if (authService.canWrite()) {
@@ -177,6 +210,7 @@
                         size="small"
                         color="primary"
                         (click)="abrirModalEditar(activo)"
+                        [disabled]="desactivandoId() === activo.id"
                         aria-label="Editar activo"
                       >
                         <ion-icon slot="icon-only" name="create-outline"></ion-icon>
@@ -187,9 +221,14 @@
                           size="small"
                           color="danger"
                           (click)="confirmarDesactivacion(activo)"
+                          [disabled]="desactivandoId() === activo.id"
                           aria-label="Desactivar activo"
                         >
-                          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                          @if (desactivandoId() === activo.id) {
+                            <ion-spinner name="crescent"></ion-spinner>
+                          } @else {
+                            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                          }
                         </ion-button>
                       }
                     </td>
@@ -243,6 +282,14 @@
               placeholder="Ej. ACT-PAY-001"
             ></ion-input>
           </ion-item>
+          @if (
+            formulario.controls.codigoInventario.touched &&
+            formulario.controls.codigoInventario.hasError('maxlength')
+          ) {
+            <ion-note color="danger" class="vfu-field-note">
+              El código de inventario no puede superar 50 caracteres.
+            </ion-note>
+          }
 
           <ion-item fill="outline" class="vfu-modal-field">
             <ion-select label="Tipo de activo *" labelPlacement="stacked" formControlName="tipoActivo">
@@ -268,6 +315,11 @@
               placeholder="Ej. 10.20.30.40"
             ></ion-input>
           </ion-item>
+          @if (formulario.controls.direccionIp.touched && formulario.controls.direccionIp.invalid) {
+            <ion-note color="danger" class="vfu-field-note">
+              Introduce una dirección IPv4 o IPv6 válida (máximo 45 caracteres).
+            </ion-note>
+          }
 
           <ion-item fill="outline" class="vfu-modal-field">
             <ion-input
@@ -277,6 +329,11 @@
               placeholder="Ej. api-pagos.vulnfollowup.interno"
             ></ion-input>
           </ion-item>
+          @if (formulario.controls.fqdn.touched && formulario.controls.fqdn.hasError('maxlength')) {
+            <ion-note color="danger" class="vfu-field-note">
+              El FQDN no puede superar 255 caracteres.
+            </ion-note>
+          }
 
           <ion-item fill="outline" class="vfu-modal-field">
             <ion-input
@@ -286,6 +343,13 @@
               placeholder="Ej. Cloud Madrid · Zona A"
             ></ion-input>
           </ion-item>
+          @if (
+            formulario.controls.ubicacion.touched && formulario.controls.ubicacion.hasError('maxlength')
+          ) {
+            <ion-note color="danger" class="vfu-field-note">
+              La ubicación no puede superar 100 caracteres.
+            </ion-note>
+          }
 
           <ion-item fill="outline" class="vfu-modal-field">
             <ion-select
@@ -306,6 +370,7 @@
               label="Contrato SLA / DORA (opcional)"
               labelPlacement="stacked"
               formControlName="contratoId"
+              (ionChange)="onCambioContratoModal($event.detail.value)"
             >
               <ion-select-option [value]="null">Sin contrato vinculado</ion-select-option>
               @for (ctr of contratosDisponibles(); track ctr.id) {
