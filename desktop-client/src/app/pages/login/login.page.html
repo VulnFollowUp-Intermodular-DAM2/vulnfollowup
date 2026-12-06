@@ -1,0 +1,82 @@
+<ion-content class="vfu-login-content">
+  <div class="vfu-login-wrapper">
+    <ion-card class="vfu-login-card">
+      <ion-card-header class="vfu-login-header">
+        <div class="vfu-login-logo">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+        </div>
+        <ion-card-title>VulnFollowUp</ion-card-title>
+        <ion-card-subtitle>
+          Consola de Gestión de Vulnerabilidades, Activos y DORA
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form [formGroup]="formulario" (ngSubmit)="iniciarSesion()" novalidate>
+          <ion-item fill="outline" class="vfu-field">
+            <ion-input
+              label="Correo electrónico"
+              labelPlacement="stacked"
+              type="email"
+              formControlName="email"
+              placeholder="usuario@vulnfollowup.local"
+              autocomplete="username"
+            ></ion-input>
+          </ion-item>
+          @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+            <ion-note color="danger" class="vfu-field-error">
+              Introduce un correo electrónico válido.
+            </ion-note>
+          }
+
+          <ion-item fill="outline" class="vfu-field">
+            <ion-input
+              label="Contraseña"
+              labelPlacement="stacked"
+              type="password"
+              formControlName="password"
+              placeholder="Introduce tu contraseña"
+              autocomplete="current-password"
+            ></ion-input>
+          </ion-item>
+          @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+            <ion-note color="danger" class="vfu-field-error">
+              La contraseña es obligatoria.
+            </ion-note>
+          }
+
+          @if (mensajeError()) {
+            <div class="vfu-error-box">
+              <ion-icon name="warning-outline"></ion-icon>
+              <div>
+                <p>{{ mensajeError() }}</p>
+                @if (errorTls()) {
+                  <a [href]="apiUrl + '/health'" target="_blank" rel="noopener noreferrer">
+                    Abrir {{ apiUrl }}/health para aceptar el certificado local
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
+          <ion-button
+            expand="block"
+            type="submit"
+            class="vfu-submit-btn"
+            [disabled]="cargando()"
+          >
+            @if (cargando()) {
+              <ion-spinner name="crescent" slot="start"></ion-spinner>
+              Verificando...
+            } @else {
+              <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+              Iniciar sesión
+            }
+          </ion-button>
+        </form>
+
+        <p class="vfu-api-endpoint vfu-mono">API: {{ apiUrl }}</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

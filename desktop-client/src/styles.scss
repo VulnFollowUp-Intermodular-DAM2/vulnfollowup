@@ -1,0 +1,25 @@
+// Estilos globales compartidos del cliente de escritorio VulnFollowUp
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background-color: #f4f7fa;
+  color: #1f2937;
+}
+
+.vfu-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.vfu-card {
+  background: #ffffff;
+  border: 1px solid #d5dee8;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(15, 41, 66, 0.05);
+}
+
+.vfu-mono {
+  font-family: Consolas, 'Courier New', monospace;
+}
