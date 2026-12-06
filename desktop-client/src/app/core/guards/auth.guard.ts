@@ -18,6 +18,20 @@ export const authGuard: CanActivateFn = () => {
 };
 
 /**
+ * Guarda para rutas públicas de acceso (/login): evita mostrar el login si la sesión ya está activa.
+ */
+export const guestGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (!authService.isAuthenticated()) {
+    return true;
+  }
+
+  return router.createUrlTree(['/activos']);
+};
+
+/**
  * Fábrica de guarda por rol RBAC (ADR-002) para restringir rutas según perfil (ADMIN, ANALYST, VIEWER).
  * Nota: la validación definitiva de seguridad reside siempre en el backend Java.
  */

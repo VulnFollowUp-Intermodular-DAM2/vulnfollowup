@@ -1,0 +1,161 @@
+ion-split-pane {
+  --side-width: 264px;
+  --side-min-width: 244px;
+  --side-max-width: 280px;
+  --border: 1px solid var(--vfu-border);
+}
+
+.vfu-side-menu {
+  --background: var(--vfu-surface);
+}
+
+.vfu-menu-toolbar {
+  --background: var(--ion-color-secondary);
+  --color: var(--vfu-text-inverse);
+}
+
+.vfu-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.vfu-nav-list {
+  padding: 8px 10px 16px;
+  background: transparent;
+
+  ion-list-header {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--vfu-text-secondary);
+    margin-top: 10px;
+    min-height: 30px;
+  }
+}
+
+.vfu-nav-item {
+  --background: transparent;
+  --color: var(--vfu-text-primary);
+  --border-radius: 8px;
+  margin-bottom: 2px;
+  font-size: 0.9rem;
+
+  ion-icon {
+    color: var(--vfu-text-secondary);
+    font-size: 19px;
+    margin-inline-end: 12px;
+  }
+}
+
+.vfu-nav-active {
+  --background: var(--vfu-sev-baja-bg);
+  --color: var(--ion-color-primary);
+  font-weight: 600;
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+}
+
+.vfu-nav-upcoming {
+  opacity: 0.72;
+}
+
+.vfu-soon-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--vfu-sev-info-bg);
+  color: var(--vfu-sev-info-text);
+  border: 1px solid var(--vfu-sev-info-border);
+}
+
+.vfu-menu-footer {
+  background: var(--vfu-surface-subtle);
+  border-top: 1px solid var(--vfu-border-subtle);
+  padding: 12px 16px;
+}
+
+.vfu-user-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-size: 0.86rem;
+    color: var(--vfu-text-primary);
+  }
+
+  span {
+    font-size: 0.76rem;
+    color: var(--vfu-text-secondary);
+    word-break: break-all;
+  }
+}
+
+.vfu-main-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--vfu-bg-canvas);
+}
+
+.vfu-top-header {
+  flex: 0 0 auto;
+}
+
+.vfu-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 8px;
+}
+
+.vfu-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+
+  ion-icon {
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+}
+
+.vfu-role-admin {
+  background: #991b1b;
+  color: #ffffff;
+  border-color: #fca5a5;
+}
+
+.vfu-role-analyst {
+  background: #155e95;
+  color: #ffffff;
+  border-color: #7dd3fc;
+}
+
+.vfu-role-viewer {
+  background: #334155;
+  color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+// Contenedor flex estricto bajo el header para evitar cualquier solapamiento con las vistas hijas
+.vfu-outlet-host {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}

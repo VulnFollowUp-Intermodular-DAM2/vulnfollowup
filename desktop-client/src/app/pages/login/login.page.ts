@@ -13,6 +13,7 @@ import {
   IonContent,
   IonIcon,
   IonInput,
+  IonInputPasswordToggle,
   IonItem,
   IonNote,
   IonSpinner
@@ -36,6 +37,7 @@ import { AuthService } from '../../core/services/auth.service';
     IonCardContent,
     IonItem,
     IonInput,
+    IonInputPasswordToggle,
     IonButton,
     IonNote,
     IonSpinner,
@@ -61,10 +63,6 @@ export class LoginPage {
 
   constructor() {
     addIcons({ shieldCheckmarkOutline, lockClosedOutline, warningOutline });
-
-    if (this.authService.isAuthenticated()) {
-      void this.router.navigate(['/activos']);
-    }
   }
 
   iniciarSesion(): void {

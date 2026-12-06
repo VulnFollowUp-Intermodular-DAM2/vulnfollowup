@@ -37,7 +37,9 @@
               formControlName="password"
               placeholder="Introduce tu contraseña"
               autocomplete="current-password"
-            ></ion-input>
+            >
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
           </ion-item>
           @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
             <ion-note color="danger" class="vfu-field-error">
