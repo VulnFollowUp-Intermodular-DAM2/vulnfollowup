@@ -38,7 +38,7 @@ jobs:
       - name: Check that no forbidden local or secret files are tracked
         run: |
           set -euo pipefail
-          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)\.env($|\.(?!example$))|\.(pem|key|p12|pfx|jks|keystore|dump)$|(^|/)local\.properties$|(^|/)application-local\.' || true)
+          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)\.env($|\.(?!example$))|^secrets/.*\.txt$|\.(pem|key|p12|pfx|jks|keystore|dump)$|(^|/)local\.properties$|(^|/)application-local\.' || true)
           if [ -n "$FORBIDDEN_FILES" ]; then
             echo "::error::Se han detectado archivos sensibles o locales versionados en Git:"
             echo "$FORBIDDEN_FILES"
@@ -56,8 +56,12 @@ jobs:
             ".gitignore"
             ".gitattributes"
             ".editorconfig"
-            ".env.example"
             "compose.yaml"
+            "infra-config/infraestructura.xml"
+            "infra-config/infraestructura.xsd"
+            "secrets/README.md"
+            "secrets/db_password.txt.example"
+            "secrets/ssl_keystore_password.txt.example"
             ".github/pull_request_template.md"
             "docs/planning/weekly-workflow.md"
             "docs/planning/ai-usage.md"
@@ -86,6 +90,8 @@ jobs:
             exit 1
           fi
 
-          # 3. Validar interpolación de compose.yaml usando la plantilla .env.example
-          docker compose --env-file .env.example config --quiet
+          # 3. Validar sintaxis de compose.yaml con secreto temporal en el runner
+          trap 'rm -f secrets/db_password.txt' EXIT
+          cp secrets/db_password.txt.example secrets/db_password.txt
+          docker compose config --quiet
           echo "OK: compose.yaml es sintácticamente válido y cumple las restricciones de seguridad."

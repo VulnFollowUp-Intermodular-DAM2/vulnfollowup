@@ -6,14 +6,17 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-ENV_FILE="${ROOT_DIR}/.env"
+XML_FILE="${ROOT_DIR}/infra-config/infraestructura.xml"
 
 echo "============================================================="
 echo " VulnFollowUp - Sembrado de Datos de Prueba (PostgreSQL)"
 echo "============================================================="
 
-if [ -f "$ENV_FILE" ]; then
-    export $(grep -v '^#' "$ENV_FILE" | xargs)
+if [ -f "$XML_FILE" ]; then
+    XML_USER=$(sed -n 's/.*<usuario>\(.*\)<\/usuario>.*/\1/p' "$XML_FILE" | head -n 1 | xargs)
+    XML_DB=$(sed -n 's/.*<nombre>\(.*\)<\/nombre>.*/\1/p' "$XML_FILE" | tail -n 1 | xargs)
+    [ -n "$XML_USER" ] && POSTGRES_USER="$XML_USER"
+    [ -n "$XML_DB" ] && POSTGRES_DB="$XML_DB"
 fi
 
 POSTGRES_USER="${POSTGRES_USER:-vulnfollowup_local_user}"
