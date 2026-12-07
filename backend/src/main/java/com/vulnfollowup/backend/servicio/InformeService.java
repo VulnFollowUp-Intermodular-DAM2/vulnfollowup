@@ -55,6 +55,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -82,6 +83,7 @@ public class InformeService {
     private static final Logger log = LoggerFactory.getLogger(InformeService.class);
 
     public static final int CAPACIDAD_COLA = 5;
+    private static final int MAX_WORKERS = 4;
     private static final int MAX_INFORMES_MEMORIA = 50;
     private static final int MAX_TITULO_LEN = 150;
     private static final long TIMEOUT_SSE_MS = 120_000L;
@@ -105,6 +107,7 @@ public class InformeService {
     private final ConcurrentHashMap<UUID, List<SseEmitter>> emisoresSse = new ConcurrentHashMap<>();
     private final Deque<UUID> ordenCreacion = new ArrayDeque<>();
     private final ReentrantLock estadoLock = new ReentrantLock();
+    private final Semaphore workerSlots = new Semaphore(MAX_WORKERS);
 
     private final AtomicInteger totalSolicitados = new AtomicInteger(0);
     private final AtomicInteger generandoActivos = new AtomicInteger(0);
@@ -134,14 +137,15 @@ public class InformeService {
             return t;
         };
         this.workerPool = new ThreadPoolExecutor(
-                2,
-                4,
+                MAX_WORKERS,
+                MAX_WORKERS,
                 60L,
                 TimeUnit.SECONDS,
-                new LinkedBlockingQueue<>(20),
+                new LinkedBlockingQueue<>(MAX_WORKERS),
                 factory,
                 new ThreadPoolExecutor.AbortPolicy()
         );
+        this.workerPool.allowCoreThreadTimeOut(true);
     }
 
     /**
@@ -156,7 +160,7 @@ public class InformeService {
         despachadorThread = new Thread(this::bucleDespachador, "Hilo-Despachador");
         despachadorThread.setDaemon(true);
         despachadorThread.start();
-        log.info("Motor concurrente de informes iniciado (cola={}, pool=2..4).", CAPACIDAD_COLA);
+        log.info("Motor concurrente de informes iniciado (cola={}, pool=0..{}).", CAPACIDAD_COLA, MAX_WORKERS);
     }
 
     /**
@@ -329,10 +333,18 @@ public class InformeService {
     private void bucleDespachador() {
         while (ejecutando && !Thread.currentThread().isInterrupted()) {
             try {
-                UUID informeId = colaPendientes.take();
+                workerSlots.acquire();
+                UUID informeId;
+                try {
+                    informeId = colaPendientes.take();
+                } catch (InterruptedException e) {
+                    workerSlots.release();
+                    throw e;
+                }
                 try {
                     workerPool.execute(() -> procesarInforme(informeId));
                 } catch (RuntimeException ex) {
+                    workerSlots.release();
                     marcarFallo(informeId, "No se pudo asignar un hilo trabajador al informe.");
                 }
             } catch (InterruptedException e) {
@@ -343,49 +355,53 @@ public class InformeService {
     }
 
     private void procesarInforme(UUID id) {
-        RegistroInforme registro = informes.get(id);
-        if (registro == null) {
-            return;
-        }
-
-        estadoLock.lock();
         try {
-            registro.estado = "GENERANDO";
-        } finally {
-            estadoLock.unlock();
-        }
-
-        generandoActivos.incrementAndGet();
-        try {
-            DatosInforme datos = recopilarDatos(registro.estadoFiltro, registro.severidadFiltro);
-            byte[] bytes = "PDF".equals(registro.formato)
-                    ? generarPdf(registro, datos)
-                    : generarCsv(registro, datos);
-
-            List<SseEmitter> emisoresPendientes;
-            InformeEstadoDto dtoFinal;
+            RegistroInforme registro = informes.get(id);
+            if (registro == null) {
+                return;
+            }
 
             estadoLock.lock();
             try {
-                registro.contenido = bytes;
-                registro.tamanoBytes = (long) bytes.length;
-                registro.estado = "COMPLETADO";
-                registro.finalizadoEn = OffsetDateTime.now(ZoneOffset.UTC);
-                completados.incrementAndGet();
-                dtoFinal = registro.toDto();
-                emisoresPendientes = emisoresSse.remove(id);
+                registro.estado = "GENERANDO";
             } finally {
                 estadoLock.unlock();
             }
 
-            notificarTodos(emisoresPendientes, dtoFinal);
-            log.info("Informe {} ({}) completado ({} bytes).", id, registro.formato, bytes.length);
+            generandoActivos.incrementAndGet();
+            try {
+                DatosInforme datos = recopilarDatos(registro.estadoFiltro, registro.severidadFiltro);
+                byte[] bytes = "PDF".equals(registro.formato)
+                        ? generarPdf(registro, datos)
+                        : generarCsv(registro, datos);
 
-        } catch (Exception e) {
-            log.error("Error generando informe {}: {}", id, e.getMessage());
-            marcarFallo(id, "Error interno durante la generación del informe.");
+                List<SseEmitter> emisoresPendientes;
+                InformeEstadoDto dtoFinal;
+
+                estadoLock.lock();
+                try {
+                    registro.contenido = bytes;
+                    registro.tamanoBytes = (long) bytes.length;
+                    registro.estado = "COMPLETADO";
+                    registro.finalizadoEn = OffsetDateTime.now(ZoneOffset.UTC);
+                    completados.incrementAndGet();
+                    dtoFinal = registro.toDto();
+                    emisoresPendientes = emisoresSse.remove(id);
+                } finally {
+                    estadoLock.unlock();
+                }
+
+                notificarTodos(emisoresPendientes, dtoFinal);
+                log.info("Informe {} ({}) completado ({} bytes).", id, registro.formato, bytes.length);
+
+            } catch (Exception e) {
+                log.error("Error generando informe {}: {}", id, e.getMessage());
+                marcarFallo(id, "Error interno durante la generación del informe.");
+            } finally {
+                generandoActivos.decrementAndGet();
+            }
         } finally {
-            generandoActivos.decrementAndGet();
+            workerSlots.release();
         }
     }
 
