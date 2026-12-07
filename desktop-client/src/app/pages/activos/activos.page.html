@@ -1,0 +1,423 @@
+<ion-content>
+  <div class="vfu-container">
+    <!-- Cabecera de sección y acción principal protegida por RBAC -->
+    <div class="vfu-page-header">
+      <div>
+        <h1>Inventario de Activos Tecnológicos</h1>
+        <p class="vfu-subtitle">
+          Catálogo de sistemas protegidos, criticidad y vinculación contractual DORA (SGE)
+        </p>
+      </div>
+      <div class="vfu-header-actions">
+        <ion-button fill="outline" color="secondary" (click)="cargarActivos()" [disabled]="cargando()">
+          <ion-icon slot="start" name="refresh-outline"></ion-icon>
+          Actualizar
+        </ion-button>
+        @if (authService.canManageActivos()) {
+          <ion-button color="primary" (click)="abrirModalCrear()">
+            <ion-icon slot="start" name="add-outline"></ion-icon>
+            Nuevo activo
+          </ion-button>
+        }
+      </div>
+    </div>
+
+    <!-- Avisos explícitos por rol según SecurityConfig (ADR-002 / PR #12) -->
+    @if (authService.isViewer()) {
+      <div class="vfu-viewer-banner">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>
+          <strong>Modo solo lectura (VIEWER):</strong> puedes consultar y filtrar el inventario, pero
+          las operaciones de creación, edición y baja lógica están deshabilitadas para tu perfil.
+        </span>
+      </div>
+    } @else if (authService.isAnalyst()) {
+      <div class="vfu-viewer-banner">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>
+          <strong>Permisos ANALYST:</strong> puedes consultar y editar activos existentes
+          (<code>PUT /api/v1/activos</code>). El alta y la baja lógica están reservadas al perfil
+          <strong>ADMIN</strong>.
+        </span>
+      </div>
+    }
+
+    <!-- Tarjetas KPI -->
+    <div class="vfu-kpi-grid">
+      <ion-card class="vfu-card vfu-kpi-card">
+        <ion-card-content>
+          <span class="vfu-kpi-label">Total Activos</span>
+          <strong class="vfu-kpi-value">{{ totalActivos() }}</strong>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="vfu-card vfu-kpi-card vfu-kpi-danger">
+        <ion-card-content>
+          <span class="vfu-kpi-label">Criticidad Crítica</span>
+          <strong class="vfu-kpi-value">{{ activosCriticos() }}</strong>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="vfu-card vfu-kpi-card vfu-kpi-success">
+        <ion-card-content>
+          <span class="vfu-kpi-label">Operativos</span>
+          <strong class="vfu-kpi-value">{{ activosOperativos() }}</strong>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="vfu-card vfu-kpi-card">
+        <ion-card-content>
+          <span class="vfu-kpi-label">Baja Lógica</span>
+          <strong class="vfu-kpi-value">{{ activosInactivos() }}</strong>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    @if (hayFiltroCriticidad()) {
+      <p class="vfu-kpi-scope-note">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        Los indicadores KPI muestran el subconjunto filtrado por criticidad
+        <strong>{{ criticidadFiltro() }}</strong>.
+      </p>
+    }
+
+    <!-- Barra de filtros -->
+    <div class="vfu-card vfu-filters-bar">
+      <ion-searchbar
+        placeholder="Buscar por nombre, código, IP, FQDN o ubicación..."
+        [debounce]="200"
+        [value]="terminoBusqueda()"
+        (ionInput)="onBuscar($event.detail.value)"
+        class="vfu-searchbar"
+      ></ion-searchbar>
+
+      <div class="vfu-filter-controls">
+        <ion-select
+          label="Criticidad"
+          labelPlacement="stacked"
+          interface="popover"
+          [value]="criticidadFiltro()"
+          (ionChange)="onCambiarCriticidad($event.detail.value)"
+          class="vfu-select-filter"
+        >
+          <ion-select-option value="TODAS">Todas</ion-select-option>
+          @for (crit of criticidades; track crit) {
+            <ion-select-option [value]="crit">{{ crit }}</ion-select-option>
+          }
+        </ion-select>
+
+        <ion-toggle
+          [checked]="mostrarInactivos()"
+          (ionChange)="mostrarInactivos.set($event.detail.checked)"
+        >
+          Ver inactivos
+        </ion-toggle>
+
+        @if (hayFiltrosActivos()) {
+          <ion-button fill="clear" size="small" color="primary" (click)="limpiarFiltros()">
+            Limpiar filtros
+          </ion-button>
+        }
+      </div>
+    </div>
+
+    <!-- Aviso no bloqueante si falló algún catálogo auxiliar -->
+    @if (avisoCatalogos()) {
+      <div class="vfu-warning-alert">
+        <div class="vfu-warning-text">
+          <ion-icon name="warning-outline"></ion-icon>
+          <span>{{ avisoCatalogos() }}</span>
+        </div>
+        <ion-button fill="outline" size="small" color="warning" (click)="recargarCatalogos()">
+          Reintentar
+        </ion-button>
+      </div>
+    }
+
+    <!-- Mensaje de error HTTP si falla la carga principal -->
+    @if (mensajeError()) {
+      <div class="vfu-error-alert">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ mensajeError() }}</span>
+      </div>
+    }
+
+    <!-- Tabla principal de activos -->
+    <div class="vfu-card vfu-table-card">
+      @if (cargando()) {
+        <div class="vfu-loading-state">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Cargando inventario de activos...</p>
+        </div>
+      } @else if (activosFiltrados().length === 0) {
+        <div class="vfu-empty-state">
+          <ion-icon name="server-outline"></ion-icon>
+          <p>No hay activos que coincidan con los filtros seleccionados.</p>
+          @if (hayFiltrosActivos()) {
+            <ion-button fill="outline" size="small" color="primary" (click)="limpiarFiltros()">
+              Restablecer filtros
+            </ion-button>
+          }
+        </div>
+      } @else {
+        <div class="vfu-table-scroll">
+          <table class="vfu-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Activo</th>
+                <th>Tipo</th>
+                <th>Dirección IP</th>
+                <th>Criticidad</th>
+                <th>Proveedor / Contrato</th>
+                <th>Estado</th>
+                @if (authService.canEditActivos()) {
+                  <th class="vfu-col-actions">Acciones</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (activo of activosFiltrados(); track activo.id ?? activo.nombre) {
+                <tr [class.vfu-row-inactive]="activo.activo === false">
+                  <td class="vfu-mono">{{ activo.codigoInventario || '—' }}</td>
+                  <td>
+                    <div class="vfu-asset-name">{{ activo.nombre }}</div>
+                    @if (activo.fqdn || activo.ubicacion) {
+                      <div class="vfu-asset-meta">
+                        {{ activo.fqdn || '' }}
+                        @if (activo.fqdn && activo.ubicacion) {
+                          <span> · </span>
+                        }
+                        {{ activo.ubicacion || '' }}
+                      </div>
+                    }
+                  </td>
+                  <td>{{ activo.tipoActivo }}</td>
+                  <td class="vfu-mono">{{ activo.direccionIp || '—' }}</td>
+                  <td>
+                    <span [class]="claseCriticidad(activo.criticidad)">
+                      {{ activo.criticidad || 'MEDIA' }}
+                    </span>
+                  </td>
+                  <td>
+                    <div>{{ nombreProveedor(activo.proveedorId) }}</div>
+                    @if (activo.contratoId) {
+                      <div class="vfu-asset-meta vfu-mono">{{ codigoContrato(activo.contratoId) }}</div>
+                    }
+                  </td>
+                  <td>
+                    @if (activo.activo !== false) {
+                      <span class="vfu-badge vfu-status-activo">Activo</span>
+                    } @else {
+                      <span class="vfu-badge vfu-status-inactivo">Inactivo</span>
+                    }
+                  </td>
+                  @if (authService.canEditActivos()) {
+                    <td class="vfu-col-actions">
+                      <ion-button
+                        fill="clear"
+                        size="small"
+                        color="primary"
+                        (click)="abrirModalEditar(activo)"
+                        [disabled]="desactivandoId() === activo.id"
+                        aria-label="Editar activo"
+                      >
+                        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+                      </ion-button>
+                      @if (authService.canManageActivos() && activo.activo !== false) {
+                        <ion-button
+                          fill="clear"
+                          size="small"
+                          color="danger"
+                          (click)="confirmarDesactivacion(activo)"
+                          [disabled]="desactivandoId() === activo.id"
+                          aria-label="Desactivar activo"
+                        >
+                          @if (desactivandoId() === activo.id) {
+                            <ion-spinner name="crescent"></ion-spinner>
+                          } @else {
+                            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                          }
+                        </ion-button>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Modal de Alta / Edición de Activo -->
+  <ion-modal [isOpen]="modalAbierto()" (didDismiss)="cerrarModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>
+            {{ activoEditando() ? 'Editar activo tecnológico' : 'Registrar nuevo activo' }}
+          </ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="cerrarModal()" aria-label="Cerrar">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <form [formGroup]="formulario" (ngSubmit)="guardarActivo()" novalidate>
+          <ion-item fill="outline" class="vfu-modal-field">
+            <ion-input
+              label="Nombre del activo *"
+              labelPlacement="stacked"
+              formControlName="nombre"
+              placeholder="Ej. API de pagos"
+            ></ion-input>
+          </ion-item>
+          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+            <ion-note color="danger" class="vfu-field-note">
+              El nombre es obligatorio (máximo 100 caracteres).
+            </ion-note>
+          }
+
+          <ion-item fill="outline" class="vfu-modal-field">
+            <ion-input
+              label="Código de inventario"
+              labelPlacement="stacked"
+              formControlName="codigoInventario"
+              placeholder="Ej. ACT-PAY-001"
+            ></ion-input>
+          </ion-item>
+          @if (
+            formulario.controls.codigoInventario.touched &&
+            formulario.controls.codigoInventario.hasError('maxlength')
+          ) {
+            <ion-note color="danger" class="vfu-field-note">
+              El código de inventario no puede superar 50 caracteres.
+            </ion-note>
+          }
+
+          <ion-item fill="outline" class="vfu-modal-field">
+            <ion-select label="Tipo de activo *" labelPlacement="stacked" formControlName="tipoActivo">
+              @for (tipo of tiposActivo; track tipo) {
+                <ion-select-option [value]="tipo">{{ tipo }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+
+          <ion-item fill="outline" class="vfu-modal-field">
+            <ion-select label="Criticidad *" labelPlacement="stacked" formControlName="criticidad">
+              @for (crit of criticidades; track crit) {
+                <ion-select-option [value]="crit">{{ crit }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+
+          <ion-item fill="outline" class="vfu-modal-field">
+            <ion-input
+              label="Dirección IP (IPv4 o IPv6)"
+              labelPlacement="stacked"
+              formControlName="direccionIp"
+              placeholder="Ej. 10.20.30.40"
+            ></ion-input>
+          </ion-item>
+          @if (formulario.controls.direccionIp.touched && formulario.controls.direccionIp.invalid) {
+            <ion-note color="danger" class="vfu-field-note">
+              Introduce una dirección IPv4 o IPv6 válida (máximo 45 caracteres).
+            </ion-note>
+          }
+
+          <ion-item fill="outline" class="vfu-modal-field">
+            <ion-input
+              label="FQDN"
+              labelPlacement="stacked"
+              formControlName="fqdn"
+              placeholder="Ej. api-pagos.vulnfollowup.interno"
+            ></ion-input>
+          </ion-item>
+          @if (formulario.controls.fqdn.touched && formulario.controls.fqdn.hasError('maxlength')) {
+            <ion-note color="danger" class="vfu-field-note">
+              El FQDN no puede superar 255 caracteres.
+            </ion-note>
+          }
+
+          <ion-item fill="outline" class="vfu-modal-field">
+            <ion-input
+              label="Ubicación / Entorno"
+              labelPlacement="stacked"
+              formControlName="ubicacion"
+              placeholder="Ej. Cloud Madrid · Zona A"
+            ></ion-input>
+          </ion-item>
+          @if (
+            formulario.controls.ubicacion.touched && formulario.controls.ubicacion.hasError('maxlength')
+          ) {
+            <ion-note color="danger" class="vfu-field-note">
+              La ubicación no puede superar 100 caracteres.
+            </ion-note>
+          }
+
+          <ion-item fill="outline" class="vfu-modal-field">
+            <ion-select
+              label="Proveedor TIC (opcional)"
+              labelPlacement="stacked"
+              formControlName="proveedorId"
+              (ionChange)="onCambioProveedorModal($event.detail.value)"
+            >
+              <ion-select-option [value]="null">Sin proveedor vinculado</ion-select-option>
+              @for (prov of proveedores(); track prov.id) {
+                <ion-select-option [value]="prov.id">{{ prov.nombre }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+
+          <ion-item fill="outline" class="vfu-modal-field">
+            <ion-select
+              label="Contrato SLA / DORA (opcional)"
+              labelPlacement="stacked"
+              formControlName="contratoId"
+              (ionChange)="onCambioContratoModal($event.detail.value)"
+            >
+              <ion-select-option [value]="null">Sin contrato vinculado</ion-select-option>
+              @for (ctr of contratosDisponibles(); track ctr.id) {
+                <ion-select-option [value]="ctr.id">
+                  {{ ctr.codigoReferencia }} · {{ ctr.estadoDora }}
+                </ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+
+          @if (activoEditando()) {
+            <ion-item lines="none" class="vfu-modal-field">
+              <ion-toggle formControlName="activo">Activo operativo</ion-toggle>
+            </ion-item>
+          }
+
+          @if (errorModal()) {
+            <div class="vfu-error-alert vfu-modal-error">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              <span>{{ errorModal() }}</span>
+            </div>
+          }
+
+          <div class="vfu-modal-footer">
+            <ion-button fill="outline" color="medium" type="button" (click)="cerrarModal()">
+              Cancelar
+            </ion-button>
+            <ion-button color="primary" type="submit" [disabled]="guardando()">
+              @if (guardando()) {
+                <ion-spinner name="crescent" slot="start"></ion-spinner>
+                Guardando...
+              } @else {
+                {{ activoEditando() ? 'Guardar cambios' : 'Crear activo' }}
+              }
+            </ion-button>
+          </div>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>
