@@ -1,5 +1,6 @@
 package com.vulnfollowup.backend.servicio;
 
+import com.vulnfollowup.backend.config.SecurityContextHelper;
 import com.vulnfollowup.backend.dao.HallazgoDao;
 import com.vulnfollowup.backend.dao.RemediacionDao;
 import com.vulnfollowup.backend.dao.UsuarioDao;
@@ -93,11 +94,13 @@ public class RemediacionService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El plan de accion es obligatorio.");
         }
 
+        Long remediadoPor = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, requestDto.remediadoPor());
+
         //Validar existencia del tecnico responsable si viene informado
-        if (requestDto.remediadoPor() != null) {
-            usuarioDao.findById(requestDto.remediadoPor()).orElseThrow(() ->
+        if (remediadoPor != null) {
+            usuarioDao.findById(remediadoPor).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "El usuario tecnico con ID " + requestDto.remediadoPor() + " no existe."));
+                            "El usuario tecnico con ID " + remediadoPor + " no existe."));
         }
 
         Remediacion remediacionGuardada;
@@ -120,7 +123,7 @@ public class RemediacionService {
                         requestDto.hallazgoId(),
                         requestDto.planAccion().trim(),
                         requestDto.fechaLimite(),
-                        requestDto.remediadoPor()
+                        remediadoPor
                 );
                 nueva.setAplicadaEn(requestDto.aplicadaEn());
 
@@ -166,15 +169,17 @@ public class RemediacionService {
         if (remediacionId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID de la remediacion es obligatorio.");
         }
+        verificadoPor = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, verificadoPor);
         if (verificadoPor == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Debe indicarse el identificador del usuario verificador ('verificadoPor').");
         }
 
         //Validar existencia, estado activo y rol autorizado del usuario verificador
-        Usuario verificador = usuarioDao.findById(verificadoPor).orElseThrow(() ->
+        Long verificadorId = verificadoPor;
+        Usuario verificador = usuarioDao.findById(verificadorId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El usuario verificador con ID " + verificadoPor + " no existe."));
+                        "El usuario verificador con ID " + verificadorId + " no existe."));
 
         if (!verificador.isActivo()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
@@ -204,7 +209,7 @@ public class RemediacionService {
                 }
 
                 //Principio de segregacion de funciones: el verificador no puede ser quien aplico la remediacion
-                if (remediacion.getRemediadoPor() != null && remediacion.getRemediadoPor().equals(verificadoPor)) {
+                if (remediacion.getRemediadoPor() != null && remediacion.getRemediadoPor().equals(verificadorId)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
                             "La doble verificacion requiere que un analista o administrador distinto al tecnico ejecutor confirme la solucion.");
                 }
@@ -214,7 +219,7 @@ public class RemediacionService {
                     remediacion.setAplicadaEn(ahora);
                 }
                 remediacion.setVerificado(true);
-                remediacion.setVerificadoPor(verificadoPor);
+                remediacion.setVerificadoPor(verificadorId);
                 remediacion.setVerificadoEn(ahora);
 
                 remediacionVerificada = remediacionDao.save(conn, remediacion);
