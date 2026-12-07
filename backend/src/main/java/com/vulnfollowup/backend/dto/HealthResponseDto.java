@@ -59,10 +59,10 @@ public record HealthResponseDto(
 
     /**
      * Indica si el estado de salud es operativo ({@code UP}) para decidir el código HTTP en el controlador.
+     * Se marca con {@code @JsonIgnore} para evitar que Jackson lo interprete como una propiedad JSON adicional.
      *
      * @return {@code true} cuando {@code status} equivale a {@code "UP"}.
      */
-    // Evita que Jackson interprete 'isUp()' como getter booleano y añada un campo extra "up" al JSON
     @JsonIgnore
     public boolean isUp() {
         return "UP".equals(status);

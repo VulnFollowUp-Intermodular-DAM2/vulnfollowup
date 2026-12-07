@@ -23,6 +23,12 @@ public class DataSourceConfig {
 
     private static final Logger log = LoggerFactory.getLogger(DataSourceConfig.class);
 
+    /**
+     * Crea y configura el bean {@link DataSource} respaldado por HikariCP a partir de las propiedades validadas.
+     *
+     * @param properties propiedades tipadas de conexión a PostgreSQL ({@code app.db.*}).
+     * @return pool de conexiones {@link DataSource} listo para ser inyectado en la capa DAO JDBC.
+     */
     @Bean
     DataSource dataSource(DbProperties properties) {
         var config = new HikariConfig();

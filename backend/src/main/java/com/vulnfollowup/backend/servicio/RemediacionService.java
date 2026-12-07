@@ -54,20 +54,35 @@ public class RemediacionService {
         this.hallazgoService = hallazgoService;
     }
 
-    //Lista todas las remediaciones registradas enriquecidas con estado de hallazgo y nombres de usuario
+    /**
+     * Lista todas las remediaciones registradas enriquecidas con el estado del hallazgo y nombres de técnicos.
+     *
+     * @return lista completa de {@link RemediacionResponseDto}.
+     */
     public List<RemediacionResponseDto> findAll() {
         return remediacionDao.findAll().stream()
                 .map(this::enriquecerDto)
                 .toList();
     }
 
-    //Busca una remediacion por su identificador primario
+    /**
+     * Busca un plan de remediación por su identificador primario.
+     *
+     * @param id clave primaria de la remediación.
+     * @return {@link Optional} con el {@link RemediacionResponseDto} enriquecido, o vacío si no existe.
+     */
     public Optional<RemediacionResponseDto> findById(Long id) {
         return remediacionDao.findById(id)
                 .map(this::enriquecerDto);
     }
 
-    //Recupera las remediaciones asociadas a un hallazgo verificando su existencia previa
+    /**
+     * Recupera los planes de remediación de un hallazgo validando antes que el hallazgo exista.
+     *
+     * @param hallazgoId identificador del hallazgo consultado.
+     * @return lista de {@link RemediacionResponseDto} vinculados al hallazgo.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code hallazgoId} es nulo o {@code 404 Not Found} si el hallazgo no existe.
+     */
     public List<RemediacionResponseDto> findByHallazgoId(Long hallazgoId) {
         if (hallazgoId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del hallazgo no puede ser nulo.");

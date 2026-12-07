@@ -1,8 +1,5 @@
 package com.vulnfollowup.backend.dao;
 
-//Implementacion JDBC del patron DAO para la entidad evidencia
-//Utiliza PreparedStatement y ResultSet conectados al DataSource HikariCP gestionado por Spring
-
 import com.vulnfollowup.backend.modelo.Evidencia;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +16,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación JDBC pura de {@link EvidenciaDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Persiste y consulta metadatos de evidencias digitales (hash SHA-256, tipo MIME, ruta y tamaño)
+ * sobre la tabla {@code evidencias} mediante {@link PreparedStatement} y {@code RETURNING}.
+ * </p>
+ */
 @Repository
 public class EvidenciaDaoJdbcImpl implements EvidenciaDao {
 

@@ -23,12 +23,24 @@ public record ContratoResponseDto(
         OffsetDateTime actualizadoEn
 ) {
 
-    //Factoria basica entidad -> DTO
+    /**
+     * Convierte una entidad {@link Contrato} en su DTO básico sin datos enriquecidos del proveedor ni estado DORA.
+     *
+     * @param c entidad {@link Contrato} recuperada desde la capa DAO.
+     * @return DTO equivalente con {@code proveedorNombre} y {@code estadoDora} a {@code null}, o {@code null} si {@code c} es nulo.
+     */
     public static ContratoResponseDto fromEntity(Contrato c) {
         return fromEntityEnriched(c, null, null);
     }
 
-    //Factoria enriquecida con el nombre del proveedor TIC y el estado de riesgo DORA calculado
+    /**
+     * Convierte una entidad {@link Contrato} en su DTO enriquecido con el nombre del proveedor TIC y la alerta DORA.
+     *
+     * @param c entidad {@link Contrato} recuperada desde la capa DAO.
+     * @param proveedorNombre nombre legible del proveedor asociado.
+     * @param estadoDora clasificación de riesgo o alerta DORA calculada en servicio.
+     * @return DTO enriquecido para respuestas REST, o {@code null} si {@code c} es nulo.
+     */
     public static ContratoResponseDto fromEntityEnriched(Contrato c, String proveedorNombre, String estadoDora) {
         if (c == null) {
             return null;

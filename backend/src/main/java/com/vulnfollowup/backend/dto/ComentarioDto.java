@@ -25,12 +25,23 @@ public record ComentarioDto(
         OffsetDateTime creadoEn
 ) {
 
-    //Factoria basica entidad -> DTO
+    /**
+     * Convierte una entidad {@link Comentario} a su DTO de salida sin nombre de autor resuelto.
+     *
+     * @param c entidad {@link Comentario} recuperada desde base de datos.
+     * @return DTO equivalente con {@code autorNombre} a {@code null}, o {@code null} si {@code c} es nulo.
+     */
     public static ComentarioDto fromEntity(Comentario c) {
         return fromEntityEnriched(c, null);
     }
 
-    //Factoria enriquecida con el nombre de usuario del autor del comentario
+    /**
+     * Convierte una entidad {@link Comentario} a su DTO de salida enriquecido con el nombre del autor.
+     *
+     * @param c entidad {@link Comentario} recuperada desde base de datos.
+     * @param autorNombre nombre legible del usuario autor resuelto en la capa de servicio.
+     * @return DTO enriquecido para la API REST, o {@code null} si {@code c} es nulo.
+     */
     public static ComentarioDto fromEntityEnriched(Comentario c, String autorNombre) {
         if (c == null) {
             return null;
@@ -45,7 +56,11 @@ public record ComentarioDto(
         );
     }
 
-    //Convierte este DTO en la entidad POJO de persistencia
+    /**
+     * Convierte este DTO en la entidad {@link Comentario} para su persistencia en la capa DAO.
+     *
+     * @return entidad de dominio {@link Comentario} con los datos del comentario.
+     */
     public Comentario toEntity() {
         Comentario c = new Comentario();
         c.setId(this.id);

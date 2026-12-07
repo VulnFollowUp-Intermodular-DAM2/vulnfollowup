@@ -33,27 +33,50 @@ public class ProveedorService {
         this.proveedorDao = proveedorDao;
     }
 
-    //Recupera todos los proveedores y los mapea a DTOs de salida
+    /**
+     * Recupera todos los proveedores TIC registrados y los convierte a DTOs.
+     *
+     * @return lista completa de {@link ProveedorDto}.
+     */
     public List<ProveedorDto> findAll() {
         return proveedorDao.findAll().stream()
                 .map(ProveedorDto::fromEntity)
                 .toList();
     }
 
-    //Busca un proveedor por su ID y lo devuelve envuelto en Optional de ProveedorDto
+    /**
+     * Busca un proveedor TIC por su identificador único.
+     *
+     * @param id clave primaria del proveedor.
+     * @return {@link Optional} con el {@link ProveedorDto} encontrado, o vacío si no existe.
+     */
     public Optional<ProveedorDto> findById(Integer id) {
         return proveedorDao.findById(id)
                 .map(ProveedorDto::fromEntity);
     }
 
-    //Crea y persiste un nuevo proveedor TIC validando criticidad, email y unicidad de nombre/CIF
+    /**
+     * Crea y persiste un nuevo proveedor TIC validando criticidad, formato de correo y unicidad de nombre y CIF/NIF.
+     *
+     * @param dto datos de entrada del proveedor TIC.
+     * @return {@link ProveedorDto} persistido en base de datos.
+     * @throws ResponseStatusException {@code 400 Bad Request} por campos o email inválidos, o {@code 409 Conflict} si nombre o CIF/NIF ya existen.
+     */
     public ProveedorDto crearProveedor(ProveedorDto dto) {
         Proveedor entidad = validarYPrepararProveedor(dto, null);
         Proveedor guardado = proveedorDao.save(entidad);
         return ProveedorDto.fromEntity(guardado);
     }
 
-    //Actualiza un proveedor TIC existente validando existencia (404) y unicidad de nombre/CIF (409)
+    /**
+     * Actualiza un proveedor TIC existente conservando su identificador y marca de creación.
+     *
+     * @param id clave primaria del proveedor a modificar.
+     * @param dto nuevos valores validados para el proveedor.
+     * @return {@link ProveedorDto} actualizado en PostgreSQL.
+     * @throws ResponseStatusException {@code 400 Bad Request} por datos inválidos, {@code 404 Not Found} si no existe
+     *                                 o {@code 409 Conflict} si el nombre o CIF/NIF colisionan con otro proveedor.
+     */
     public ProveedorDto actualizarProveedor(Integer id, ProveedorDto dto) {
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del proveedor es obligatorio.");
@@ -69,7 +92,12 @@ public class ProveedorService {
         return ProveedorDto.fromEntity(guardado);
     }
 
-    //Desactivacion logica (activo = FALSE) para evitar violar ON DELETE RESTRICT de contratos vinculados
+    /**
+     * Desactiva lógicamente un proveedor TIC ({@code activo = FALSE}) para preservar la integridad con contratos vinculados.
+     *
+     * @param id clave primaria del proveedor a desactivar.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code id} es nulo o {@code 404 Not Found} si no existe.
+     */
     public void desactivarProveedor(Integer id) {
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del proveedor es obligatorio.");
@@ -83,7 +111,13 @@ public class ProveedorService {
         }
     }
 
-    //Metodo puente compatible con llamadas previas: delega en crear o actualizar segun el ID
+    /**
+     * Método puente de persistencia que delega en creación o actualización según exista {@code dto.id()}.
+     *
+     * @param dto datos del proveedor a guardar.
+     * @return {@link ProveedorDto} persistido tras la operación.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code dto} es nulo o contiene datos inválidos.
+     */
     public ProveedorDto save(ProveedorDto dto) {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del proveedor no pueden ser nulos.");

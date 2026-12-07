@@ -36,7 +36,15 @@ public class HallazgoController {
         this.hallazgoService = hallazgoService;
     }
 
-    //Endpoint GET /api/v1/hallazgos: devuelve el listado completo o filtrado por '?estado=...' (HTTP 200 OK)
+    /**
+     * Lista todos los hallazgos o los filtra por su estado de ciclo de vida ({@code GET /api/v1/hallazgos}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param estado filtro opcional de estado ({@code ABIERTO}, {@code EN_REMEDIACION}, {@code RESUELTO}, {@code CERRADO}).
+     * @return respuesta {@code 200 OK} con la lista de {@link HallazgoResponseDto} enriquecidos.
+     */
     @GetMapping
     public ResponseEntity<List<HallazgoResponseDto>> listarHallazgos(
             @RequestParam(required = false) String estado) {
@@ -46,7 +54,18 @@ public class HallazgoController {
         return ResponseEntity.ok(hallazgoService.findAll());
     }
 
-    //Endpoint PATCH /api/v1/hallazgos/{id}/estado: transiciona el estado validando el flujo permitido
+    /**
+     * Transiciona el estado de un hallazgo validando el flujo permitido ({@code PATCH /api/v1/hallazgos/{id}/estado}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN} y {@code ANALYST}. Acepta el nuevo estado como parámetro
+     * de consulta {@code ?estado=...} o dentro del cuerpo JSON {@link HallazgoRequestDto}.
+     * </p>
+     *
+     * @param id clave primaria del hallazgo a transicionar.
+     * @param estado nuevo estado opcional pasado por query param.
+     * @param body cuerpo JSON opcional con el campo {@code estado} cuando no viene como query param.
+     * @return respuesta {@code 200 OK} con el {@link HallazgoResponseDto} actualizado.
+     */
     @PatchMapping("/{id}/estado")
     public ResponseEntity<HallazgoResponseDto> actualizarEstado(
             @PathVariable Long id,
@@ -58,7 +77,15 @@ public class HallazgoController {
         return ResponseEntity.ok(hallazgoService.actualizarEstado(id, estadoObjetivo));
     }
 
-    //Endpoint GET /api/v1/hallazgos/{id}: consulta un hallazgo especifico por su ID (HTTP 200 OK o 404 Not Found)
+    /**
+     * Obtiene un hallazgo concreto por su identificador único ({@code GET /api/v1/hallazgos/{id}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param id clave primaria del hallazgo consultado.
+     * @return respuesta {@code 200 OK} con el {@link HallazgoResponseDto}, o {@code 404 Not Found} si no existe.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<HallazgoResponseDto> obtenerHallazgoPorId(@PathVariable Long id) {
         return hallazgoService.findById(id)
@@ -66,13 +93,29 @@ public class HallazgoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    //Endpoint GET /api/v1/hallazgos/activo/{activoId}: consulta los hallazgos de un activo concreto (HTTP 200 OK o 404 Not Found)
+    /**
+     * Lista todos los hallazgos vinculados a un activo tecnológico ({@code GET /api/v1/hallazgos/activo/{activoId}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param activoId identificador del activo cuyos hallazgos se consultan.
+     * @return respuesta {@code 200 OK} con los hallazgos asociados al activo.
+     */
     @GetMapping("/activo/{activoId}")
     public ResponseEntity<List<HallazgoResponseDto>> listarHallazgosPorActivo(@PathVariable Long activoId) {
         return ResponseEntity.ok(hallazgoService.findByActivoId(activoId));
     }
 
-    //Endpoint POST /api/v1/hallazgos: registra un nuevo hallazgo validando existencia de activo y vulnerabilidad (HTTP 201 Created)
+    /**
+     * Registra un nuevo hallazgo de seguridad vinculando activo y vulnerabilidad ({@code POST /api/v1/hallazgos}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN} y {@code ANALYST}.
+     * </p>
+     *
+     * @param requestDto datos del nuevo hallazgo a registrar.
+     * @return respuesta {@code 201 Created} con el {@link HallazgoResponseDto} persistido.
+     */
     @PostMapping
     public ResponseEntity<HallazgoResponseDto> crearHallazgo(@RequestBody HallazgoRequestDto requestDto) {
         HallazgoResponseDto creado = hallazgoService.crearHallazgo(requestDto);

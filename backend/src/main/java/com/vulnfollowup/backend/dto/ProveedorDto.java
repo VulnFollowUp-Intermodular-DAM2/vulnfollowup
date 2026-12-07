@@ -42,7 +42,12 @@ public record ProveedorDto(
         }
     }
 
-    //Factoria para convertir una entidad de dominio Proveedor a su DTO correspondiente
+    /**
+     * Convierte una entidad de dominio {@link Proveedor} a su DTO correspondiente.
+     *
+     * @param p entidad {@link Proveedor} recuperada desde la capa DAO, o {@code null}.
+     * @return DTO equivalente para respuestas REST, o {@code null} si {@code p} es nulo.
+     */
     public static ProveedorDto fromEntity(Proveedor p) {
         if (p == null) {
             return null;
@@ -60,7 +65,11 @@ public record ProveedorDto(
         );
     }
 
-    //Transforma el DTO a la entidad de persistencia
+    /**
+     * Transforma este DTO en una entidad {@link Proveedor} lista para su persistencia en base de datos.
+     *
+     * @return entidad de dominio {@link Proveedor} con los campos mapeados desde este registro.
+     */
     public Proveedor toEntity() {
         Proveedor p = new Proveedor();
         p.setId(this.id);

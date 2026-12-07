@@ -25,18 +25,29 @@ public class AuthController {
 
     private final UsuarioService usuarioService;
 
+    /**
+     * Constructor con inyección del servicio de autenticación de usuarios.
+     *
+     * @param usuarioService servicio de dominio encargado de verificar credenciales y estado activo.
+     */
     public AuthController(UsuarioService usuarioService){
         this.usuarioService = usuarioService;
-
     }
 
+    /**
+     * Autentica a un usuario mediante correo y contraseña ({@code POST /api/v1/auth/login}).
+     * <p>
+     * Endpoint público empleado por el cliente para validar credenciales contra los hashes BCrypt
+     * almacenados en PostgreSQL y obtener el perfil y rol RBAC asignado.
+     * </p>
+     *
+     * @param loginDto credenciales de inicio de sesión validadas con Bean Validation.
+     * @return respuesta {@code 200 OK} con {@link UsuarioResponseDto}, o {@code 401 Unauthorized} si son inválidas o la cuenta está inactiva.
+     */
     @PostMapping("/login")
     public ResponseEntity<UsuarioResponseDto> login(@Valid @RequestBody LoginRequestDto loginDto){
         return usuarioService.autenticar(loginDto)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED). build());
     }
-
-
-
 }

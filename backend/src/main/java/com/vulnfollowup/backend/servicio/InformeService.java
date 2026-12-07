@@ -182,7 +182,13 @@ public class InformeService {
     }
 
     /**
-     * Valida la solicitud y la encola de forma no bloqueante en {@link ArrayBlockingQueue} (máx. 5 en espera).
+     * Valida la solicitud, resuelve el usuario solicitante mediante {@link SecurityContextHelper}
+     * y la encola de forma no bloqueante en {@link ArrayBlockingQueue} (máx. 5 en espera).
+     *
+     * @param request parámetros opcionales del informe (formato {@code PDF} o {@code CSV}, filtros y título).
+     * @return estado inicial {@link InformeEstadoDto} en estado {@code EN_COLA} con el UUID asignado.
+     * @throws ResponseStatusException {@code 400 Bad Request} por formato/filtros/título inválidos
+     *                                 o {@code 429 Too Many Requests} si la cola acotada está llena.
      */
     public InformeEstadoDto solicitarInforme(InformeRequestDto request) {
         String formato = normalizarFormato(request != null ? request.formato() : null);
@@ -237,7 +243,11 @@ public class InformeService {
     }
 
     /**
-     * Consulta el estado actual de un informe por su UUID.
+     * Consulta el estado actual de un informe almacenado en caché concurrente por su UUID.
+     *
+     * @param id identificador único UUID del informe.
+     * @return DTO {@link InformeEstadoDto} con el estado actual y metadatos disponibles.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code id} es nulo o {@code 404 Not Found} si no existe en memoria.
      */
     public InformeEstadoDto obtenerEstado(UUID id) {
         return obtenerRegistro(id).toDto();
@@ -245,7 +255,12 @@ public class InformeService {
 
     /**
      * Suscribe al cliente a eventos SSE ({@code informe-listo}) para un informe concreto.
-     * Usa {@code ConcurrentHashMap.compute} sobre el nodo de {@code id} para evitar condiciones de carrera sin lock global.
+     * Usa {@code ConcurrentHashMap.compute} sobre el nodo de {@code id} para evitar condiciones de carrera sin lock global;
+     * si el informe ya finalizó ({@code COMPLETADO} o {@code FALLIDO}), emite el evento final de inmediato.
+     *
+     * @param id identificador único UUID del informe observado.
+     * @return emisor {@link SseEmitter} configurado con timeout de 120 segundos.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code id} es nulo o {@code 404 Not Found} si el informe no existe.
      */
     public SseEmitter suscribirEventos(UUID id) {
         if (id == null) {
@@ -282,7 +297,11 @@ public class InformeService {
     }
 
     /**
-     * Obtiene el contenido binario y metadatos HTTP del informe listo para su descarga.
+     * Obtiene el contenido binario y los metadatos HTTP de un informe finalizado para su descarga.
+     *
+     * @param id identificador único UUID del informe solicitado.
+     * @return registro {@link ArchivoDescarga} con los bytes generados, nombre de fichero y {@link MediaType}.
+     * @throws ResponseStatusException {@code 404 Not Found} si no existe o {@code 409 Conflict} si aún no está en estado {@code COMPLETADO}.
      */
     public ArchivoDescarga obtenerArchivoParaDescarga(UUID id) {
         RegistroInforme registro = obtenerRegistro(id);
@@ -299,7 +318,10 @@ public class InformeService {
     }
 
     /**
-     * Devuelve las métricas concurrentes actuales de la cola acotada, el pool y los contadores atómicos.
+     * Devuelve una instantánea con las métricas concurrentes de la cola acotada, el pool de workers
+     * y los contadores atómicos de ejecución.
+     *
+     * @return objeto {@link InformeMetricasDto} con los contadores y tamaños actuales.
      */
     public InformeMetricasDto obtenerMetricas() {
         return new InformeMetricasDto(
@@ -674,7 +696,13 @@ public class InformeService {
         return normalizado;
     }
 
-    /** Resultado binario preparado para descarga HTTP. */
+    /**
+     * Resultado binario inmutable preparado para descarga HTTP en {@link com.vulnfollowup.backend.controller.InformeController}.
+     *
+     * @param contenido bytes generados del documento PDF o CSV.
+     * @param nombreArchivo nombre sugerido para la cabecera {@code Content-Disposition}.
+     * @param mediaType tipo MIME correspondiente al formato del informe.
+     */
     public record ArchivoDescarga(byte[] contenido, String nombreArchivo, MediaType mediaType) {
     }
 

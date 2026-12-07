@@ -32,7 +32,15 @@ public class ComentarioController {
         this.comentarioService = comentarioService;
     }
 
-    //Endpoint GET /api/v1/comentarios: lista todos los comentarios o filtra por '?hallazgoId='
+    /**
+     * Lista todos los comentarios registrados o filtra opcionalmente por hallazgo ({@code GET /api/v1/comentarios}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param hallazgoId identificador opcional del hallazgo para filtrar sus notas cronológicamente.
+     * @return respuesta {@code 200 OK} con la lista de {@link ComentarioDto} enriquecidos.
+     */
     @GetMapping
     public ResponseEntity<List<ComentarioDto>> listarComentarios(
             @RequestParam(required = false) Long hallazgoId) {
@@ -42,7 +50,15 @@ public class ComentarioController {
         return ResponseEntity.ok(comentarioService.findAll());
     }
 
-    //Endpoint GET /api/v1/comentarios/{id}: consulta un comentario concreto por su ID
+    /**
+     * Consulta un comentario concreto por su identificador ({@code GET /api/v1/comentarios/{id}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param id clave primaria del comentario solicitado.
+     * @return respuesta {@code 200 OK} con el {@link ComentarioDto}, o {@code 404 Not Found} si no existe.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<ComentarioDto> obtenerComentarioPorId(@PathVariable Long id) {
         return comentarioService.findById(id)
@@ -50,13 +66,30 @@ public class ComentarioController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    //Endpoint GET /api/v1/comentarios/hallazgo/{hallazgoId}: historial cronologico de notas del hallazgo
+    /**
+     * Devuelve el historial cronológico de comentarios de un hallazgo ({@code GET /api/v1/comentarios/hallazgo/{hallazgoId}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param hallazgoId identificador del hallazgo cuyos comentarios se desean consultar.
+     * @return respuesta {@code 200 OK} con los comentarios ordenados cronológicamente.
+     */
     @GetMapping("/hallazgo/{hallazgoId}")
     public ResponseEntity<List<ComentarioDto>> listarComentariosPorHallazgo(@PathVariable Long hallazgoId) {
         return ResponseEntity.ok(comentarioService.findByHallazgoId(hallazgoId));
     }
 
-    //Endpoint POST /api/v1/comentarios: registra una nueva nota tecnica en un hallazgo (201 Created)
+    /**
+     * Registra una nueva nota técnica sobre un hallazgo ({@code POST /api/v1/comentarios}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN} y {@code ANALYST}. El autor se resuelve desde el contexto
+     * autenticado mediante {@code SecurityContextHelper}.
+     * </p>
+     *
+     * @param dto datos validados del comentario a registrar.
+     * @return respuesta {@code 201 Created} con el {@link ComentarioDto} creado.
+     */
     @PostMapping
     public ResponseEntity<ComentarioDto> crearComentario(@Valid @RequestBody ComentarioDto dto) {
         ComentarioDto creado = comentarioService.crearComentario(dto);

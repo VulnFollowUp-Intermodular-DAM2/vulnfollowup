@@ -1,8 +1,5 @@
 package com.vulnfollowup.backend.dao;
 
-//Implementacion JDBC del patron DAO para la entidad vulnerabilidad
-//Utiliza PreparedStatement y ResultSet conectados al pool de HikariCP
-
 import com.vulnfollowup.backend.modelo.Vulnerabilidad;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +17,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
+/**
+ * Implementación JDBC pura de {@link VulnerabilidadDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Gestiona la consulta e inserción en el catálogo {@code vulnerabilidades} con
+ * {@link PreparedStatement} y {@code RETURNING}, incluyendo sobrecargas transaccionales con {@link Connection}.
+ * </p>
+ */
 @Repository
 public class VulnerabilidadDaoJdbcImpl implements VulnerabilidadDao {
 

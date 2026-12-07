@@ -35,13 +35,28 @@ public class ProveedorController {
         this.proveedorService = proveedorService;
     }
 
-    //Endpoint GET /api/v1/proveedores: devuelve la coleccion completa de proveedores TIC registrados
+    /**
+     * Lista la colección completa de proveedores TIC registrados ({@code GET /api/v1/proveedores}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @return respuesta {@code 200 OK} con el listado de {@link ProveedorDto}.
+     */
     @GetMapping
     public ResponseEntity<List<ProveedorDto>> listarProveedores() {
         return ResponseEntity.ok(proveedorService.findAll());
     }
 
-    //Endpoint GET /api/v1/proveedores/{id}: busca un proveedor por su ID (devuelve 200 OK o 404 Not Found)
+    /**
+     * Busca un proveedor TIC concreto por su identificador único ({@code GET /api/v1/proveedores/{id}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param id clave primaria del proveedor solicitado.
+     * @return respuesta {@code 200 OK} con el {@link ProveedorDto}, o {@code 404 Not Found} si no existe.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<ProveedorDto> obtenerProveedorPorId(@PathVariable Integer id) {
         return proveedorService.findById(id)
@@ -49,14 +64,31 @@ public class ProveedorController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    //Endpoint POST /api/v1/proveedores: registra un nuevo proveedor TIC validando unicidad de nombre/CIF (201 Created)
+    /**
+     * Registra un nuevo proveedor TIC validando la unicidad de nombre y CIF/NIF ({@code POST /api/v1/proveedores}).
+     * <p>
+     * Acceso restringido al rol {@code ADMIN}.
+     * </p>
+     *
+     * @param dto datos validados del nuevo proveedor TIC.
+     * @return respuesta {@code 201 Created} con el {@link ProveedorDto} persistido.
+     */
     @PostMapping
     public ResponseEntity<ProveedorDto> crearProveedor(@Valid @RequestBody ProveedorDto dto) {
         ProveedorDto creado = proveedorService.crearProveedor(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
-    //Endpoint PUT /api/v1/proveedores/{id}: actualiza un proveedor TIC existente (200 OK, 404 o 409)
+    /**
+     * Actualiza un proveedor TIC existente ({@code PUT /api/v1/proveedores/{id}}).
+     * <p>
+     * Acceso restringido al rol {@code ADMIN}.
+     * </p>
+     *
+     * @param id clave primaria del proveedor a modificar.
+     * @param dto nuevos valores validados del proveedor TIC.
+     * @return respuesta {@code 200 OK} con el {@link ProveedorDto} actualizado; responde {@code 404} o {@code 409} ante error.
+     */
     @PutMapping("/{id}")
     public ResponseEntity<ProveedorDto> actualizarProveedor(
             @PathVariable Integer id,
@@ -64,7 +96,15 @@ public class ProveedorController {
         return ResponseEntity.ok(proveedorService.actualizarProveedor(id, dto));
     }
 
-    //Endpoint DELETE /api/v1/proveedores/{id}: desactivacion logica (activo = false, 204 No Content)
+    /**
+     * Desactiva lógicamente un proveedor TIC estableciendo {@code activo = false} ({@code DELETE /api/v1/proveedores/{id}}).
+     * <p>
+     * Acceso restringido al rol {@code ADMIN}.
+     * </p>
+     *
+     * @param id clave primaria del proveedor a desactivar.
+     * @return respuesta {@code 204 No Content} si la baja lógica se completa.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> desactivarProveedor(@PathVariable Integer id) {
         proveedorService.desactivarProveedor(id);

@@ -56,20 +56,35 @@ public class EvidenciaService {
         this.usuarioDao = usuarioDao;
     }
 
-    //Lista todas las evidencias registradas enriquecidas con el nombre del usuario que las subio
+    /**
+     * Lista todas las evidencias registradas enriquecidas con el nombre del usuario que las subió.
+     *
+     * @return lista completa de {@link EvidenciaResponseDto}.
+     */
     public List<EvidenciaResponseDto> findAll() {
         return evidenciaDao.findAll().stream()
                 .map(this::enriquecerDto)
                 .toList();
     }
 
-    //Busca una evidencia por su ID
+    /**
+     * Busca una evidencia concreta por su identificador primario.
+     *
+     * @param id clave primaria de la evidencia.
+     * @return {@link Optional} con la {@link EvidenciaResponseDto} encontrada, o vacío si no existe.
+     */
     public Optional<EvidenciaResponseDto> findById(Long id) {
         return evidenciaDao.findById(id)
                 .map(this::enriquecerDto);
     }
 
-    //Obtiene todas las evidencias asociadas a un hallazgo verificando su existencia
+    /**
+     * Obtiene las evidencias vinculadas a un hallazgo validando primero su existencia.
+     *
+     * @param hallazgoId identificador del hallazgo consultado.
+     * @return lista de {@link EvidenciaResponseDto} asociadas al hallazgo.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code hallazgoId} es nulo o {@code 404 Not Found} si no existe.
+     */
     public List<EvidenciaResponseDto> findByHallazgoId(Long hallazgoId) {
         if (hallazgoId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del hallazgo no puede ser nulo.");
@@ -82,7 +97,13 @@ public class EvidenciaService {
                 .toList();
     }
 
-    //Obtiene todas las evidencias vinculadas a una remediacion verificando su existencia
+    /**
+     * Obtiene las evidencias asociadas a un plan de remediación validando primero su existencia.
+     *
+     * @param remediacionId identificador de la remediación consultada.
+     * @return lista de {@link EvidenciaResponseDto} asociadas a la remediación.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code remediacionId} es nulo o {@code 404 Not Found} si no existe.
+     */
     public List<EvidenciaResponseDto> findByRemediacionId(Long remediacionId) {
         if (remediacionId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID de la remediacion no puede ser nulo.");

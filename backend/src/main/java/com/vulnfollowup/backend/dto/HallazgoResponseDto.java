@@ -25,12 +25,24 @@ public record HallazgoResponseDto(
         OffsetDateTime actualizadoEn
 ) {
 
-    //Factoria para convertir una entidad de persistencia Hallazgo a su DTO de salida
+    /**
+     * Convierte una entidad {@link Hallazgo} a su DTO básico sin nombre de activo ni identificador CVE resuelto.
+     *
+     * @param h entidad {@link Hallazgo} recuperada desde base de datos.
+     * @return DTO básico equivalente, o {@code null} si {@code h} es nulo.
+     */
     public static HallazgoResponseDto fromEntity(Hallazgo h) {
         return fromEntityEnriched(h, null, null);
     }
 
-    //Factoria que permite enriquecer el DTO con el nombre del activo y el CVE de la vulnerabilidad
+    /**
+     * Convierte una entidad {@link Hallazgo} en su DTO enriquecido con el nombre del activo y el código CVE.
+     *
+     * @param h entidad {@link Hallazgo} recuperada desde base de datos.
+     * @param activoNombre nombre legible del activo afectado.
+     * @param cveId identificador CVE de la vulnerabilidad asociada.
+     * @return DTO enriquecido para respuestas REST, o {@code null} si {@code h} es nulo.
+     */
     public static HallazgoResponseDto fromEntityEnriched(Hallazgo h, String activoNombre, String cveId) {
         if (h == null) {
             return null;

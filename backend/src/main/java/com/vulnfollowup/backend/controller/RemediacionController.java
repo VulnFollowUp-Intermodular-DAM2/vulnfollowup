@@ -35,7 +35,15 @@ public class RemediacionController {
         this.remediacionService = remediacionService;
     }
 
-    //Endpoint GET /api/v1/remediaciones: lista todas las remediaciones o filtra opcionalmente por '?hallazgoId='
+    /**
+     * Lista todas las remediaciones o filtra opcionalmente por hallazgo ({@code GET /api/v1/remediaciones}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param hallazgoId identificador opcional del hallazgo para filtrar sus planes de remediación.
+     * @return respuesta {@code 200 OK} con los {@link RemediacionResponseDto} enriquecidos.
+     */
     @GetMapping
     public ResponseEntity<List<RemediacionResponseDto>> listarRemediaciones(
             @RequestParam(required = false) Long hallazgoId) {
@@ -45,7 +53,15 @@ public class RemediacionController {
         return ResponseEntity.ok(remediacionService.findAll());
     }
 
-    //Endpoint GET /api/v1/remediaciones/{id}: consulta una remediacion por su ID (200 OK o 404 Not Found)
+    /**
+     * Consulta un plan de remediación por su identificador único ({@code GET /api/v1/remediaciones/{id}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param id clave primaria de la remediación solicitada.
+     * @return respuesta {@code 200 OK} con el {@link RemediacionResponseDto}, o {@code 404 Not Found} si no existe.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<RemediacionResponseDto> obtenerRemediacionPorId(@PathVariable Long id) {
         return remediacionService.findById(id)
@@ -53,14 +69,31 @@ public class RemediacionController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    //Endpoint GET /api/v1/remediaciones/hallazgo/{hallazgoId}: consulta los planes de un hallazgo concreto
+    /**
+     * Lista los planes de remediación asociados a un hallazgo concreto ({@code GET /api/v1/remediaciones/hallazgo/{hallazgoId}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param hallazgoId identificador del hallazgo consultado.
+     * @return respuesta {@code 200 OK} con las remediaciones del hallazgo.
+     */
     @GetMapping("/hallazgo/{hallazgoId}")
     public ResponseEntity<List<RemediacionResponseDto>> listarRemediacionesPorHallazgo(
             @PathVariable Long hallazgoId) {
         return ResponseEntity.ok(remediacionService.findByHallazgoId(hallazgoId));
     }
 
-    //Endpoint POST /api/v1/remediaciones: crea un plan de accion y mueve el hallazgo a EN_REMEDIACION (201 Created)
+    /**
+     * Crea un plan de acción para un hallazgo y transiciona dicho hallazgo a {@code EN_REMEDIACION}
+     * ({@code POST /api/v1/remediaciones}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN} y {@code ANALYST}.
+     * </p>
+     *
+     * @param requestDto datos validados del plan de remediación.
+     * @return respuesta {@code 201 Created} con el {@link RemediacionResponseDto} creado.
+     */
     @PostMapping
     public ResponseEntity<RemediacionResponseDto> crearRemediacion(
             @Valid @RequestBody RemediacionRequestDto requestDto) {
@@ -68,7 +101,19 @@ public class RemediacionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(creada);
     }
 
-    //Endpoint PATCH /api/v1/remediaciones/{id}/verificar: doble verificacion cruzada y cierre del hallazgo a RESUELTO
+    /**
+     * Completa la doble verificación cruzada de una remediación y cierra su hallazgo a {@code RESUELTO}
+     * ({@code PATCH /api/v1/remediaciones/{id}/verificar}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN} y {@code ANALYST}. El verificador se resuelve desde el contexto
+     * autenticado con {@code SecurityContextHelper} para garantizar la segregación de funciones.
+     * </p>
+     *
+     * @param id clave primaria de la remediación a verificar.
+     * @param verificadoPor identificador opcional de respaldo usado únicamente fuera de contexto HTTP autenticado.
+     * @param requestDto cuerpo JSON opcional con {@code verificadoPor} cuando no se envía como query param.
+     * @return respuesta {@code 200 OK} con el {@link RemediacionResponseDto} verificado.
+     */
     @PatchMapping("/{id}/verificar")
     public ResponseEntity<RemediacionResponseDto> verificarRemediacion(
             @PathVariable Long id,

@@ -1,8 +1,5 @@
 package com.vulnfollowup.backend.dao;
 
-//Implementacion JDBC del patron DAO para la entidad remediacion
-//Utiliza PreparedStatement y ResultSet conectados al DataSource HikariCP gestionado por Spring
-
 import com.vulnfollowup.backend.modelo.Remediacion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +17,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación JDBC pura de {@link RemediacionDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Opera sobre la tabla {@code remediaciones} mediante {@link PreparedStatement} y {@code RETURNING},
+ * ofreciendo sobrecargas transaccionales con {@link Connection} para registrar remediaciones y
+ * doble verificación de forma atómica junto al cambio de estado del hallazgo.
+ * </p>
+ */
 @Repository
 public class RemediacionDaoJdbcImpl implements RemediacionDao {
 

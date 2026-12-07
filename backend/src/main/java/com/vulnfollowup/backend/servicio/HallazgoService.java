@@ -62,20 +62,35 @@ public class HallazgoService {
         this.vulnerabilidadDao = vulnerabilidadDao;
     }
 
-    //Recupera todos los hallazgos registrados y los enriquece con datos legibles del activo y la vulnerabilidad
+    /**
+     * Recupera todos los hallazgos registrados enriquecidos con el nombre del activo y el CVE de la vulnerabilidad.
+     *
+     * @return lista completa de {@link HallazgoResponseDto}.
+     */
     public List<HallazgoResponseDto> findAll() {
         return hallazgoDao.findAll().stream()
                 .map(this::enriquecerDto)
                 .toList();
     }
 
-    //Busca un hallazgo por su identificador primario
+    /**
+     * Busca un hallazgo concreto por su identificador primario.
+     *
+     * @param id clave primaria del hallazgo.
+     * @return {@link Optional} con el {@link HallazgoResponseDto} enriquecido, o vacío si no existe.
+     */
     public Optional<HallazgoResponseDto> findById(Long id) {
         return hallazgoDao.findById(id)
                 .map(this::enriquecerDto);
     }
 
-    //Recupera todos los hallazgos asociados a un activo especifico
+    /**
+     * Recupera los hallazgos vinculados a un activo específico comprobando previamente que el activo exista.
+     *
+     * @param activoId identificador del activo consultado.
+     * @return lista de {@link HallazgoResponseDto} del activo.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code activoId} es nulo o {@code 404 Not Found} si el activo no existe.
+     */
     public List<HallazgoResponseDto> findByActivoId(Long activoId) {
         if (activoId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del activo no puede ser nulo.");
@@ -89,7 +104,13 @@ public class HallazgoService {
                 .toList();
     }
 
-    //Filtra todos los hallazgos registrados segun su estado en el ciclo de vida (?estado=...)
+    /**
+     * Filtra los hallazgos según su estado en el ciclo de vida validando el catálogo de estados permitidos.
+     *
+     * @param estado estado objetivo para el filtro (se normaliza a mayúsculas).
+     * @return lista de {@link HallazgoResponseDto} que se encuentran en ese estado.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code estado} está vacío o no pertenece a los estados válidos.
+     */
     public List<HallazgoResponseDto> findByEstado(String estado) {
         String estadoNormalizado = validarYNormalizarEstado(estado);
         return hallazgoDao.findByEstado(estadoNormalizado).stream()
@@ -97,7 +118,16 @@ public class HallazgoService {
                 .toList();
     }
 
-    //Ejecuta la transicion controlada del estado de un hallazgo dentro de una transaccion JDBC explicita
+    /**
+     * Ejecuta la transición controlada del estado de un hallazgo abriendo una transacción JDBC explícita
+     * ({@code setAutoCommit(false)} / {@code commit} / {@code rollback}).
+     *
+     * @param hallazgoId identificador del hallazgo a actualizar.
+     * @param nuevoEstado nuevo estado de ciclo de vida solicitado.
+     * @return {@link HallazgoResponseDto} actualizado tras confirmar la transacción.
+     * @throws ResponseStatusException {@code 400 Bad Request} por parámetros inválidos, {@code 404 Not Found} si no existe,
+     *                                 {@code 409 Conflict} si la transición no está permitida o {@code 500} ante error JDBC.
+     */
     public HallazgoResponseDto actualizarEstado(Long hallazgoId, String nuevoEstado) {
         if (hallazgoId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del hallazgo es obligatorio.");
@@ -131,7 +161,21 @@ public class HallazgoService {
                         "No se encontro el hallazgo tras actualizar su estado (ID: " + hallazgoId + ")."));
     }
 
-    //Metodo coordinador transaccional: valida y aplica la transicion usando una Connection ya abierta
+    /**
+     * Valida y aplica la transición de estado de un hallazgo reutilizando una {@link Connection} JDBC ya abierta.
+     * <p>
+     * Este contrato transaccional permite que otros servicios (como {@link RemediacionService}) actualicen el estado
+     * del hallazgo de forma atómica dentro de su propia unidad de trabajo sin confirmar ni cerrar {@code conn}.
+     * </p>
+     *
+     * @param conn conexión JDBC activa con transacción en curso gestionada por el invocador.
+     * @param hallazgoId identificador del hallazgo a transicionar.
+     * @param nuevoEstado estado de destino a validar contra {@code TRANSICIONES_VALIDAS}.
+     * @return nombre del estado normalizado resultante tras la transición (o el estado actual si ya coincidía).
+     * @throws SQLException si ocurre un error al consultar o actualizar mediante JDBC sobre {@code conn}.
+     * @throws ResponseStatusException {@code 400} si faltan datos o el estado no es válido, {@code 404} si el hallazgo no existe
+     *                                 o {@code 409 Conflict} si la transición desde el estado actual no está permitida.
+     */
     public String actualizarEstadoEnTransaccion(Connection conn, Long hallazgoId, String nuevoEstado) throws SQLException {
         if (hallazgoId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del hallazgo es obligatorio.");
@@ -176,7 +220,15 @@ public class HallazgoService {
         return normalizado;
     }
 
-    //Registra un nuevo hallazgo validando existencia previa de activo y vulnerabilidad, y unicidad del par
+    /**
+     * Registra un nuevo hallazgo validando existencia previa de activo y vulnerabilidad, unicidad del par
+     * {@code (activoId, vulnerabilidadId)}, estado inicial y prioridad permitida.
+     *
+     * @param requestDto datos de creación del hallazgo.
+     * @return {@link HallazgoResponseDto} persistido y enriquecido con nombre de activo y código CVE.
+     * @throws ResponseStatusException {@code 400 Bad Request} por campos inválidos, {@code 404 Not Found} si falta el activo o la vulnerabilidad,
+     *                                 o {@code 409 Conflict} si el hallazgo ya existía para ese activo y CVE.
+     */
     public HallazgoResponseDto crearHallazgo(HallazgoRequestDto requestDto) {
         if (requestDto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del hallazgo no pueden ser nulos.");

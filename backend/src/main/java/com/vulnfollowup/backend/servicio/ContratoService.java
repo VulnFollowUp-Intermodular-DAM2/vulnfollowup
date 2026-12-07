@@ -35,7 +35,11 @@ public class ContratoService {
         this.proveedorDao = proveedorDao;
     }
 
-    //Lista todos los contratos enriquecidos con el nombre del proveedor y su estado DORA actual
+    /**
+     * Lista todos los contratos TIC enriquecidos con el nombre del proveedor y su estado DORA respecto a la fecha actual.
+     *
+     * @return lista completa de {@link ContratoResponseDto}.
+     */
     public List<ContratoResponseDto> findAll() {
         LocalDate hoy = LocalDate.now();
         return contratoDao.findAll().stream()
@@ -43,14 +47,25 @@ public class ContratoService {
                 .toList();
     }
 
-    //Busca un contrato por su identificador primario
+    /**
+     * Busca un contrato TIC por su identificador primario enriqueciendo proveedor y estado DORA.
+     *
+     * @param id clave primaria del contrato.
+     * @return {@link Optional} con el {@link ContratoResponseDto} encontrado, o vacío si no existe.
+     */
     public Optional<ContratoResponseDto> findById(Integer id) {
         LocalDate hoy = LocalDate.now();
         return contratoDao.findById(id)
                 .map(c -> enriquecerDto(c, hoy, hoy.plusDays(DIAS_ANTICIPACION_DEFECTO)));
     }
 
-    //Lista todos los contratos de un proveedor concreto verificando previamente su existencia
+    /**
+     * Lista los contratos TIC asociados a un proveedor verificando antes su existencia.
+     *
+     * @param proveedorId identificador del proveedor TIC.
+     * @return lista de {@link ContratoResponseDto} del proveedor con su estado DORA.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code proveedorId} es nulo o {@code 404 Not Found} si el proveedor no existe.
+     */
     public List<ContratoResponseDto> findByProveedorId(Integer proveedorId) {
         if (proveedorId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del proveedor es obligatorio.");
@@ -68,8 +83,13 @@ public class ContratoService {
     }
 
     /**
-     * Regla de negocio DORA: recupera contratos activos vencidos antes de fechaCorte
-     * y contratos proximos a vencer dentro de [fechaCorte, fechaCorte + diasAnticipacion].
+     * Regla de negocio DORA: recupera los contratos activos vencidos antes de {@code fechaCorte}
+     * y los contratos próximos a vencer dentro de la ventana {@code [fechaCorte, fechaCorte + diasAnticipacion]}.
+     *
+     * @param diasAnticipacion días de margen hacia adelante para detectar vencimientos próximos (no negativo).
+     * @param fechaCorte fecha de referencia para evaluar vencimientos; si es {@code null} usa {@link LocalDate#now()}.
+     * @return lista sin duplicados de {@link ContratoResponseDto} con estado {@code VENCIDO} o {@code PROXIMO_A_VENCER}.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code diasAnticipacion} es negativo.
      */
     public List<ContratoResponseDto> obtenerAlertasDora(int diasAnticipacion, LocalDate fechaCorte) {
         if (diasAnticipacion < 0) {
@@ -94,7 +114,14 @@ public class ContratoService {
         return resultado;
     }
 
-    //Registra un nuevo contrato TIC validando proveedor (404), fechas (400) y codigo unico (409)
+    /**
+     * Registra un nuevo contrato TIC validando existencia de proveedor, coherencia de fechas y unicidad de código.
+     *
+     * @param dto datos de entrada del contrato a crear.
+     * @return {@link ContratoResponseDto} persistido y enriquecido.
+     * @throws ResponseStatusException {@code 400 Bad Request} si faltan datos o {@code fechaFin} es anterior a {@code fechaInicio},
+     *                                 {@code 404 Not Found} si el proveedor no existe, o {@code 409 Conflict} si el código ya existe.
+     */
     public ContratoResponseDto crearContrato(ContratoRequestDto dto) {
         String codigoNormalizado = validarDatosContrato(dto);
 
@@ -128,7 +155,15 @@ public class ContratoService {
         );
     }
 
-    //Actualiza un contrato existente validando existencia (404), fechas (400) y codigo unico (409)
+    /**
+     * Actualiza un contrato TIC existente manteniendo validaciones de fechas, proveedor y unicidad de código.
+     *
+     * @param id clave primaria del contrato a modificar.
+     * @param dto nuevos datos del contrato.
+     * @return {@link ContratoResponseDto} actualizado y enriquecido.
+     * @throws ResponseStatusException {@code 400 Bad Request} por datos o fechas inválidas, {@code 404 Not Found} si el contrato o proveedor no existen,
+     *                                 o {@code 409 Conflict} si el {@code codigoReferencia} ya pertenece a otro contrato.
+     */
     public ContratoResponseDto actualizarContrato(Integer id, ContratoRequestDto dto) {
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del contrato es obligatorio.");
@@ -167,7 +202,12 @@ public class ContratoService {
         );
     }
 
-    //Desactivacion logica del contrato (activo = FALSE) para conservar integridad referencial
+    /**
+     * Desactiva lógicamente un contrato ({@code activo = FALSE}) conservando la integridad referencial histórica.
+     *
+     * @param id clave primaria del contrato a desactivar.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code id} es nulo o {@code 404 Not Found} si el contrato no existe.
+     */
     public void desactivarContrato(Integer id) {
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del contrato es obligatorio.");

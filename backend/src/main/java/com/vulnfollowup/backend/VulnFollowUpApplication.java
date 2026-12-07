@@ -12,7 +12,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class VulnFollowUpApplication {
 
-    //Metodo main: punto de entrada estandar que arranca el contexto de Spring Boot y el servidor web Tomcat
+    /**
+     * Punto de entrada principal que arranca el contexto de Spring Boot y el servidor embebido HTTPS.
+     *
+     * @param args argumentos de línea de comandos recibidos al iniciar la JVM.
+     */
     public static void main(String[] args) {
         SpringApplication.run(VulnFollowUpApplication.class, args);
     }

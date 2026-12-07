@@ -22,12 +22,23 @@ public record EvidenciaResponseDto(
         OffsetDateTime subidoEn
 ) {
 
-    //Factoria basica entidad -> DTO
+    /**
+     * Convierte una entidad {@link Evidencia} a su DTO de salida sin nombre de usuario resuelto.
+     *
+     * @param ev entidad {@link Evidencia} recuperada desde la capa DAO.
+     * @return DTO equivalente con {@code subidoPorNombre} a {@code null}, o {@code null} si {@code ev} es nulo.
+     */
     public static EvidenciaResponseDto fromEntity(Evidencia ev) {
         return fromEntityEnriched(ev, null);
     }
 
-    //Factoria enriquecida con el nombre de usuario que subio la evidencia
+    /**
+     * Convierte una entidad {@link Evidencia} a su DTO de salida enriquecido con el nombre de quien la subió.
+     *
+     * @param ev entidad {@link Evidencia} recuperada desde la capa DAO.
+     * @param subidoPorNombre nombre legible del usuario que registró o subió la evidencia.
+     * @return DTO enriquecido para respuestas REST, o {@code null} si {@code ev} es nulo.
+     */
     public static EvidenciaResponseDto fromEntityEnriched(Evidencia ev, String subidoPorNombre) {
         if (ev == null) {
             return null;

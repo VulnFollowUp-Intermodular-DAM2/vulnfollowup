@@ -31,26 +31,48 @@ public class VulnerabilidadService {
         this.vulnerabilidadDao = vulnerabilidadDao;
     }
 
-    //Obtiene todas las vulnerabilidades registradas y las transforma a DTOs
+    /**
+     * Obtiene todas las vulnerabilidades registradas en el catálogo.
+     *
+     * @return lista completa de {@link VulnerabilidadDto}.
+     */
     public List<VulnerabilidadDto> findAll() {
         return vulnerabilidadDao.findAll().stream()
                 .map(VulnerabilidadDto::fromEntity)
                 .toList();
     }
 
-    //Busca una vulnerabilidad por su ID numerico
+    /**
+     * Busca una vulnerabilidad por su identificador numérico.
+     *
+     * @param id clave primaria de la vulnerabilidad.
+     * @return {@link Optional} con el {@link VulnerabilidadDto} encontrado, o vacío si no existe.
+     */
     public Optional<VulnerabilidadDto> findById(Long id) {
         return vulnerabilidadDao.findById(id)
                 .map(VulnerabilidadDto::fromEntity);
     }
 
-    //Busca una vulnerabilidad por su identificador CVE
+    /**
+     * Busca una vulnerabilidad por su código identificador CVE.
+     *
+     * @param cve código CVE (por ejemplo {@code CVE-2024-1234}).
+     * @return {@link Optional} con el {@link VulnerabilidadDto} correspondiente, o vacío si no existe.
+     */
     public Optional<VulnerabilidadDto> findByCve(String cve) {
         return vulnerabilidadDao.findByCve(cve)
                 .map(VulnerabilidadDto::fromEntity);
     }
 
-    //Crea y persiste una nueva vulnerabilidad aplicando validaciones de dominio
+    /**
+     * Crea y persiste una nueva vulnerabilidad validando campos obligatorios, puntuación CVSS en {@code [0.0, 10.0]},
+     * severidad permitida y unicidad del código CVE.
+     *
+     * @param dto datos de entrada de la vulnerabilidad a registrar.
+     * @return {@link VulnerabilidadDto} persistido en base de datos.
+     * @throws ResponseStatusException {@code 400 Bad Request} por campos faltantes, CVSS fuera de rango o severidad inválida,
+     *                                 o {@code 409 Conflict} si el código CVE ya existe.
+     */
     public VulnerabilidadDto crearVulnerabilidad(VulnerabilidadDto dto) {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos de la vulnerabilidad no pueden ser nulos.");

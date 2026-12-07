@@ -48,7 +48,12 @@ public record ActivoDto(
         }
     }
 
-    //Metodo factoria para convertir una entidad de dominio Activo a su DTO de salida
+    /**
+     * Convierte una entidad de dominio {@link Activo} en su representación DTO de salida.
+     *
+     * @param activo entidad de dominio recuperada desde la capa DAO, o {@code null}.
+     * @return DTO equivalente para la respuesta REST, o {@code null} si {@code activo} es nulo.
+     */
     public static ActivoDto fromEntity(Activo activo) {
         if (activo == null) {
             return null;
@@ -71,7 +76,11 @@ public record ActivoDto(
         );
     }
 
-    //Metodo para transformar el DTO a entidad de dominio
+    /**
+     * Transforma este DTO en una instancia {@link Activo} lista para su persistencia en la capa DAO.
+     *
+     * @return entidad de dominio {@link Activo} con los atributos volcados desde este registro.
+     */
     public Activo toEntity() {
         Activo a = new Activo();
         a.setId(this.id);

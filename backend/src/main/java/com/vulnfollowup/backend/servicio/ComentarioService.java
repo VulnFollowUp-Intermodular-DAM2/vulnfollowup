@@ -31,20 +31,35 @@ public class ComentarioService {
         this.usuarioDao = usuarioDao;
     }
 
-    //Lista todos los comentarios registrados enriquecidos con el nombre del autor
+    /**
+     * Lista todos los comentarios registrados enriquecidos con el nombre de usuario de cada autor.
+     *
+     * @return lista completa de {@link ComentarioDto}.
+     */
     public List<ComentarioDto> findAll() {
         return comentarioDao.findAll().stream()
                 .map(this::enriquecerDto)
                 .toList();
     }
 
-    //Busca un comentario por su ID
+    /**
+     * Busca un comentario concreto por su clave primaria enriqueciendo el nombre del autor.
+     *
+     * @param id identificador del comentario.
+     * @return {@link Optional} con el {@link ComentarioDto} encontrado, o vacío si no existe.
+     */
     public Optional<ComentarioDto> findById(Long id) {
         return comentarioDao.findById(id)
                 .map(this::enriquecerDto);
     }
 
-    //Recupera los comentarios de un hallazgo verificando primero que el hallazgo exista
+    /**
+     * Recupera los comentarios de un hallazgo ordenados cronológicamente, comprobando antes que el hallazgo exista.
+     *
+     * @param hallazgoId identificador del hallazgo consultado.
+     * @return lista de {@link ComentarioDto} asociados al hallazgo.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code hallazgoId} es nulo o {@code 404 Not Found} si el hallazgo no existe.
+     */
     public List<ComentarioDto> findByHallazgoId(Long hallazgoId) {
         if (hallazgoId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del hallazgo no puede ser nulo.");

@@ -22,7 +22,12 @@ public record VulnerabilidadDto(
         OffsetDateTime actualizadoEn
 ) {
 
-    //Factoria para mapear una entidad de persistencia Vulnerabilidad a su DTO
+    /**
+     * Convierte una entidad {@link Vulnerabilidad} en su DTO equivalente.
+     *
+     * @param v entidad {@link Vulnerabilidad} recuperada desde base de datos, o {@code null}.
+     * @return DTO equivalente para respuestas REST, o {@code null} si {@code v} es nulo.
+     */
     public static VulnerabilidadDto fromEntity(Vulnerabilidad v) {
         if (v == null) {
             return null;
@@ -41,7 +46,11 @@ public record VulnerabilidadDto(
         );
     }
 
-    //Convierte el DTO a la entidad de persistencia Vulnerabilidad
+    /**
+     * Convierte este DTO en una entidad {@link Vulnerabilidad} lista para su persistencia en la capa DAO.
+     *
+     * @return entidad de dominio {@link Vulnerabilidad} con los datos volcados desde este registro.
+     */
     public Vulnerabilidad toEntity() {
         Vulnerabilidad v = new Vulnerabilidad();
         v.setId(this.id);

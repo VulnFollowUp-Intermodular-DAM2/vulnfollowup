@@ -36,7 +36,16 @@ public class EvidenciaController {
         this.evidenciaService = evidenciaService;
     }
 
-    //Endpoint GET /api/v1/evidencias: lista evidencias con filtros opcionales '?hallazgoId=' o '?remediacionId='
+    /**
+     * Lista todas las evidencias o filtra por hallazgo o remediación ({@code GET /api/v1/evidencias}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param hallazgoId identificador opcional del hallazgo para filtrar evidencias.
+     * @param remediacionId identificador opcional de la remediación si no se especifica {@code hallazgoId}.
+     * @return respuesta {@code 200 OK} con la lista de {@link EvidenciaResponseDto}.
+     */
     @GetMapping
     public ResponseEntity<List<EvidenciaResponseDto>> listarEvidencias(
             @RequestParam(required = false) Long hallazgoId,
@@ -50,7 +59,15 @@ public class EvidenciaController {
         return ResponseEntity.ok(evidenciaService.findAll());
     }
 
-    //Endpoint GET /api/v1/evidencias/{id}: consulta una evidencia especifica por ID
+    /**
+     * Consulta una evidencia específica por su identificador ({@code GET /api/v1/evidencias/{id}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param id clave primaria de la evidencia solicitada.
+     * @return respuesta {@code 200 OK} con la {@link EvidenciaResponseDto}, o {@code 404 Not Found} si no existe.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<EvidenciaResponseDto> obtenerEvidenciaPorId(@PathVariable Long id) {
         return evidenciaService.findById(id)
@@ -58,20 +75,44 @@ public class EvidenciaController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    //Endpoint GET /api/v1/evidencias/hallazgo/{hallazgoId}: lista las evidencias de un hallazgo
+    /**
+     * Lista todas las evidencias asociadas a un hallazgo ({@code GET /api/v1/evidencias/hallazgo/{hallazgoId}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param hallazgoId identificador del hallazgo consultado.
+     * @return respuesta {@code 200 OK} con las evidencias del hallazgo.
+     */
     @GetMapping("/hallazgo/{hallazgoId}")
     public ResponseEntity<List<EvidenciaResponseDto>> listarEvidenciasPorHallazgo(@PathVariable Long hallazgoId) {
         return ResponseEntity.ok(evidenciaService.findByHallazgoId(hallazgoId));
     }
 
-    //Endpoint GET /api/v1/evidencias/remediacion/{remediacionId}: lista las evidencias de una remediacion
+    /**
+     * Lista todas las evidencias vinculadas a una remediación ({@code GET /api/v1/evidencias/remediacion/{remediacionId}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param remediacionId identificador de la remediación consultada.
+     * @return respuesta {@code 200 OK} con las evidencias asociadas a la remediación.
+     */
     @GetMapping("/remediacion/{remediacionId}")
     public ResponseEntity<List<EvidenciaResponseDto>> listarEvidenciasPorRemediacion(
             @PathVariable Long remediacionId) {
         return ResponseEntity.ok(evidenciaService.findByRemediacionId(remediacionId));
     }
 
-    //Endpoint POST /api/v1/evidencias: registra evidencia via JSON calculando SHA-256 en backend (201 Created)
+    /**
+     * Registra los metadatos de una evidencia desde JSON calculando su huella SHA-256 ({@code POST /api/v1/evidencias}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN} y {@code ANALYST}.
+     * </p>
+     *
+     * @param requestDto metadatos validados de la evidencia a registrar.
+     * @return respuesta {@code 201 Created} con la {@link EvidenciaResponseDto} almacenada.
+     */
     @PostMapping
     public ResponseEntity<EvidenciaResponseDto> registrarEvidencia(
             @Valid @RequestBody EvidenciaRequestDto requestDto) {
@@ -79,7 +120,19 @@ public class EvidenciaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(creada);
     }
 
-    //Endpoint POST /api/v1/evidencias/upload: sube un fichero fisico real via multipart/form-data (201 Created)
+    /**
+     * Recibe y almacena un fichero real mediante {@code multipart/form-data} calculando su hash SHA-256 ({@code POST /api/v1/evidencias/upload}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN} y {@code ANALYST}. El usuario autor se resuelve
+     * de forma segura desde el contexto autenticado mediante {@code SecurityContextHelper}.
+     * </p>
+     *
+     * @param archivo fichero adjunto recibido en la petición multipart.
+     * @param hallazgoId identificador obligatorio del hallazgo vinculado.
+     * @param remediacionId identificador opcional de la remediación asociada.
+     * @param subidoPor identificador opcional de respaldo usado solo fuera de contexto HTTP autenticado.
+     * @return respuesta {@code 201 Created} con los metadatos y SHA-256 de la evidencia almacenada.
+     */
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<EvidenciaResponseDto> subirEvidenciaMultipart(
             @RequestParam("archivo") MultipartFile archivo,
