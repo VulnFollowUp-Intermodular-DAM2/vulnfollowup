@@ -4,10 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * DTO inmutable de entrada que mapea cada registro de los JSON de vulnerabilidades
- * segun el contrato de snake_case(docs/api/json-import-format.md).
- *
+ * según el contrato en {@code snake_case} ({@code docs/api/json-import-format.md}).
  */
-
 public record VulnerabilidadImportItemDto(@JsonProperty("cve_id") String cveId,
                                           @JsonProperty("titulo") String titulo,
                                           @JsonProperty("descripcion") String descripcion,

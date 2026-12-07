@@ -22,9 +22,10 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Servicio de negocio para la gestion de planes de remediacion y doble verificacion.
- * Orquesta transacciones JDBC explicitas (setAutoCommit(false) / commit / rollback) para
- * mantener sincronizados los registros de 'remediaciones' y el estado de 'hallazgos'.
+ * Servicio de negocio para la gestión de planes de remediación y doble verificación.
+ * Orquesta transacciones JDBC explícitas ({@code setAutoCommit(false)} / {@code commit} / {@code rollback}) para
+ * mantener sincronizados los registros de {@code remediaciones} y el estado de {@code hallazgos},
+ * asegurando la identidad real del técnico y del verificador mediante {@link SecurityContextHelper}.
  */
 @Service
 public class RemediacionService {
@@ -80,8 +81,13 @@ public class RemediacionService {
     }
 
     /**
-     * Registra un plan de remediacion y, si el hallazgo estaba en ABIERTO o EN_REVISION,
-     * lo transiciona atomicamente a EN_REMEDIACION en la misma transaccion JDBC.
+     * Registra un plan de remediación y, si el hallazgo estaba en {@code ABIERTO} o {@code EN_REVISION},
+     * lo transiciona atómicamente a {@code EN_REMEDIACION} en la misma transacción JDBC.
+     * Si existe sesión HTTP autenticada, {@link SecurityContextHelper} impone el usuario autenticado
+     * como técnico ejecutor de la remediación.
+     *
+     * @param requestDto datos del plan de acción, fecha límite e identificador del hallazgo.
+     * @return remediación persistida junto con el estado actualizado del hallazgo.
      */
     public RemediacionResponseDto crearRemediacion(RemediacionRequestDto requestDto) {
         if (requestDto == null) {
@@ -162,8 +168,14 @@ public class RemediacionService {
     }
 
     /**
-     * Completa la doble verificacion de una remediacion por parte de un segundo analista o admin
-     * y transiciona atomicamente el hallazgo asociado a estado RESUELTO.
+     * Completa la doble verificación de una remediación por parte de un segundo analista o administrador
+     * y transiciona atómicamente el hallazgo asociado a estado {@code RESUELTO}.
+     * En peticiones HTTP autenticadas, {@link SecurityContextHelper} resuelve el verificador real
+     * desde la sesión para garantizar la segregación de funciones frente al técnico que aplicó el parche.
+     *
+     * @param remediacionId identificador de la remediación a verificar.
+     * @param verificadoPor identificador de respaldo empleado únicamente fuera de contexto HTTP autenticado.
+     * @return remediación verificada con fecha, verificador y estado final {@code RESUELTO}.
      */
     public RemediacionResponseDto verificarRemediacion(Long remediacionId, Long verificadoPor) {
         if (remediacionId == null) {

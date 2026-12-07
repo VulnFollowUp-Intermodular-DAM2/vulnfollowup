@@ -57,7 +57,14 @@ public class ComentarioService {
                 .toList();
     }
 
-    //Registra un nuevo comentario tecnico validando hallazgo, autor opcional y contenido no vacio
+    /**
+     * Registra un nuevo comentario técnico validando el hallazgo asociado y contenido no vacío.
+     * En peticiones HTTP autenticadas, {@link SecurityContextHelper} impone el identificador real
+     * del usuario autenticado ignorando {@code dto.usuarioId()} para evitar suplantaciones.
+     *
+     * @param dto datos del comentario técnico a crear.
+     * @return comentario persistido y enriquecido con el nombre de usuario del autor.
+     */
     public ComentarioDto crearComentario(ComentarioDto dto) {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del comentario son obligatorios.");

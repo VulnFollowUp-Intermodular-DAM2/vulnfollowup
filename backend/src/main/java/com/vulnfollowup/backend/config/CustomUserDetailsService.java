@@ -14,8 +14,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+/**
+ * Implementación de {@link UserDetailsService} para Spring Security basada en {@link UsuarioDao}.
+ * Carga las credenciales BCrypt, estado activo y rol RBAC ({@code ROLE_ADMIN}, {@code ROLE_ANALYST},
+ * {@code ROLE_VIEWER}) directamente desde PostgreSQL a partir del correo electrónico.
+ */
 @Service
-
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UsuarioDao usuarioDao;
@@ -23,8 +27,13 @@ public class CustomUserDetailsService implements UserDetailsService {
     public CustomUserDetailsService(UsuarioDao usuarioDao) {this.usuarioDao = usuarioDao;
     }
 
-    //Comprobamos las credenciales del usuario
-
+    /**
+     * Localiza el usuario en PostgreSQL normalizando su correo electrónico y construye el {@link UserDetails}.
+     *
+     * @param username correo electrónico enviado en la cabecera HTTP Basic.
+     * @return detalles de seguridad del usuario con su hash BCrypt, estado activo y autoridad {@code ROLE_*}.
+     * @throws UsernameNotFoundException si el correo es vacío, no existe en BD o no tiene rol asignado.
+     */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 

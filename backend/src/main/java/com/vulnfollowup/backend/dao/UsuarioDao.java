@@ -1,17 +1,28 @@
 package com.vulnfollowup.backend.dao;
 
-//Import que nos extrae lo que necesitamos de usuario sin tener que definirlo
-//nuevamente en esta interfaz
 import com.vulnfollowup.backend.modelo.Usuario;
 
 import java.util.Optional;
 
+/**
+ * Contrato DAO para la entidad {@link Usuario} sobre JDBC puro ({@code ADR-002} y {@code ADR-004}).
+ * Resuelve usuarios y su rol único asignado mediante {@code usuarios JOIN usuario_rol JOIN roles}.
+ */
 public interface UsuarioDao {
 
-    //Busca usuario y su rol en PostgreSQL a partir del mail
+    /**
+     * Busca un usuario y su rol en PostgreSQL a partir del correo electrónico.
+     *
+     * @param email correo electrónico del usuario.
+     * @return {@link Optional} con el usuario, su hash BCrypt y su rol si existe.
+     */
     Optional<Usuario> findByEmail(String email);
 
-    //Busca usuario y su rol en PostgreSQL a partir de su identificador primario
+    /**
+     * Busca un usuario y su rol en PostgreSQL a partir de su identificador primario.
+     *
+     * @param id identificador del usuario.
+     * @return {@link Optional} con el usuario y su rol asignado si existe.
+     */
     Optional<Usuario> findById(Long id);
-
 }

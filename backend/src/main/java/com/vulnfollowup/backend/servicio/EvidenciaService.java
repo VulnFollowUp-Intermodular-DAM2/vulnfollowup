@@ -96,8 +96,13 @@ public class EvidenciaService {
     }
 
     /**
-     * Registra una evidencia a partir de una peticion JSON (POST /api/v1/evidencias),
-     * calculando el hash SHA-256 real sobre contenidoBase64, contenidoTexto o metadatos canonicos.
+     * Registra una evidencia a partir de una petición JSON ({@code POST /api/v1/evidencias}),
+     * calculando el resumen SHA-256 real sobre {@code contenidoBase64}, {@code contenidoTexto} o metadatos canónicos.
+     * En peticiones HTTP autenticadas, ignora {@code dto.subidoPor()} y asigna el usuario real
+     * mediante {@link SecurityContextHelper#resolveAuthenticatedUserId(UsuarioDao, Long)}.
+     *
+     * @param dto metadatos y contenido de la evidencia a registrar.
+     * @return evidencia persistida con su huella SHA-256 y el nombre de usuario autor.
      */
     public EvidenciaResponseDto registrarEvidencia(EvidenciaRequestDto dto) {
         if (dto == null) {
@@ -163,8 +168,15 @@ public class EvidenciaService {
     }
 
     /**
-     * Recibe un archivo binario real via multipart/form-data, calcula su SHA-256 real sobre los bytes,
+     * Recibe un archivo binario real vía {@code multipart/form-data}, calcula su SHA-256 real sobre los bytes,
      * lo persiste en disco evitando Path Traversal y guarda sus metadatos en PostgreSQL.
+     * En peticiones HTTP autenticadas, resuelve el autor real con {@link SecurityContextHelper}.
+     *
+     * @param archivo fichero adjunto recibido en la petición multipart.
+     * @param hallazgoId identificador del hallazgo al que se vincula la evidencia.
+     * @param remediacionId identificador opcional de la remediación asociada.
+     * @param subidoPor identificador de respaldo utilizado únicamente si no hay sesión HTTP autenticada.
+     * @return evidencia registrada con su ruta saneada y huella SHA-256.
      */
     public EvidenciaResponseDto subirEvidenciaMultipart(MultipartFile archivo,
                                                         Long hallazgoId,
@@ -217,8 +229,11 @@ public class EvidenciaService {
     }
 
     /**
-     * Calcula el resumen criptografico SHA-256 de un arreglo de bytes
-     * devolviendo exactamente 64 caracteres hexadecimales en minuscula.
+     * Calcula el resumen criptográfico SHA-256 de un arreglo de bytes
+     * devolviendo exactamente 64 caracteres hexadecimales en minúscula.
+     *
+     * @param datos arreglo de bytes sobre el que calcular la huella.
+     * @return cadena hexadecimal SHA-256 de 64 caracteres.
      */
     public String calcularSha256(byte[] datos) {
         if (datos == null) {

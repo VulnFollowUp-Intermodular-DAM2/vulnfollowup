@@ -12,14 +12,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 /**
- * Controlador REST que expone el endpoint de comprobación de salud del sistema (/api/v1/health).
+ * Controlador REST que expone el endpoint de comprobación de salud del sistema ({@code /api/v1/health}).
  *
- * Cumple la arquitectura de Capas Cerradas: delega la verificación en HealthService
- * y devuelve únicamente HealthResponseDto (200 OK si UP, 503 Service Unavailable si DEGRADED)
- * sin exponer detalles técnicos internos en caso de error.
+ * Cumple la arquitectura de Capas Cerradas: delega la verificación en {@link HealthService}
+ * y devuelve únicamente {@link HealthResponseDto} ({@code 200 OK} si {@code UP}, {@code 503 Service Unavailable}
+ * si {@code DEGRADED}) sin exponer detalles técnicos internos en caso de error.
  */
-
-
 @RestController
 @RequestMapping("/api/v1")
 public class HealthController {
@@ -29,9 +27,11 @@ public class HealthController {
     public HealthController(HealthService healthService) {this.healthService = healthService;}
 
 
-    //Endpoint GET /api/v1/health: verifica a través del servicio que responde o no la BBDD, con un operador ternario y consultando
-    //el metodo boolean en el healthResponseDto  isUp es true o false (dto que devuelve el servicio).
-
+    /**
+     * Verifica la disponibilidad del servicio y la conexión física contra PostgreSQL.
+     *
+     * @return {@code 200 OK} si el pool responde correctamente o {@code 503 Service Unavailable} si está degradado.
+     */
     @GetMapping("/health")
     public ResponseEntity<HealthResponseDto> checkHealth() {
         var health = healthService.checkHealth();
