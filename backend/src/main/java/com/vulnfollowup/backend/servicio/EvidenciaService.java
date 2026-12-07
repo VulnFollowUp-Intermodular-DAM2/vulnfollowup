@@ -1,5 +1,6 @@
 package com.vulnfollowup.backend.servicio;
 
+import com.vulnfollowup.backend.config.SecurityContextHelper;
 import com.vulnfollowup.backend.dao.EvidenciaDao;
 import com.vulnfollowup.backend.dao.HallazgoDao;
 import com.vulnfollowup.backend.dao.RemediacionDao;
@@ -103,7 +104,8 @@ public class EvidenciaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos de la evidencia son obligatorios.");
         }
 
-        validarIntegridadReferencial(dto.hallazgoId(), dto.remediacionId(), dto.subidoPor());
+        Long subidoPor = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, dto.subidoPor());
+        validarIntegridadReferencial(dto.hallazgoId(), dto.remediacionId(), subidoPor);
 
         String nombreLimpio = sanearNombreFichero(dto.nombreFichero());
         String tipoMime = (dto.tipoMime() != null && !dto.tipoMime().isBlank())
@@ -153,7 +155,7 @@ public class EvidenciaService {
                 tipoMime,
                 ruta,
                 tamanoCalculado,
-                dto.subidoPor()
+                subidoPor
         );
 
         Evidencia guardada = evidenciaDao.save(nueva);
@@ -172,6 +174,7 @@ public class EvidenciaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe adjuntar un archivo no vacio.");
         }
 
+        subidoPor = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, subidoPor);
         validarIntegridadReferencial(hallazgoId, remediacionId, subidoPor);
 
         String nombreLimpio = sanearNombreFichero(archivo.getOriginalFilename());

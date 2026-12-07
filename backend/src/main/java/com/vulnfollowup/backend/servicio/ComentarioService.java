@@ -1,5 +1,6 @@
 package com.vulnfollowup.backend.servicio;
 
+import com.vulnfollowup.backend.config.SecurityContextHelper;
 import com.vulnfollowup.backend.dao.ComentarioDao;
 import com.vulnfollowup.backend.dao.HallazgoDao;
 import com.vulnfollowup.backend.dao.UsuarioDao;
@@ -72,15 +73,16 @@ public class ComentarioService {
                 new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "El hallazgo con ID " + dto.hallazgoId() + " no existe."));
 
+        Long usuarioId = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, dto.usuarioId());
         String autorNombre = null;
-        if (dto.usuarioId() != null) {
-            Usuario usuario = usuarioDao.findById(dto.usuarioId()).orElseThrow(() ->
+        if (usuarioId != null) {
+            Usuario usuario = usuarioDao.findById(usuarioId).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "El usuario autor con ID " + dto.usuarioId() + " no existe."));
+                            "El usuario autor con ID " + usuarioId + " no existe."));
             autorNombre = usuario.getNombreUsuario();
         }
 
-        Comentario nuevo = new Comentario(dto.hallazgoId(), dto.usuarioId(), dto.contenido().trim());
+        Comentario nuevo = new Comentario(dto.hallazgoId(), usuarioId, dto.contenido().trim());
         Comentario guardado = comentarioDao.save(nuevo);
         return ComentarioDto.fromEntityEnriched(guardado, autorNombre);
     }

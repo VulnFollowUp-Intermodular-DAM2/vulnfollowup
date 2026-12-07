@@ -5,7 +5,7 @@
 #   .\database\seed.ps1
 #
 # Comportamiento:
-#   1. Lee variables de conexión desde el archivo .env en la raíz del repositorio.
+#   1. Lee nombre de BD y usuario desde infra-config/infraestructura.xml.
 #   2. Comprueba que el contenedor Docker 'vulnfollowup-postgres' esté en ejecución.
 #   3. Aplica las migraciones V001 a V004 si las tablas no existen.
 #   4. Ejecuta database/seed.sql de forma idempotente.
@@ -15,27 +15,24 @@
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $RootDir = Split-Path -Parent $ScriptDir
-$EnvFile = Join-Path $RootDir ".env"
+$XmlFile = Join-Path $RootDir "infra-config\infraestructura.xml"
 
 Write-Host "=============================================================" -ForegroundColor Cyan
 Write-Host " VulnFollowUp - Sembrado de Datos de Prueba (PostgreSQL)" -ForegroundColor Cyan
 Write-Host "=============================================================" -ForegroundColor Cyan
 
-# 1. Cargar variables de entorno desde .env
-if (-not (Test-Path $EnvFile)) {
-    Write-Error "No se encontró el archivo .env en $RootDir. Copia .env.example como .env y configúralo."
-    exit 1
+# 1. Leer configuración no sensible desde infra-config/infraestructura.xml
+$PostgresUser = "vulnfollowup_local_user"
+$PostgresDb = "vulnfollowup_dev"
+if (Test-Path $XmlFile) {
+    [xml]$infra = Get-Content -Path $XmlFile -Raw -Encoding UTF8
+    if ($infra.infraestructura.baseDatos.usuario) {
+        $PostgresUser = $infra.infraestructura.baseDatos.usuario.Trim()
+    }
+    if ($infra.infraestructura.baseDatos.nombre) {
+        $PostgresDb = $infra.infraestructura.baseDatos.nombre.Trim()
+    }
 }
-
-$EnvVars = @{}
-Get-Content $EnvFile | Where-Object { $_ -match '^\s*([^#=]+)\s*=\s*(.*)$' } | ForEach-Object {
-    $key = $matches[1].Trim()
-    $val = $matches[2].Trim()
-    $EnvVars[$key] = $val
-}
-
-$PostgresUser = if ($EnvVars["POSTGRES_USER"]) { $EnvVars["POSTGRES_USER"] } else { "vulnfollowup_local_user" }
-$PostgresDb = if ($EnvVars["POSTGRES_DB"]) { $EnvVars["POSTGRES_DB"] } else { "vulnfollowup_dev" }
 $ContainerName = "vulnfollowup-postgres"
 
 Write-Host "[+] Base de datos objetivo: $PostgresDb" -ForegroundColor Gray
