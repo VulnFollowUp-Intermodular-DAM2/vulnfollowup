@@ -40,41 +40,38 @@ import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
  * Servicio concurrente para la generación asíncrona de informes ejecutivos (PDF con OpenPDF o CSV).
  * <p>
- * Implementa el patrón Productor–Consumidor sobre recursos compartidos en memoria:
+ * Implementa el patrón Productor–Consumidor sobre utilidades concurrentes de Java sin bloques {@code synchronized}:
  * </p>
  * <ul>
- *   <li>Cola acotada {@link ArrayBlockingQueue} de capacidad 5 para absorber peticiones HTTP sin saturar RAM.</li>
- *   <li>Hilo dedicado {@code Hilo-Despachador} que consume con {@code take()} y delega en un {@link ThreadPoolExecutor}.</li>
- *   <li>Mapas {@link ConcurrentHashMap} para estado/resultado de informes (máx. 50 en caché) y emisores {@link SseEmitter}.</li>
- *   <li>{@link ReentrantLock} para coordinar de forma atómica el cierre del informe y el evento SSE {@code informe-listo}.</li>
- *   <li>Contadores {@link AtomicInteger} para exponer métricas concurrentes en tiempo real.</li>
+ *   <li>Cola acotada {@link ArrayBlockingQueue} de capacidad 5 como búfer de entrada.</li>
+ *   <li>Hilo dedicado {@code Hilo-Despachador} que consume con {@code take()} y delega en un {@link ThreadPoolExecutor}
+ *       (2 hilos workers + cola interna de 2 + política {@link ThreadPoolExecutor.CallerRunsPolicy} para contrapresión).</li>
+ *   <li>{@link ConcurrentHashMap} con registro inmutable {@code record} y operaciones atómicas {@code compute} de grano fino
+ *       (CAS + bloqueo por nodo) para estado/resultado de informes (máx. 50 en caché) y emisores {@link SseEmitter}.</li>
+ *   <li>Contadores {@link AtomicInteger} para métricas concurrentes en tiempo real.</li>
  * </ul>
  */
 @Service
@@ -83,7 +80,8 @@ public class InformeService {
     private static final Logger log = LoggerFactory.getLogger(InformeService.class);
 
     public static final int CAPACIDAD_COLA = 5;
-    private static final int MAX_WORKERS = 4;
+    private static final int POOL_WORKERS = 2;
+    private static final int POOL_COLA_INTERNA = 2;
     private static final int MAX_INFORMES_MEMORIA = 50;
     private static final int MAX_TITULO_LEN = 150;
     private static final long TIMEOUT_SSE_MS = 120_000L;
@@ -105,9 +103,7 @@ public class InformeService {
     private final BlockingQueue<UUID> colaPendientes = new ArrayBlockingQueue<>(CAPACIDAD_COLA);
     private final ConcurrentHashMap<UUID, RegistroInforme> informes = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, List<SseEmitter>> emisoresSse = new ConcurrentHashMap<>();
-    private final Deque<UUID> ordenCreacion = new ArrayDeque<>();
-    private final ReentrantLock estadoLock = new ReentrantLock();
-    private final Semaphore workerSlots = new Semaphore(MAX_WORKERS);
+    private final ConcurrentLinkedDeque<UUID> ordenCreacion = new ConcurrentLinkedDeque<>();
 
     private final AtomicInteger totalSolicitados = new AtomicInteger(0);
     private final AtomicInteger generandoActivos = new AtomicInteger(0);
@@ -137,15 +133,14 @@ public class InformeService {
             return t;
         };
         this.workerPool = new ThreadPoolExecutor(
-                MAX_WORKERS,
-                MAX_WORKERS,
+                POOL_WORKERS,
+                POOL_WORKERS,
                 60L,
                 TimeUnit.SECONDS,
-                new LinkedBlockingQueue<>(MAX_WORKERS),
+                new LinkedBlockingQueue<>(POOL_COLA_INTERNA),
                 factory,
-                new ThreadPoolExecutor.AbortPolicy()
+                new ThreadPoolExecutor.CallerRunsPolicy()
         );
-        this.workerPool.allowCoreThreadTimeOut(true);
     }
 
     /**
@@ -160,7 +155,8 @@ public class InformeService {
         despachadorThread = new Thread(this::bucleDespachador, "Hilo-Despachador");
         despachadorThread.setDaemon(true);
         despachadorThread.start();
-        log.info("Motor concurrente de informes iniciado (cola={}, pool=0..{}).", CAPACIDAD_COLA, MAX_WORKERS);
+        log.info("Motor concurrente de informes iniciado (cola={}, pool={}, colaPool={}).",
+                CAPACIDAD_COLA, POOL_WORKERS, POOL_COLA_INTERNA);
     }
 
     /**
@@ -211,7 +207,7 @@ public class InformeService {
         String extension = formato.toLowerCase(Locale.ROOT);
         String nombreArchivo = "informe-vulnfollowup-" + id.toString().substring(0, 8) + "." + extension;
 
-        RegistroInforme registro = new RegistroInforme(
+        RegistroInforme registro = RegistroInforme.enCola(
                 id,
                 formato,
                 titulo,
@@ -223,28 +219,19 @@ public class InformeService {
                 OffsetDateTime.now(ZoneOffset.UTC)
         );
 
-        // Registrar primero bajo lock evita que un worker ultrarrápido termine antes de existir el UUID en el mapa
-        List<SseEmitter> emisoresPurgados = List.of();
-        estadoLock.lock();
-        try {
-            informes.put(id, registro);
-            ordenCreacion.addLast(id);
-            emisoresPurgados = purgarExcedenteMemoria();
-
-            if (!colaPendientes.offer(id)) {
-                informes.remove(id);
-                ordenCreacion.remove(id);
-                rechazadosPorColaLlena.incrementAndGet();
-                throw new ResponseStatusException(
-                        HttpStatus.TOO_MANY_REQUESTS,
-                        "La cola de generación de informes está llena (máximo " + CAPACIDAD_COLA + " en espera). Inténtalo de nuevo."
-                );
-            }
-        } finally {
-            estadoLock.unlock();
+        // Registrar en ConcurrentHashMap antes de offer() evita que un worker ultrarrápido arranque sin entrada previa
+        informes.put(id, registro);
+        if (!colaPendientes.offer(id)) {
+            informes.remove(id);
+            rechazadosPorColaLlena.incrementAndGet();
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "La cola de generación de informes está llena (máximo " + CAPACIDAD_COLA + " en espera). Inténtalo de nuevo."
+            );
         }
-        emisoresPurgados.forEach(SseEmitter::complete);
 
+        ordenCreacion.addLast(id);
+        purgarExcedenteMemoria();
         totalSolicitados.incrementAndGet();
         return registro.toDto();
     }
@@ -258,26 +245,30 @@ public class InformeService {
 
     /**
      * Suscribe al cliente a eventos SSE ({@code informe-listo}) para un informe concreto.
-     * Si el informe ya finalizó al llegar la petición, emite el evento al instante fuera del lock.
+     * Usa {@code ConcurrentHashMap.compute} sobre el nodo de {@code id} para evitar condiciones de carrera sin lock global.
      */
     public SseEmitter suscribirEventos(UUID id) {
-        SseEmitter emitter = new SseEmitter(TIMEOUT_SSE_MS);
-        InformeEstadoDto estadoYaFinalizado = null;
-
-        estadoLock.lock();
-        try {
-            RegistroInforme registro = obtenerRegistro(id);
-            if ("COMPLETADO".equals(registro.estado) || "FALLIDO".equals(registro.estado)) {
-                estadoYaFinalizado = registro.toDto();
-            } else {
-                emisoresSse.computeIfAbsent(id, k -> new CopyOnWriteArrayList<>()).add(emitter);
-            }
-        } finally {
-            estadoLock.unlock();
+        if (id == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El identificador del informe es obligatorio.");
         }
+        SseEmitter emitter = new SseEmitter(TIMEOUT_SSE_MS);
+        var yaFinalizado = new AtomicReference<InformeEstadoDto>();
 
-        if (estadoYaFinalizado != null) {
-            enviarEventoYCompletar(emitter, estadoYaFinalizado);
+        informes.compute(id, (k, actual) -> {
+            if (actual == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe ningún informe con ID " + id + ".");
+            }
+            if ("COMPLETADO".equals(actual.estado()) || "FALLIDO".equals(actual.estado())) {
+                yaFinalizado.set(actual.toDto());
+            } else {
+                emisoresSse.computeIfAbsent(id, unused -> new CopyOnWriteArrayList<>()).add(emitter);
+            }
+            return actual;
+        });
+
+        InformeEstadoDto estadoFinal = yaFinalizado.get();
+        if (estadoFinal != null) {
+            enviarEventoYCompletar(emitter, estadoFinal);
             return emitter;
         }
 
@@ -294,22 +285,17 @@ public class InformeService {
      * Obtiene el contenido binario y metadatos HTTP del informe listo para su descarga.
      */
     public ArchivoDescarga obtenerArchivoParaDescarga(UUID id) {
-        estadoLock.lock();
-        try {
-            RegistroInforme registro = obtenerRegistro(id);
-            if (!"COMPLETADO".equals(registro.estado) || registro.contenido == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "El informe '" + id + "' no está disponible para descarga (estado actual: " + registro.estado + ")."
-                );
-            }
-            MediaType mediaType = "PDF".equals(registro.formato)
-                    ? MediaType.APPLICATION_PDF
-                    : MediaType.parseMediaType("text/csv; charset=UTF-8");
-            return new ArchivoDescarga(registro.contenido, registro.nombreArchivo, mediaType);
-        } finally {
-            estadoLock.unlock();
+        RegistroInforme registro = obtenerRegistro(id);
+        if (!"COMPLETADO".equals(registro.estado()) || registro.contenido() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El informe '" + id + "' no está disponible para descarga (estado actual: " + registro.estado() + ")."
+            );
         }
+        MediaType mediaType = "PDF".equals(registro.formato())
+                ? MediaType.APPLICATION_PDF
+                : MediaType.parseMediaType("text/csv; charset=UTF-8");
+        return new ArchivoDescarga(registro.contenido(), registro.nombreArchivo(), mediaType);
     }
 
     /**
@@ -333,18 +319,10 @@ public class InformeService {
     private void bucleDespachador() {
         while (ejecutando && !Thread.currentThread().isInterrupted()) {
             try {
-                workerSlots.acquire();
-                UUID informeId;
-                try {
-                    informeId = colaPendientes.take();
-                } catch (InterruptedException e) {
-                    workerSlots.release();
-                    throw e;
-                }
+                UUID informeId = colaPendientes.take();
                 try {
                     workerPool.execute(() -> procesarInforme(informeId));
                 } catch (RuntimeException ex) {
-                    workerSlots.release();
                     marcarFallo(informeId, "No se pudo asignar un hilo trabajador al informe.");
                 }
             } catch (InterruptedException e) {
@@ -355,82 +333,57 @@ public class InformeService {
     }
 
     private void procesarInforme(UUID id) {
-        try {
-            RegistroInforme registro = informes.get(id);
-            if (registro == null) {
-                return;
-            }
-
-            estadoLock.lock();
-            try {
-                registro.estado = "GENERANDO";
-            } finally {
-                estadoLock.unlock();
-            }
-
-            generandoActivos.incrementAndGet();
-            try {
-                DatosInforme datos = recopilarDatos(registro.estadoFiltro, registro.severidadFiltro);
-                byte[] bytes = "PDF".equals(registro.formato)
-                        ? generarPdf(registro, datos)
-                        : generarCsv(registro, datos);
-
-                List<SseEmitter> emisoresPendientes;
-                InformeEstadoDto dtoFinal;
-
-                estadoLock.lock();
-                try {
-                    registro.contenido = bytes;
-                    registro.tamanoBytes = (long) bytes.length;
-                    registro.estado = "COMPLETADO";
-                    registro.finalizadoEn = OffsetDateTime.now(ZoneOffset.UTC);
-                    completados.incrementAndGet();
-                    dtoFinal = registro.toDto();
-                    emisoresPendientes = emisoresSse.remove(id);
-                } finally {
-                    estadoLock.unlock();
-                }
-
-                notificarTodos(emisoresPendientes, dtoFinal);
-                log.info("Informe {} ({}) completado ({} bytes).", id, registro.formato, bytes.length);
-
-            } catch (Exception e) {
-                log.error("Error generando informe {}: {}", id, e.getMessage());
-                marcarFallo(id, "Error interno durante la generación del informe.");
-            } finally {
-                generandoActivos.decrementAndGet();
-            }
-        } finally {
-            workerSlots.release();
-        }
-    }
-
-    private void marcarFallo(UUID id, String detalle) {
-        RegistroInforme registro = informes.get(id);
+        RegistroInforme registro = informes.computeIfPresent(id, (k, actual) -> actual.conGenerando());
         if (registro == null) {
             return;
         }
 
-        List<SseEmitter> emisoresPendientes;
-        InformeEstadoDto dtoFinal;
-
-        estadoLock.lock();
+        generandoActivos.incrementAndGet();
         try {
-            registro.estado = "FALLIDO";
-            registro.mensajeError = detalle;
-            registro.finalizadoEn = OffsetDateTime.now(ZoneOffset.UTC);
-            fallidos.incrementAndGet();
-            dtoFinal = registro.toDto();
-            emisoresPendientes = emisoresSse.remove(id);
-        } finally {
-            estadoLock.unlock();
-        }
+            DatosInforme datos = recopilarDatos(registro.estadoFiltro(), registro.severidadFiltro());
+            byte[] bytes = "PDF".equals(registro.formato())
+                    ? generarPdf(registro, datos)
+                    : generarCsv(registro, datos);
 
-        notificarTodos(emisoresPendientes, dtoFinal);
+            var emisoresRef = new AtomicReference<List<SseEmitter>>();
+            var dtoFinalRef = new AtomicReference<InformeEstadoDto>();
+
+            informes.computeIfPresent(id, (k, actual) -> {
+                RegistroInforme completado = actual.conCompletado(bytes, OffsetDateTime.now(ZoneOffset.UTC));
+                completados.incrementAndGet();
+                dtoFinalRef.set(completado.toDto());
+                emisoresRef.set(emisoresSse.remove(id));
+                return completado;
+            });
+
+            notificarTodos(emisoresRef.get(), dtoFinalRef.get());
+            log.info("Informe {} ({}) completado ({} bytes).", id, registro.formato(), bytes.length);
+
+        } catch (Exception e) {
+            log.error("Error generando informe {}: {}", id, e.getMessage());
+            marcarFallo(id, "Error interno durante la generación del informe.");
+        } finally {
+            generandoActivos.decrementAndGet();
+        }
+    }
+
+    private void marcarFallo(UUID id, String detalle) {
+        var emisoresRef = new AtomicReference<List<SseEmitter>>();
+        var dtoFinalRef = new AtomicReference<InformeEstadoDto>();
+
+        informes.computeIfPresent(id, (k, actual) -> {
+            RegistroInforme fallido = actual.conFallido(detalle, OffsetDateTime.now(ZoneOffset.UTC));
+            fallidos.incrementAndGet();
+            dtoFinalRef.set(fallido.toDto());
+            emisoresRef.set(emisoresSse.remove(id));
+            return fallido;
+        });
+
+        notificarTodos(emisoresRef.get(), dtoFinalRef.get());
     }
 
     private void notificarTodos(List<SseEmitter> emisores, InformeEstadoDto dto) {
-        if (emisores == null || emisores.isEmpty()) {
+        if (emisores == null || emisores.isEmpty() || dto == null) {
             return;
         }
         for (SseEmitter emitter : emisores) {
@@ -526,17 +479,17 @@ public class InformeService {
             Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.WHITE);
             Font cellFont = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, Color.BLACK);
 
-            Paragraph title = new Paragraph(registro.titulo, titleFont);
+            Paragraph title = new Paragraph(registro.titulo(), titleFont);
             title.setSpacingAfter(6f);
             document.add(title);
 
-            String fechaFmt = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(registro.creadoEn);
-            String filtrosTxt = "Estado: " + (registro.estadoFiltro != null ? registro.estadoFiltro : "Todos")
-                    + " | Severidad: " + (registro.severidadFiltro != null ? registro.severidadFiltro : "Todas");
+            String fechaFmt = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(registro.creadoEn());
+            String filtrosTxt = "Estado: " + (registro.estadoFiltro() != null ? registro.estadoFiltro() : "Todos")
+                    + " | Severidad: " + (registro.severidadFiltro() != null ? registro.severidadFiltro() : "Todas");
 
             Paragraph meta = new Paragraph(
-                    "ID: " + registro.id
-                            + "   |   Solicitado por: " + registro.solicitadoPorNombre
+                    "ID: " + registro.id()
+                            + "   |   Solicitado por: " + registro.solicitadoPorNombre()
                             + "   |   Fecha UTC: " + fechaFmt + "\n"
                             + "Filtros aplicados -> " + filtrosTxt,
                     metaFont
@@ -549,11 +502,11 @@ public class InformeService {
             document.add(kpiTitle);
 
             Paragraph kpis = new Paragraph(
-                    "Activos en inventario: " + datos.totalActivos
-                            + "   |   Vulnerabilidades en catálogo: " + datos.totalVulnerabilidades
-                            + "   |   Hallazgos incluidos en informe: " + datos.filas.size() + "\n"
-                            + "Distribución por estado: " + datos.porEstado + "\n"
-                            + "Distribución por severidad: " + datos.porSeveridad,
+                    "Activos en inventario: " + datos.totalActivos()
+                            + "   |   Vulnerabilidades en catálogo: " + datos.totalVulnerabilidades()
+                            + "   |   Hallazgos incluidos en informe: " + datos.filas().size() + "\n"
+                            + "Distribución por estado: " + datos.porEstado() + "\n"
+                            + "Distribución por severidad: " + datos.porSeveridad(),
                     metaFont
             );
             kpis.setSpacingAfter(12f);
@@ -577,14 +530,14 @@ public class InformeService {
                 table.addCell(cell);
             }
 
-            if (datos.filas.isEmpty()) {
+            if (datos.filas().isEmpty()) {
                 PdfPCell emptyCell = new PdfPCell(new Phrase("No existen hallazgos que coincidan con los filtros aplicados.", cellFont));
                 emptyCell.setColspan(headers.length);
                 emptyCell.setPadding(8f);
                 emptyCell.setHorizontalAlignment(Element.ALIGN_CENTER);
                 table.addCell(emptyCell);
             } else {
-                for (FilaInforme f : datos.filas) {
+                for (FilaInforme f : datos.filas()) {
                     agregarCelda(table, String.valueOf(f.hallazgoId()), cellFont);
                     agregarCelda(table, f.activoNombre(), cellFont);
                     agregarCelda(table, f.activoCriticidad(), cellFont);
@@ -614,14 +567,14 @@ public class InformeService {
 
     private byte[] generarCsv(RegistroInforme registro, DatosInforme datos) {
         StringBuilder sb = new StringBuilder();
-        sb.append("# ").append(escaparCsv(registro.titulo)).append('\n');
-        sb.append("# ID=").append(registro.id)
-                .append(";Solicitante=").append(escaparCsv(registro.solicitadoPorNombre))
-                .append(";Activos=").append(datos.totalActivos)
-                .append(";Vulnerabilidades=").append(datos.totalVulnerabilidades)
-                .append(";Hallazgos=").append(datos.filas.size()).append('\n');
+        sb.append("# ").append(escaparCsv(registro.titulo())).append('\n');
+        sb.append("# ID=").append(registro.id())
+                .append(";Solicitante=").append(escaparCsv(registro.solicitadoPorNombre()))
+                .append(";Activos=").append(datos.totalActivos())
+                .append(";Vulnerabilidades=").append(datos.totalVulnerabilidades())
+                .append(";Hallazgos=").append(datos.filas().size()).append('\n');
         sb.append("hallazgo_id,activo,criticidad_activo,cve_id,puntuacion_cvss,severidad,estado,prioridad,fecha_limite\n");
-        for (FilaInforme f : datos.filas) {
+        for (FilaInforme f : datos.filas()) {
             sb.append(f.hallazgoId()).append(',')
                     .append(escaparCsv(f.activoNombre())).append(',')
                     .append(escaparCsv(f.activoCriticidad())).append(',')
@@ -665,19 +618,18 @@ public class InformeService {
         return registro;
     }
 
-    private List<SseEmitter> purgarExcedenteMemoria() {
-        List<SseEmitter> purgados = new ArrayList<>();
-        while (ordenCreacion.size() > MAX_INFORMES_MEMORIA) {
+    private void purgarExcedenteMemoria() {
+        while (informes.size() > MAX_INFORMES_MEMORIA) {
             UUID masAntiguo = ordenCreacion.pollFirst();
-            if (masAntiguo != null) {
-                informes.remove(masAntiguo);
-                List<SseEmitter> listaAntigua = emisoresSse.remove(masAntiguo);
-                if (listaAntigua != null) {
-                    purgados.addAll(listaAntigua);
-                }
+            if (masAntiguo == null) {
+                break;
+            }
+            informes.remove(masAntiguo);
+            List<SseEmitter> listaAntigua = emisoresSse.remove(masAntiguo);
+            if (listaAntigua != null) {
+                listaAntigua.forEach(SseEmitter::complete);
             }
         }
-        return purgados;
     }
 
     private String normalizarTitulo(String rawTitulo) {
@@ -748,58 +700,61 @@ public class InformeService {
     ) {
     }
 
-    private static final class RegistroInforme {
-        private final UUID id;
-        private final String formato;
-        private final String titulo;
-        private final String estadoFiltro;
-        private final String severidadFiltro;
-        private final Long solicitadoPor;
-        private final String solicitadoPorNombre;
-        private final String nombreArchivo;
-        private final OffsetDateTime creadoEn;
+    /** Registro inmutable de estado y contenido binario de un informe en memoria. */
+    private record RegistroInforme(
+            UUID id,
+            String formato,
+            String titulo,
+            String estadoFiltro,
+            String severidadFiltro,
+            Long solicitadoPor,
+            String solicitadoPorNombre,
+            String nombreArchivo,
+            OffsetDateTime creadoEn,
+            String estado,
+            byte[] contenido,
+            Long tamanoBytes,
+            String mensajeError,
+            OffsetDateTime finalizadoEn
+    ) {
+        private static RegistroInforme enCola(
+                UUID id, String formato, String titulo, String estadoFiltro, String severidadFiltro,
+                Long solicitadoPor, String solicitadoPorNombre, String nombreArchivo, OffsetDateTime creadoEn) {
+            return new RegistroInforme(
+                    id, formato, titulo, estadoFiltro, severidadFiltro,
+                    solicitadoPor, solicitadoPorNombre, nombreArchivo, creadoEn,
+                    "EN_COLA", null, null, null, null
+            );
+        }
 
-        private volatile String estado = "EN_COLA";
-        private volatile byte[] contenido;
-        private volatile Long tamanoBytes;
-        private volatile String mensajeError;
-        private volatile OffsetDateTime finalizadoEn;
+        private RegistroInforme conGenerando() {
+            return new RegistroInforme(
+                    id, formato, titulo, estadoFiltro, severidadFiltro,
+                    solicitadoPor, solicitadoPorNombre, nombreArchivo, creadoEn,
+                    "GENERANDO", contenido, tamanoBytes, mensajeError, finalizadoEn
+            );
+        }
 
-        private RegistroInforme(
-                UUID id,
-                String formato,
-                String titulo,
-                String estadoFiltro,
-                String severidadFiltro,
-                Long solicitadoPor,
-                String solicitadoPorNombre,
-                String nombreArchivo,
-                OffsetDateTime creadoEn
-        ) {
-            this.id = id;
-            this.formato = formato;
-            this.titulo = titulo;
-            this.estadoFiltro = estadoFiltro;
-            this.severidadFiltro = severidadFiltro;
-            this.solicitadoPor = solicitadoPor;
-            this.solicitadoPorNombre = solicitadoPorNombre;
-            this.nombreArchivo = nombreArchivo;
-            this.creadoEn = creadoEn;
+        private RegistroInforme conCompletado(byte[] bytes, OffsetDateTime fin) {
+            return new RegistroInforme(
+                    id, formato, titulo, estadoFiltro, severidadFiltro,
+                    solicitadoPor, solicitadoPorNombre, nombreArchivo, creadoEn,
+                    "COMPLETADO", bytes, (long) bytes.length, null, fin
+            );
+        }
+
+        private RegistroInforme conFallido(String detalle, OffsetDateTime fin) {
+            return new RegistroInforme(
+                    id, formato, titulo, estadoFiltro, severidadFiltro,
+                    solicitadoPor, solicitadoPorNombre, nombreArchivo, creadoEn,
+                    "FALLIDO", null, null, detalle, fin
+            );
         }
 
         private InformeEstadoDto toDto() {
             return new InformeEstadoDto(
-                    id,
-                    formato,
-                    titulo,
-                    estado,
-                    solicitadoPor,
-                    solicitadoPorNombre,
-                    nombreArchivo,
-                    tamanoBytes,
-                    mensajeError,
-                    creadoEn,
-                    finalizadoEn
+                    id, formato, titulo, estado, solicitadoPor, solicitadoPorNombre,
+                    nombreArchivo, tamanoBytes, mensajeError, creadoEn, finalizadoEn
             );
         }
     }

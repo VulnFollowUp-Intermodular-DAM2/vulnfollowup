@@ -101,52 +101,53 @@ class InformeServiceConcurrencyTest {
     }
 
     @Test
-    void saturaColaAcotadaDe5YRechazaDecimaPeticionCon429() throws Exception {
+    void saturaPoolYColaAcotadaDe5YRechazaUndecimaPeticionCon429() throws Exception {
         when(activoDao.findAll()).thenReturn(List.of());
         when(vulnerabilidadDao.findAll()).thenReturn(List.of());
 
-        CountDownLatch cuatroWorkersEnEjecucion = new CountDownLatch(4);
-        CountDownLatch liberarWorkers = new CountDownLatch(1);
+        // 2 workers del pool + Hilo-Despachador (CallerRunsPolicy) = 3 hilos bloqueados ejecutando a la vez
+        CountDownLatch tresHilosEjecutando = new CountDownLatch(3);
+        CountDownLatch liberarHilos = new CountDownLatch(1);
         when(hallazgoDao.findAll()).thenAnswer(inv -> {
-            cuatroWorkersEnEjecucion.countDown();
-            liberarWorkers.await(5, TimeUnit.SECONDS);
+            tresHilosEjecutando.countDown();
+            liberarHilos.await(5, TimeUnit.SECONDS);
             return List.of();
         });
 
         try {
-            // 1. Primeras 4 peticiones ocupan los 4 hilos worker en paralelo
-            UUID[] aceptados = new UUID[9];
-            for (int i = 0; i < 4; i++) {
+            // 1. Primeras 5 peticiones: 2 en workers + 2 en LinkedBlockingQueue(2) + 5ª dispara CallerRunsPolicy en Hilo-Despachador
+            UUID[] aceptados = new UUID[10];
+            for (int i = 0; i < 5; i++) {
                 aceptados[i] = informeService.solicitarInforme(new InformeRequestDto("PDF", null, null, null)).id();
             }
-            assertTrue(cuatroWorkersEnEjecucion.await(5, TimeUnit.SECONDS),
-                    "Los 4 workers deben quedar activos simultáneamente");
+            assertTrue(tresHilosEjecutando.await(5, TimeUnit.SECONDS),
+                    "Los 2 workers y Hilo-Despachador (CallerRunsPolicy) deben estar bloqueados en paralelo");
 
-            // 2. Siguientes 5 peticiones llenan exactamente ArrayBlockingQueue(5)
-            for (int i = 4; i < 9; i++) {
+            // 2. Siguientes 5 peticiones (#6 a #10) llenan exactamente ArrayBlockingQueue(5)
+            for (int i = 5; i < 10; i++) {
                 aceptados[i] = informeService.solicitarInforme(new InformeRequestDto("PDF", null, null, null)).id();
             }
 
             InformeMetricasDto metricasSaturadas = informeService.obtenerMetricas();
             assertEquals(InformeService.CAPACIDAD_COLA, metricasSaturadas.enCola());
-            assertEquals(4, metricasSaturadas.generandoActivos());
+            assertEquals(3, metricasSaturadas.generandoActivos());
 
-            // 3. La 10ª petición debe ser rechazada con 429 al estar la cola llena
+            // 3. La petición #11 debe ser rechazada con 429 al estar ArrayBlockingQueue(5) llena
             ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                     () -> informeService.solicitarInforme(new InformeRequestDto("PDF", null, null, null)));
             assertEquals(HttpStatus.TOO_MANY_REQUESTS, ex.getStatusCode());
             assertEquals(1, informeService.obtenerMetricas().rechazadosPorColaLlena());
 
-            // 4. Liberamos los workers y verificamos que los 9 informes en vuelo terminan sin fallos
-            liberarWorkers.countDown();
+            // 4. Liberamos los hilos y verificamos que los 10 informes aceptados terminan sin fallos
+            liberarHilos.countDown();
             for (UUID id : aceptados) {
                 InformeEstadoDto dto = esperarFinalizacion(id);
                 assertEquals("COMPLETADO", dto.estado());
             }
-            assertEquals(9, informeService.obtenerMetricas().completados());
+            assertEquals(10, informeService.obtenerMetricas().completados());
             assertEquals(0, informeService.obtenerMetricas().fallidos());
         } finally {
-            liberarWorkers.countDown();
+            liberarHilos.countDown();
         }
     }
 
