@@ -26,11 +26,17 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this._currentUser() !== null && this._authHeader() !== null);
   readonly userRole = computed<string>(() => (this._currentUser()?.rol ?? '').toUpperCase());
   readonly isViewer = computed(() => this.userRole() === 'VIEWER');
+  readonly isAnalyst = computed(() => this.userRole() === 'ANALYST');
   readonly isAdmin = computed(() => this.userRole() === 'ADMIN');
   readonly canWrite = computed(() => {
     const rol = this.userRole();
     return rol === 'ADMIN' || rol === 'ANALYST';
   });
+  // Permisos granulares alineados con SecurityConfig (PR #12):
+  // POST/DELETE de activos y POST de importaciones son exclusivos de ADMIN; PUT de activos permite ADMIN y ANALYST.
+  readonly canManageActivos = computed(() => this.isAdmin());
+  readonly canEditActivos = computed(() => this.canWrite());
+  readonly canImportarLotes = computed(() => this.isAdmin());
 
   /**
    * Envía credenciales al endpoint de login del backend y persiste la sesión al autenticar.

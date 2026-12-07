@@ -263,7 +263,7 @@ export class ActivosPage implements OnInit {
   }
 
   abrirModalCrear(): void {
-    if (!this.authService.canWrite()) {
+    if (!this.authService.canManageActivos()) {
       return;
     }
     this.activoEditando.set(null);
@@ -285,7 +285,7 @@ export class ActivosPage implements OnInit {
   }
 
   abrirModalEditar(activo: ActivoDto): void {
-    if (!this.authService.canWrite()) {
+    if (!this.authService.canEditActivos()) {
       return;
     }
     this.activoEditando.set(activo);
@@ -338,7 +338,13 @@ export class ActivosPage implements OnInit {
   }
 
   guardarActivo(): void {
-    if (!this.authService.canWrite() || this.guardando()) {
+    const editando = this.activoEditando();
+    const esEdicion = editando?.id != null;
+    const tienePermiso = esEdicion
+      ? this.authService.canEditActivos()
+      : this.authService.canManageActivos();
+
+    if (!tienePermiso || this.guardando()) {
       return;
     }
     if (this.formulario.invalid) {
@@ -347,7 +353,6 @@ export class ActivosPage implements OnInit {
     }
 
     const raw = this.formulario.getRawValue();
-    const editando = this.activoEditando();
     const payload: ActivoDto = {
       id: editando?.id ?? null,
       nombre: raw.nombre.trim(),
@@ -389,7 +394,7 @@ export class ActivosPage implements OnInit {
   }
 
   async confirmarDesactivacion(activo: ActivoDto): Promise<void> {
-    if (!this.authService.canWrite() || activo.id == null || this.desactivandoId() !== null) {
+    if (!this.authService.canManageActivos() || activo.id == null || this.desactivandoId() !== null) {
       return;
     }
 
@@ -442,7 +447,7 @@ export class ActivosPage implements OnInit {
   }
 
   private ejecutarDesactivacion(id: number): void {
-    if (this.desactivandoId() !== null) {
+    if (!this.authService.canManageActivos() || this.desactivandoId() !== null) {
       return;
     }
     this.desactivandoId.set(id);

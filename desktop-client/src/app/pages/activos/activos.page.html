@@ -13,7 +13,7 @@
           <ion-icon slot="start" name="refresh-outline"></ion-icon>
           Actualizar
         </ion-button>
-        @if (authService.canWrite()) {
+        @if (authService.canManageActivos()) {
           <ion-button color="primary" (click)="abrirModalCrear()">
             <ion-icon slot="start" name="add-outline"></ion-icon>
             Nuevo activo
@@ -22,13 +22,22 @@
       </div>
     </div>
 
-    <!-- Aviso explícito para rol VIEWER (ADR-002) -->
+    <!-- Avisos explícitos por rol según SecurityConfig (ADR-002 / PR #12) -->
     @if (authService.isViewer()) {
       <div class="vfu-viewer-banner">
         <ion-icon name="information-circle-outline"></ion-icon>
         <span>
           <strong>Modo solo lectura (VIEWER):</strong> puedes consultar y filtrar el inventario, pero
           las operaciones de creación, edición y baja lógica están deshabilitadas para tu perfil.
+        </span>
+      </div>
+    } @else if (authService.isAnalyst()) {
+      <div class="vfu-viewer-banner">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>
+          <strong>Permisos ANALYST:</strong> puedes consultar y editar activos existentes
+          (<code>PUT /api/v1/activos</code>). El alta y la baja lógica están reservadas al perfil
+          <strong>ADMIN</strong>.
         </span>
       </div>
     }
@@ -162,7 +171,7 @@
                 <th>Criticidad</th>
                 <th>Proveedor / Contrato</th>
                 <th>Estado</th>
-                @if (authService.canWrite()) {
+                @if (authService.canEditActivos()) {
                   <th class="vfu-col-actions">Acciones</th>
                 }
               </tr>
@@ -203,7 +212,7 @@
                       <span class="vfu-badge vfu-status-inactivo">Inactivo</span>
                     }
                   </td>
-                  @if (authService.canWrite()) {
+                  @if (authService.canEditActivos()) {
                     <td class="vfu-col-actions">
                       <ion-button
                         fill="clear"
@@ -215,7 +224,7 @@
                       >
                         <ion-icon slot="icon-only" name="create-outline"></ion-icon>
                       </ion-button>
-                      @if (activo.activo !== false) {
+                      @if (authService.canManageActivos() && activo.activo !== false) {
                         <ion-button
                           fill="clear"
                           size="small"
