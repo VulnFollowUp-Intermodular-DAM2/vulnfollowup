@@ -1,6 +1,6 @@
 # Gestión de Secretos Locales (`secrets/`)
 
-Este directorio aloja los ficheros de credenciales que consumen tanto **Docker Compose** (`compose.yaml`) como el backend **Spring Boot** durante la fase temprana de arranque (`XMLEnvironmentPostProcessor` a partir de las rutas declaradas en `config/infraestructura.xml`).
+Este directorio aloja los ficheros de credenciales que consumen tanto **Docker Compose** (`compose.yaml`) como el backend **Spring Boot** durante la fase temprana de arranque (`XMLEnvironmentPostProcessor` a partir de las rutas declaradas en `infra-config/infraestructura.xml`).
 
 ## Política de seguridad (OWASP)
 - Los archivos reales `*.txt` están excluidos en `.gitignore` y **nunca** deben añadirse al control de versiones ni incluirse en el paquete final.

@@ -150,6 +150,5 @@ secrets/*.txt
 keystore/*.p12
 keystore/*.jks
 
-
-
-
+# Entornos locales de Postman con credenciales rellenadas
+docs/testing/postman/*.local.postman_environment.json
