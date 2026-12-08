@@ -18,7 +18,7 @@ Este directorio integra la colección oficial de **Postman (Collection v2.1)** y
 ## 2. Cobertura de la Colección
 
 1. **`01 - Health y Autenticación`**: `GET /health` (`200 UP`), login correcto (`ADMIN`, `ANALYST`), verificación de ausencia de `passwordHash`, contraseña errónea (`401`), usuario inexistente (`401`) y validación `@Valid` (`400`).
-2. **`02 - Seguridad RBAC (Pruebas Negativas)`**: bloqueo `401` sin credenciales, `403` a `VIEWER` en escrituras, `403` a `ANALYST` en rutas exclusivas de `ADMIN` (`/proveedores`, `/activos` POST, `/vulnerabilidades` POST, `/importaciones` POST) y `403` por `anyRequest().denyAll()`.
+2. **`02 - Seguridad RBAC (restricciones por rol)`**: bloqueo `401` sin credenciales, `403` a `VIEWER` en escrituras, `403` a `ANALYST` en rutas exclusivas de `ADMIN` (`/proveedores`, `/activos` POST, `/vulnerabilidades` POST, `/importaciones` POST) y `403` por `anyRequest().denyAll()`.
 3. **`03 - SGE: Proveedores TIC y Contratos DORA`**: alta de proveedor y contrato SLA, validación de CIF duplicado (`409`), fechas invertidas (`400`) y consulta de `/contratos/alertas-dora?dias=30`.
 4. **`04 - Activos Tecnológicos y Vulnerabilidades`**: filtrado por criticidad, alta de activo (`ADMIN`), actualización (`ANALYST`), validación de IP (`400`), consulta/alta CVSS y rechazo fuera de rango (`400`).
 5. **`05 - Importación Masiva JSON y Rollback JDBC`**: pruebas `multipart/form-data` con `data/invalid/vulnerabilities_malformed_syntax.json` (`400` inmediato), `data/invalid/vulnerabilities_invalid_rollback.json` (`202` -> `FALLIDO`, `0` éxitos) y `data/valid/vulnerabilities_valid.json` (`202` -> `COMPLETADO`, `24` éxitos).
@@ -38,11 +38,11 @@ Este directorio integra la colección oficial de **Postman (Collection v2.1)** y
 ### Pasos de importación y configuración
 1. Abre **Postman** y pulsa **Import**.
 2. Importa [`VulnFollowUp.postman_collection.json`](./VulnFollowUp.postman_collection.json) y [`VulnFollowUp-Local.postman_environment.example.json`](./VulnFollowUp-Local.postman_environment.example.json).
-3. Selecciona el entorno **VulnFollowUp Local (Template)** en la esquina superior derecha y rellena en la columna **Current Value** las contraseñas sintéticas de `adminPassword`, `analystPassword` y `viewerPassword` consultando [`database/seeds/README.md`](../../../database/seeds/README.md). *(De este modo las contraseñas nunca quedan exportadas en el archivo rastreado por Git).*
+3. Selecciona el entorno **VulnFollowUp Local** en la esquina superior derecha y rellena en la columna **Value** (o **Current Value**) las contraseñas sintéticas de `adminPassword`, `analystPassword` y `viewerPassword` consultando [`database/seeds/README.md`](../../../database/seeds/README.md). *(De este modo las contraseñas nunca quedan exportadas en el archivo rastreado por Git).*
 4. Ve a **Settings → General**:
    - **SSL certificate verification**: **OFF** *(necesario por el certificado autofirmado local `keystore/localhost.p12`)*.
    - **Working directory**: selecciona la **raíz del repositorio** (`proyectoIntermodular`) para que Postman encuentre automáticamente `data/valid/`, `data/invalid/` y `docs/testing/postman/sample-evidence.txt` en las subidas de archivos.
-5. Pulsa **Run** sobre la colección **VulnFollowUp API REST v1** (puedes usar **Run order** por defecto de carpeta `01` a `07`).
+5. Pulsa **Run** sobre la colección **VulnFollowUp API REST** (puedes usar **Run order** por defecto de carpeta `01` a `07`).
 
 ---
 

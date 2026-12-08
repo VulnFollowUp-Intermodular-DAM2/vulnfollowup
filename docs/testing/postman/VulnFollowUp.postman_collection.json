@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "9a7d6f0b-4c32-4b67-b20a-8d73540a9901",
-    "name": "VulnFollowUp API REST v1",
+    "name": "VulnFollowUp API REST",
     "description": "Colección de pruebas funcionales, RBAC, rollback transaccional JDBC, SHA-256 e informes concurrentes para VulnFollowUp (HTTPS 8443 + HTTP Basic).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -319,7 +319,7 @@
       ]
     },
     {
-      "name": "02 - Seguridad RBAC (Pruebas Negativas)",
+      "name": "02 - Seguridad RBAC (restricciones por rol)",
       "description": "Comprobación estricta de SecurityConfig (ADR-002): anónimo (401), VIEWER solo lectura (403), ANALYST restringido en gobierno (403) y denyAll (403).",
       "item": [
         {
