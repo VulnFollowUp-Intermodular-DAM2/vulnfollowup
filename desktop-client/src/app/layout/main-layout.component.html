@@ -1,0 +1,118 @@
+<ion-split-pane contentId="vfu-main-content" when="lg">
+  <ion-menu contentId="vfu-main-content" type="overlay" class="vfu-side-menu">
+    <ion-header>
+      <ion-toolbar class="vfu-menu-toolbar">
+        <ion-title>
+          <div class="vfu-brand">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <span>VulnFollowUp</span>
+          </div>
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <ion-list lines="none" class="vfu-nav-list">
+        <ion-list-header>Inventario y Operación</ion-list-header>
+
+        <ion-menu-toggle autoHide="false">
+          <ion-item
+            button
+            routerLink="/activos"
+            routerLinkActive="vfu-nav-active"
+            class="vfu-nav-item"
+          >
+            <ion-icon slot="start" name="server-outline"></ion-icon>
+            <ion-label>Activos tecnológicos</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-item [disabled]="true" class="vfu-nav-item vfu-nav-upcoming">
+          <ion-icon slot="start" name="warning-outline"></ion-icon>
+          <ion-label>Hallazgos</ion-label>
+          <span slot="end" class="vfu-soon-tag">Próx.</span>
+        </ion-item>
+
+        <ion-item [disabled]="true" class="vfu-nav-item vfu-nav-upcoming">
+          <ion-icon slot="start" name="bug-outline"></ion-icon>
+          <ion-label>Vulnerabilidades</ion-label>
+          <span slot="end" class="vfu-soon-tag">Próx.</span>
+        </ion-item>
+
+        <ion-list-header>Resiliencia DORA / SGE</ion-list-header>
+
+        <ion-item [disabled]="true" class="vfu-nav-item vfu-nav-upcoming">
+          <ion-icon slot="start" name="business-outline"></ion-icon>
+          <ion-label>Proveedores TIC</ion-label>
+          <span slot="end" class="vfu-soon-tag">Próx.</span>
+        </ion-item>
+
+        <ion-item [disabled]="true" class="vfu-nav-item vfu-nav-upcoming">
+          <ion-icon slot="start" name="document-text-outline"></ion-icon>
+          <ion-label>Contratos SLA</ion-label>
+          <span slot="end" class="vfu-soon-tag">Próx.</span>
+        </ion-item>
+
+        <ion-list-header>Ingesta e Informes</ion-list-header>
+
+        @if (authService.canImportarLotes()) {
+          <ion-item [disabled]="true" class="vfu-nav-item vfu-nav-upcoming">
+            <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+            <ion-label>Importación JSON</ion-label>
+            <span slot="end" class="vfu-soon-tag">Próx.</span>
+          </ion-item>
+        }
+
+        <ion-item [disabled]="true" class="vfu-nav-item vfu-nav-upcoming">
+          <ion-icon slot="start" name="bar-chart-outline"></ion-icon>
+          <ion-label>Informes y SSE</ion-label>
+          <span slot="end" class="vfu-soon-tag">Próx.</span>
+        </ion-item>
+
+        @if (authService.isAdmin()) {
+          <ion-list-header>Administración</ion-list-header>
+          <ion-item [disabled]="true" class="vfu-nav-item vfu-nav-upcoming">
+            <ion-icon slot="start" name="people-outline"></ion-icon>
+            <ion-label>Usuarios y Roles</ion-label>
+            <span slot="end" class="vfu-soon-tag">Próx.</span>
+          </ion-item>
+        }
+      </ion-list>
+    </ion-content>
+
+    <ion-footer class="vfu-menu-footer">
+      <div class="vfu-user-summary">
+        <strong>{{ authService.currentUser()?.nombreUsuario }}</strong>
+        <span>{{ authService.currentUser()?.email }}</span>
+      </div>
+    </ion-footer>
+  </ion-menu>
+
+  <div class="ion-page vfu-main-shell" id="vfu-main-content">
+    <ion-header class="vfu-top-header">
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-menu-button autoHide="true" aria-label="Abrir menú lateral"></ion-menu-button>
+        </ion-buttons>
+
+        <ion-title>Consola de Seguridad y DORA</ion-title>
+
+        <ion-buttons slot="end" class="vfu-toolbar-actions">
+          <span [class]="claseRolBadge()">
+            <ion-icon [name]="iconoRol()"></ion-icon>
+            <span>{{ authService.currentUser()?.nombreUsuario }} · {{ authService.userRole() }}</span>
+          </span>
+
+          <ion-button (click)="authService.logout()" aria-label="Cerrar sesión">
+            <ion-icon slot="start" name="log-out-outline"></ion-icon>
+            Salir
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <div class="vfu-outlet-host">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</ion-split-pane>

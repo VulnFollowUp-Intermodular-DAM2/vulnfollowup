@@ -1,0 +1,93 @@
+.vfu-login-content {
+  --background: linear-gradient(135deg, #0b1f3a 0%, #155e95 100%);
+}
+
+.vfu-login-wrapper {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.vfu-login-card {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 14px;
+  background: var(--vfu-surface);
+  box-shadow: 0 14px 36px rgba(11, 31, 58, 0.32);
+}
+
+.vfu-login-header {
+  text-align: center;
+  padding-top: 24px;
+}
+
+.vfu-login-logo {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+  background: var(--vfu-sev-baja-bg);
+  border: 1px solid var(--vfu-sev-baja-border);
+  color: var(--ion-color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.vfu-field {
+  margin-top: 12px;
+  --background: var(--vfu-surface);
+}
+
+.vfu-field-error {
+  display: block;
+  margin: 4px 4px 0;
+  font-size: 0.78rem;
+}
+
+.vfu-error-box {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--vfu-danger-bg);
+  border: 1px solid var(--vfu-danger-border);
+  color: var(--vfu-danger-text);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.84rem;
+
+  ion-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--ion-color-secondary);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}
+
+.vfu-submit-btn {
+  margin-top: 18px;
+  --border-radius: 8px;
+  font-weight: 600;
+}
+
+.vfu-api-endpoint {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--vfu-text-secondary);
+}
