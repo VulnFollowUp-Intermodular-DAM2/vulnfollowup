@@ -1,0 +1,5 @@
+VulnFollowUp - Archivo de evidencia sintética para pruebas de subida multipart (/api/v1/evidencias/upload)
+====================================================================================================
+Estado de verificación: Parche aplicado en entorno de pruebas local.
+Propósito: Verificar el cálculo real de huella SHA-256 (64 caracteres hexadecimales) y prevención de Path Traversal.
+Nota: Datos 100% sintéticos conforme a SECURITY.md.
