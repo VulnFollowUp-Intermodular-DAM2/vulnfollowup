@@ -3,12 +3,14 @@ package com.vulnfollowup.backend.modelo;
 import java.time.OffsetDateTime;
 
 /**
- * Clase POJO (Plain Old Java Object) que representa la tabla 'activos' de la BBDD.
+ * Clase POJO (Plain Old Java Object) que representa la tabla {@code activos} de PostgreSQL.
  *
- * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
- * - Esta clase actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
- * - El DAO (ActivoDaoJdbcImpl) lee las filas de PostgreSQL con un ResultSet y rellena
- *   objetos de esta clase para enviarlos a los controladores REST y a las vistas.
+ * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate) y Capas Cerradas:
+ * <ul>
+ *   <li>Actúa únicamente como contenedor interno de datos en memoria (sin anotaciones {@code @Entity}).</li>
+ *   <li>El DAO ({@code ActivoDaoJdbcImpl}) mapea las filas de {@code ResultSet} y las entrega a {@code ActivoService}
+ *       para su validación y conversión a {@code ActivoDto} antes de llegar al controlador REST.</li>
+ * </ul>
  */
 public class Activo {
 
@@ -58,7 +60,21 @@ public class Activo {
     public Activo() {
     }
 
-    //Constructor con parametros, para crear un nuevo activo en Java antes de insertarlo en PostgreSQL
+    /**
+     * Crea una nueva instancia de dominio {@link Activo} habilitada por defecto ({@code activo = true})
+     * y con criticidad {@code MEDIA} cuando no se especifica, lista para su inserción en PostgreSQL.
+     *
+     * @param nombre           nombre descriptivo del activo tecnológico.
+     * @param codigoInventario código único corporativo de inventario.
+     * @param tipoActivo       categoría técnica del activo.
+     * @param direccionIp      dirección IP literal (IPv4/IPv6).
+     * @param fqdn             nombre de dominio completo (FQDN).
+     * @param ubicacion        ubicación física o lógica en la infraestructura.
+     * @param criticidad       nivel de criticidad; si es nulo o en blanco toma {@code "MEDIA"}.
+     * @param responsableId    identificador del usuario responsable asignado.
+     * @param proveedorId      identificador del proveedor TIC vinculado, si aplica.
+     * @param contratoId       identificador del contrato SLA asociado, si aplica.
+     */
     public Activo(String nombre, String codigoInventario, String tipoActivo, String direccionIp,
                   String fqdn, String ubicacion, String criticidad, Long responsableId,
                   Integer proveedorId, Integer contratoId) {

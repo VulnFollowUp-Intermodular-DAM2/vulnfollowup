@@ -3,12 +3,14 @@ package com.vulnfollowup.backend.modelo;
 import java.time.OffsetDateTime;
 
 /**
- * Clase POJO (Plain Old Java Object) que representa la tabla 'usuarios' de la BBDD.
+ * Clase POJO (Plain Old Java Object) que representa la tabla {@code usuarios} y su rol RBAC en PostgreSQL.
  *
- * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate):
- * - Esta clase actúa únicamente como contenedor de datos en memoria (sin anotaciones @Entity).
- * - El DAO (UsuarioDaoJdbcImpl) lee las filas de PostgreSQL con un ResultSet y rellena
- *   objetos de esta clase para enviarlos al resto de la aplicación.
+ * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate) y Capas Cerradas:
+ * <ul>
+ *   <li>Actúa únicamente como contenedor interno de datos en memoria (sin anotaciones {@code @Entity}).</li>
+ *   <li>Es utilizado exclusivamente en la capa interna por {@code UsuarioDaoJdbcImpl}, {@code UsuarioService}
+ *       y {@code CustomUserDetailsService}, sin exponer {@code passwordHash} fuera del backend.</li>
+ * </ul>
  */
 
 public class Usuario {
@@ -26,13 +28,20 @@ public class Usuario {
     private OffsetDateTime creadoEn;
     private OffsetDateTime actualizadoEn;
 
-    //Constructor vacio, para rellanar con los metodos set cuandos e lee el resultado desde la BBDD
+    //Constructor vacío para rellenar con los métodos set cuando se lee el resultado desde PostgreSQL
     public Usuario(){
 
     }
 
-    //Constructor con parametros, cuando queramos crear un usuario nuevo en Java
-    //antes de mandarlo a guardar en la BBDD mediante un insert
+    /**
+     * Crea una nueva instancia de dominio {@link Usuario} habilitada por defecto ({@code activo = true})
+     * para su persistencia interna en PostgreSQL.
+     *
+     * @param nombreUsuario nombre público de usuario en la plataforma.
+     * @param email         dirección de correo electrónico usada como identificador de acceso.
+     * @param passwordHash  resumen BCrypt de la contraseña del usuario.
+     * @param rol           rol RBAC asignado ({@code ADMIN}, {@code ANALYST} o {@code VIEWER}).
+     */
     public Usuario(String nombreUsuario, String email, String passwordHash, String rol){
         this.nombreUsuario = nombreUsuario;
         this.email = email;
