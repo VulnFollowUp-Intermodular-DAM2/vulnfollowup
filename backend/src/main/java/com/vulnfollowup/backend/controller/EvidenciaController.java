@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST para el registro y carga segura de evidencias con trazabilidad SHA-256
 import com.vulnfollowup.backend.dto.EvidenciaRequestDto;
 import com.vulnfollowup.backend.dto.EvidenciaResponseDto;
 import com.vulnfollowup.backend.servicio.EvidenciaService;
@@ -20,11 +19,11 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 /**
- * Controlador REST para la gestion de evidencias tecnicas (/api/v1/evidencias).
+ * Controlador REST para la gestión de evidencias técnicas ({@code /api/v1/evidencias}).
  *
  * Cumple estrictamente la arquitectura de Capas Cerradas:
- * - Delega todo calculo SHA-256, saneamiento y persistencia en 'EvidenciaService'.
- * - Recibe DTOs/Multipart y devuelve unicamente 'EvidenciaResponseDto'.
+ * - Delega todo cálculo SHA-256, saneamiento y persistencia en {@link EvidenciaService}.
+ * - Recibe DTOs o ficheros multipart y devuelve únicamente {@link EvidenciaResponseDto}.
  */
 @RestController
 @RequestMapping("/api/v1/evidencias")

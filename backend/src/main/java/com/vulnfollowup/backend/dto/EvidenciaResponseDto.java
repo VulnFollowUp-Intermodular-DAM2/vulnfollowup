@@ -5,8 +5,20 @@ import com.vulnfollowup.backend.modelo.Evidencia;
 import java.time.OffsetDateTime;
 
 /**
- * Objeto de Transferencia de Datos (DTO) inmutable de salida para la entidad Evidencia.
- * Expone los metadatos de trazabilidad, ruta y hash SHA-256 calculado.
+ * Objeto de Transferencia de Datos (DTO) inmutable de salida para la entidad {@link Evidencia}.
+ * Expone los metadatos de trazabilidad, ruta saneada y hash SHA-256 calculado en servidor.
+ *
+ * @param id                 identificador único de la evidencia en PostgreSQL.
+ * @param hallazgoId         identificador del hallazgo al que está vinculada la evidencia.
+ * @param remediacionId      identificador opcional de la remediación asociada, si procede.
+ * @param nombreFichero      nombre saneado del fichero almacenado (protegido frente a Path Traversal).
+ * @param hashSha256         huella criptográfica SHA-256 de 64 caracteres hexadecimales en minúscula.
+ * @param tipoMime           tipo MIME declarado o detectado del archivo adjunto.
+ * @param rutaAlmacenamiento ruta lógica o relativa donde se conserva el artefacto de evidencia.
+ * @param tamanoBytes        tamaño exacto del contenido en bytes.
+ * @param subidoPor          identificador del usuario autor resuelto de forma segura en backend.
+ * @param subidoPorNombre    nombre legible del usuario que registró o subió la evidencia.
+ * @param subidoEn           marca temporal UTC de registro de la evidencia.
  */
 public record EvidenciaResponseDto(
         Long id,

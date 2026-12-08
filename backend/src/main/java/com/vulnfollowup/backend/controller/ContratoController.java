@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST para la gestion de contratos TIC y alertas de vigencia DORA (SGE)
 import com.vulnfollowup.backend.dto.ContratoRequestDto;
 import com.vulnfollowup.backend.dto.ContratoResponseDto;
 import com.vulnfollowup.backend.servicio.ContratoService;
@@ -22,10 +21,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Controlador REST para contratos y acuerdos SLA con proveedores (/api/v1/contratos).
+ * Controlador REST para contratos y acuerdos SLA con proveedores TIC ({@code /api/v1/contratos}).
  *
  * Cumple estrictamente la arquitectura de Capas Cerradas:
- * - Solo invoca 'ContratoService' utilizando DTOs de entrada y salida.
+ * - Solo invoca {@link ContratoService} utilizando DTOs de entrada y salida.
  */
 @RestController
 @RequestMapping("/api/v1/contratos")

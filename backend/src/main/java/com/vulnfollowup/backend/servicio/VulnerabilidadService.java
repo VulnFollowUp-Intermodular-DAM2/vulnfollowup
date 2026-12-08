@@ -12,9 +12,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Servicio de negocio para el catalogo de vulnerabilidades y puntuaciones CVSS.
- * Aplica validaciones de reglas de negocio (rangos CVSS, severidad permitida,
- * unicidad de codigo CVE) y traduce entre DTOs y entidades de persistencia.
+ * Servicio de negocio para el catálogo de vulnerabilidades y puntuaciones CVSS.
+ * Aplica validaciones de reglas de negocio (rangos CVSS, severidad permitida y
+ * unicidad de código CVE) y traduce entre DTOs y entidades de persistencia.
  */
 @Service
 public class VulnerabilidadService {

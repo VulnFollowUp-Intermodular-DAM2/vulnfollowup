@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST para verificar el estado de salud y conectividad de la API
 import com.vulnfollowup.backend.dto.HealthResponseDto;
 import com.vulnfollowup.backend.servicio.HealthService;
 import org.springframework.http.HttpStatus;
@@ -8,8 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-
 
 /**
  * Controlador REST que expone el endpoint de comprobación de salud del sistema ({@code /api/v1/health}).

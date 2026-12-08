@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST que gestiona la deteccion y ciclo de vida de hallazgos
 import com.vulnfollowup.backend.dto.HallazgoRequestDto;
 import com.vulnfollowup.backend.dto.HallazgoResponseDto;
 import com.vulnfollowup.backend.servicio.HallazgoService;
@@ -18,11 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST para la gestion de hallazgos de seguridad (/api/v1/hallazgos).
+ * Controlador REST para la gestión de hallazgos de seguridad ({@code /api/v1/hallazgos}).
  *
  * Cumple estrictamente con el principio de Capas Cerradas:
- * - Se comunica exclusivamente con 'HallazgoService'.
- * - Recibe 'HallazgoRequestDto' y emite 'HallazgoResponseDto'.
+ * - Se comunica exclusivamente con {@link HallazgoService}.
+ * - Recibe {@link HallazgoRequestDto} y emite {@link HallazgoResponseDto}.
  * - No conoce ni invoca directamente a la capa DAO.
  */
 @RestController

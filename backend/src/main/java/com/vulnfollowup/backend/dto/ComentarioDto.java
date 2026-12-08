@@ -7,8 +7,15 @@ import jakarta.validation.constraints.NotNull;
 import java.time.OffsetDateTime;
 
 /**
- * Objeto de Transferencia de Datos (DTO) inmutable para la entidad Comentario.
- * Utilizado tanto en creacion (POST /api/v1/comentarios) como en respuesta de consultas (GET).
+ * Objeto de Transferencia de Datos (DTO) inmutable para la entidad {@link Comentario}.
+ * Utilizado tanto en creación ({@code POST /api/v1/comentarios}) como en respuesta de consultas ({@code GET}).
+ *
+ * @param id          identificador único del comentario en PostgreSQL.
+ * @param hallazgoId  identificador obligatorio del hallazgo al que pertenece la nota técnica.
+ * @param usuarioId   identificador del usuario autor (impuesto por {@code SecurityContextHelper} en HTTP).
+ * @param autorNombre nombre legible del autor resuelto en la capa de servicio.
+ * @param contenido   texto de la nota técnica o comentario registrado sobre el hallazgo.
+ * @param creadoEn    marca temporal UTC de creación del comentario.
  */
 public record ComentarioDto(
         Long id,

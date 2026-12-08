@@ -18,9 +18,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Servicio de negocio para la gestion de contratos TIC y control de vigencia DORA (SGE).
- * Valida existencia de proveedor, coherencia de fechas, unicidad de codigo contractual
- * y calcula alertas de contratos vencidos o proximos a vencer.
+ * Servicio de negocio para la gestión de contratos TIC y control de vigencia DORA (SGE).
+ * Valida existencia de proveedor, coherencia de fechas, unicidad de código contractual
+ * y calcula alertas de contratos vencidos o próximos a vencer.
  */
 @Service
 public class ContratoService {

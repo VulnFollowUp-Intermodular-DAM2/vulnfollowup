@@ -31,8 +31,8 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Servicio de negocio para el registro, almacenamiento seguro y trazabilidad criptografica de evidencias.
- * Calcula la huella SHA-256 (64 caracteres hexadecimales) cumpliendo la restriccion 'chk_evidencias_sha256'
+ * Servicio de negocio para el registro, almacenamiento seguro y trazabilidad criptográfica de evidencias.
+ * Calcula la huella SHA-256 (64 caracteres hexadecimales) cumpliendo la restricción {@code chk_evidencias_sha256}
  * de PostgreSQL y evitando vulnerabilidades de Path Traversal en nombres de fichero.
  */
 @Service

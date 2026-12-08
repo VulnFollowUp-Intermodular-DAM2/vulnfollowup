@@ -6,7 +6,20 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 /**
- * Objeto de Transferencia de Datos (DTO) inmutable de salida para contratos TIC y su clasificacion de riesgo DORA.
+ * Objeto de Transferencia de Datos (DTO) inmutable de salida para contratos TIC y su clasificación de riesgo DORA.
+ *
+ * @param id               identificador único del contrato en PostgreSQL.
+ * @param proveedorId      identificador del proveedor TIC titular del contrato.
+ * @param proveedorNombre  nombre legible del proveedor TIC resuelto en la capa de servicio.
+ * @param codigoReferencia código único de referencia contractual normalizado en mayúsculas.
+ * @param descripcion      descripción general del alcance o servicio cubierto por el contrato.
+ * @param fechaInicio      fecha de entrada en vigor del contrato.
+ * @param fechaFin         fecha prevista de finalización o vencimiento del contrato.
+ * @param nivelSla         acuerdo de nivel de servicio (SLA) comprometido.
+ * @param activo           indica si el contrato continúa activo en el sistema.
+ * @param estadoDora       clasificación de vigencia DORA ({@code VIGENTE}, {@code PROXIMO_A_VENCER}, {@code VENCIDO} o {@code INACTIVO}).
+ * @param creadoEn         marca temporal UTC de alta del registro.
+ * @param actualizadoEn    marca temporal UTC de última actualización del registro.
  */
 public record ContratoResponseDto(
         Integer id,

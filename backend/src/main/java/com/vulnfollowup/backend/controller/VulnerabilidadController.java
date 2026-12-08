@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST que expone el catalogo de vulnerabilidades y gestiona nuevos registros
 import com.vulnfollowup.backend.dto.VulnerabilidadDto;
 import com.vulnfollowup.backend.servicio.VulnerabilidadService;
 import org.springframework.http.HttpStatus;
@@ -15,11 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST para el catalogo de vulnerabilidades de seguridad (/api/v1/vulnerabilidades).
+ * Controlador REST para el catálogo de vulnerabilidades de seguridad ({@code /api/v1/vulnerabilidades}).
  *
  * Sigue la regla de Capas Cerradas:
- * - Se comunica exclusivamente con 'VulnerabilidadService'.
- * - Recibe y emite unicamente objetos 'VulnerabilidadDto'.
+ * - Se comunica exclusivamente con {@link VulnerabilidadService}.
+ * - Recibe y emite únicamente objetos {@link VulnerabilidadDto}.
  */
 @RestController
 @RequestMapping("/api/v1/vulnerabilidades")

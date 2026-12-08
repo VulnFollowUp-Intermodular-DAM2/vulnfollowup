@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST que expone el catalogo de activos protegidos de la organizacion
 import com.vulnfollowup.backend.dto.ActivoDto;
 import com.vulnfollowup.backend.servicio.ActivoService;
 import jakarta.validation.Valid;
@@ -19,12 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST que gestiona las peticiones sobre activos tecnologicos (/api/v1/activos).
+ * Controlador REST que gestiona las peticiones sobre activos tecnológicos ({@code /api/v1/activos}).
  *
  * Cumplimiento estricto de la arquitectura de Capas Cerradas:
- * - El controlador no interactua directamente con la capa DAO / Repository.
- * - Toda la logica de negocio, filtrado y mapeo pasa por 'ActivoService'.
- * - La comunicacion se realiza exclusivamente mediante objetos 'ActivoDto'.
+ * - El controlador no interactúa directamente con la capa DAO / Repository.
+ * - Toda la lógica de negocio, filtrado y mapeo pasa por {@link ActivoService}.
+ * - La comunicación se realiza exclusivamente mediante objetos {@link ActivoDto}.
  */
 @RestController
 @RequestMapping("/api/v1/activos")

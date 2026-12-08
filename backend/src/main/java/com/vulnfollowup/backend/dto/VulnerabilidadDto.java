@@ -6,8 +6,19 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 /**
- * Objeto de Transferencia de Datos (DTO) inmutable para la entidad Vulnerabilidad.
- * Utilizado tanto para recibir nuevas vulnerabilidades (POST) como para responder consultas (GET).
+ * Objeto de Transferencia de Datos (DTO) inmutable para la entidad {@link Vulnerabilidad}.
+ * Utilizado tanto para recibir nuevas vulnerabilidades ({@code POST}) como para responder consultas ({@code GET}).
+ *
+ * @param id              identificador único de la vulnerabilidad en PostgreSQL.
+ * @param cveId           código CVE normalizado en mayúsculas (por ejemplo {@code CVE-2024-1234}).
+ * @param titulo          título descriptivo resumido de la vulnerabilidad.
+ * @param descripcion     descripción técnica detallada del fallo de seguridad y su impacto.
+ * @param vectorCvss      cadena vectorial CVSS asociada a la evaluación de riesgo.
+ * @param puntuacionCvss  puntuación numérica CVSS comprendida en el intervalo {@code [0.0, 10.0]}.
+ * @param severidad       nivel de severidad admitido ({@code INFORMATIVA}, {@code BAJA}, {@code MEDIA}, {@code ALTA}, {@code CRITICA}).
+ * @param publicadaEn     fecha oficial de publicación de la vulnerabilidad.
+ * @param creadoEn        marca temporal UTC de alta del registro en catálogo.
+ * @param actualizadoEn   marca temporal UTC de última actualización del registro.
  */
 public record VulnerabilidadDto(
         Long id,

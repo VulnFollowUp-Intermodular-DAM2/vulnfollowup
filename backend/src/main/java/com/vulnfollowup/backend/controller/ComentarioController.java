@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST para el historial de comentarios tecnicos en hallazgos
 import com.vulnfollowup.backend.dto.ComentarioDto;
 import com.vulnfollowup.backend.servicio.ComentarioService;
 import jakarta.validation.Valid;
@@ -17,10 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST para la gestion de comentarios de hallazgos (/api/v1/comentarios).
+ * Controlador REST para la gestión de comentarios de hallazgos ({@code /api/v1/comentarios}).
  *
  * Cumple estrictamente la arquitectura de Capas Cerradas:
- * - Se comunica unicamente con 'ComentarioService' mediante 'ComentarioDto'.
+ * - Se comunica únicamente con {@link ComentarioService} mediante {@link ComentarioDto}.
  */
 @RestController
 @RequestMapping("/api/v1/comentarios")

@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST para la gestion de planes de remediacion y doble verificacion
 import com.vulnfollowup.backend.dto.RemediacionRequestDto;
 import com.vulnfollowup.backend.dto.RemediacionResponseDto;
 import com.vulnfollowup.backend.servicio.RemediacionService;
@@ -19,10 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST para los planes de remediacion (/api/v1/remediaciones).
+ * Controlador REST para los planes de remediación ({@code /api/v1/remediaciones}).
  *
  * Cumple estrictamente la arquitectura de Capas Cerradas:
- * - Solo interactua con 'RemediacionService' utilizando DTOs.
+ * - Solo interactúa con {@link RemediacionService} utilizando DTOs.
  * - No conoce ni invoca interfaces DAO ni modelos POJO de persistencia.
  */
 @RestController

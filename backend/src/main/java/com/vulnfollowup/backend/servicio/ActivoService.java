@@ -17,9 +17,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Servicio de negocio para la gestion del inventario de activos tecnologicos.
- * Implementa el principio de capas cerradas: valida reglas de dominio, formato IP (INET),
- * integridad referencial y expone exclusivamente objetos ActivoDto al controlador REST.
+ * Servicio de negocio para la gestión del inventario de activos tecnológicos.
+ * Implementa el principio de Capas Cerradas: valida reglas de dominio, formato IP ({@code INET}),
+ * integridad referencial y expone exclusivamente objetos {@link ActivoDto} al controlador REST.
  */
 @Service
 public class ActivoService {

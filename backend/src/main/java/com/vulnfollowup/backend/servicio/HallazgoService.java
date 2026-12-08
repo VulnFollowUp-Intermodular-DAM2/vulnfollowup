@@ -22,9 +22,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Servicio de negocio para la gestion del ciclo de vida de los hallazgos de seguridad.
- * Coordina las comprobaciones entre las tablas 'hallazgos', 'activos' y 'vulnerabilidades',
- * garantizando la integridad referencial, las transiciones de estado validas y la atomicidad JDBC.
+ * Servicio de negocio para la gestión del ciclo de vida de los hallazgos de seguridad.
+ * Coordina las comprobaciones entre las tablas {@code hallazgos}, {@code activos} y {@code vulnerabilidades},
+ * garantizando la integridad referencial, las transiciones de estado válidas y la atomicidad JDBC.
  */
 @Service
 public class HallazgoService {
@@ -39,7 +39,7 @@ public class HallazgoService {
             "BAJA", "MEDIA", "ALTA", "URGENTE"
     );
 
-    //Grafo de transiciones permitidas en el ciclo de vida del hallazgo (Semana 3)
+    //Grafo de transiciones permitidas en el ciclo de vida del hallazgo
     private static final Map<String, Set<String>> TRANSICIONES_VALIDAS = Map.of(
             "ABIERTO", Set.of("EN_REVISION", "EN_REMEDIACION", "FALSO_POSITIVO", "RIESGO_ACEPTADO"),
             "EN_REVISION", Set.of("ABIERTO", "EN_REMEDIACION", "FALSO_POSITIVO", "RIESGO_ACEPTADO"),

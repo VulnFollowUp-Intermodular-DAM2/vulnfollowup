@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST que expone los proveedores TIC y su clasificacion de riesgo
 import com.vulnfollowup.backend.dto.ProveedorDto;
 import com.vulnfollowup.backend.servicio.ProveedorService;
 import jakarta.validation.Valid;
@@ -18,11 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST que gestiona las consultas sobre proveedores TIC (/api/v1/proveedores).
+ * Controlador REST que gestiona las consultas y operaciones sobre proveedores TIC ({@code /api/v1/proveedores}).
  *
  * Cumplimiento estricto de la arquitectura de Capas Cerradas:
- * - El controlador delega toda la recuperacion y transformacion en 'ProveedorService'.
- * - Devuelve unicamente objetos 'ProveedorDto' a los clientes de la API REST.
+ * - El controlador delega toda la recuperación y transformación en {@link ProveedorService}.
+ * - Devuelve únicamente objetos {@link ProveedorDto} a los clientes de la API REST.
  */
 @RestController
 @RequestMapping("/api/v1/proveedores")

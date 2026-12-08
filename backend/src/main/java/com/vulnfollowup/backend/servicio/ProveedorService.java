@@ -13,9 +13,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Servicio de negocio para la gestion de proveedores TIC y clasificacion DORA/SGE.
- * Cumple con la arquitectura de capas cerradas actuando de intermediario
- * entre ProveedorController y ProveedorDao, aplicando validaciones CHECK y UNIQUE de V002.
+ * Servicio de negocio para la gestión de proveedores TIC y clasificación DORA/SGE.
+ * Cumple con la arquitectura de Capas Cerradas actuando de intermediario
+ * entre {@link com.vulnfollowup.backend.controller.ProveedorController} y {@link ProveedorDao},
+ * aplicando validaciones {@code CHECK} y {@code UNIQUE} del esquema PostgreSQL.
  */
 @Service
 public class ProveedorService {
