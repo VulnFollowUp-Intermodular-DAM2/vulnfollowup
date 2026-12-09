@@ -231,7 +231,7 @@ El despliegue de \textbf{VulnFollowUp} requiere separar claramente el acceso adm
 
 \subsection{Parámetros de Acceso al Servidor ASIR}
 
-Por política de seguridad (\texttt{SECURITY.md} y \texttt{.gitignore}), el repositorio no almacena direcciones IP de producción, usuarios del sistema operativo ni claves privadas. Los parámetros concretos de acceso remoto al servidor de Despliegue 2 quedan recogidos en la Tabla~\ref{tab:conexion-servidor} para su confirmación conjunta con ASIR:
+Por política de seguridad (\texttt{SECURITY.md} y \texttt{.gitignore}), el repositorio no almacena direcciones IP de producción, usuarios del sistema operativo ni claves privadas. El equipo de \textbf{ASIR} ha confirmado el uso de \textbf{Tailscale} como red VPN privada (\emph{tailnet} gratuita) para permitir el acceso remoto a la máquina virtual (VM) desde fuera de la red del Instituto Nebrija siempre que la máquina virtual esté encendida y vinculada a la \emph{tailnet} de ASIR. Los parámetros concretos de conexión al servidor de Despliegue 2 quedan recogidos en la Tabla~\ref{tab:conexion-servidor}:
 
 \begin{table}[htbp]
     \centering
@@ -243,9 +243,10 @@ Por política de seguridad (\texttt{SECURITY.md} y \texttt{.gitignore}), el repo
         \textbf{Parámetro de conexión} & \textbf{Valor acordado / Pendiente de confirmación con ASIR} \\
         \midrule
         Alumno/a y grupo ASIR & \porconfirmar{Nombre del alumno/a y grupo de 2º ASIR} \\
-        Protocolo de consola remota & \porconfirmar{SSH (puerto 22/TCP) o consola de hipervisor / VPN previa (WireGuard / OpenVPN)} \\
+        Red VPN de acceso remoto & \textbf{Tailscale} (red VPN privada / \emph{tailnet} gratuita gestionada por ASIR para acceder a la VM desde fuera de la red del Instituto Nebrija, sujeta a que la VM esté encendida y vinculada a la \emph{tailnet}). \\
+        Protocolo de consola remota & \porconfirmar{SSH (puerto 22/TCP) sobre Tailscale o consola de hipervisor} \\
         Protocolo de transferencia & \porconfirmar{SFTP/SCP sobre SSH, descarga desde GitHub o FTPS (se desaconseja FTP sin cifrar)} \\
-        Dirección IP / FQDN del servidor & \porconfirmar{IP o nombre DNS interno del servidor destino} \\
+        Dirección IP / nodo Tailscale & \porconfirmar{IP Tailscale o nombre de nodo de la VM en la tailnet de ASIR} \\
         Usuario de despliegue asignado & \porconfirmar{Cuenta no privilegiada con acceso a Docker / carpeta de servicio (sin incluir contraseñas)} \\
         \bottomrule
     \end{tabularx}
