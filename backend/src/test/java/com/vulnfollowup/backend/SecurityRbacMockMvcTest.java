@@ -160,6 +160,12 @@ class SecurityRbacMockMvcTest {
         SecurityContextHolder.clearContext();
     }
 
+    /**
+     * Comprueba el acceso anónimo a {@code /api/v1/health} y {@code /api/v1/auth/login}, y verifica que
+     * peticiones sin credenciales, con contraseña incorrecta o de cuenta inactiva reciban {@code 401 Unauthorized}.
+     *
+     * @throws Exception si falla la ejecución de la petición {@link MockMvc}.
+     */
     @Test
     void endpointsPublicosYRechazo401ParaAnonimoClaveErroneaEInactivo() throws Exception {
         mockMvc.perform(get("/api/v1/health"))
@@ -184,6 +190,12 @@ class SecurityRbacMockMvcTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    /**
+     * Verifica que el rol {@code VIEWER} pueda consultar endpoints {@code GET} y reciba
+     * {@code 403 Forbidden} en cualquier operación de escritura ({@code POST}, {@code PUT}, {@code PATCH}).
+     *
+     * @throws Exception si falla la ejecución de la petición {@link MockMvc}.
+     */
     @Test
     void viewerSoloPuedeConsultarYRecibe403EnEscritura() throws Exception {
         String viewerAuth = basicAuth("viewer@vulnfollowup.local", PASSWORD_TEST);
@@ -209,6 +221,12 @@ class SecurityRbacMockMvcTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * Comprueba que el rol {@code ANALYST} reciba {@code 403 Forbidden} en rutas exclusivas de {@code ADMIN}
+     * (catálogos, proveedores, contratos e importaciones), pero sí pueda operar en flujos permitidos como {@code /api/v1/informes}.
+     *
+     * @throws Exception si falla la ejecución de la petición {@link MockMvc}.
+     */
     @Test
     void analystNoPuedeAdministrarCatalogoNiProveedoresPeroSiOperar() throws Exception {
         String analystAuth = basicAuth("analyst@vulnfollowup.local", PASSWORD_TEST);
@@ -241,6 +259,12 @@ class SecurityRbacMockMvcTest {
                 .andExpect(status().isAccepted());
     }
 
+    /**
+     * Verifica que {@code ADMIN} acceda a rutas administrativas y que la política {@code anyRequest().denyAll()}
+     * bloquee con {@code 403 Forbidden} rutas o verbos HTTP no declarados explícitamente.
+     *
+     * @throws Exception si falla la ejecución de la petición {@link MockMvc}.
+     */
     @Test
     void adminAccedeARutasAdministrativasYDenyAllBloqueaNoContempladas() throws Exception {
         String adminAuth = basicAuth("admin@vulnfollowup.local", PASSWORD_TEST);
@@ -255,6 +279,12 @@ class SecurityRbacMockMvcTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * Comprueba que la configuración CORS permita peticiones preflight {@code OPTIONS} desde orígenes
+     * locales en cualquier puerto y rechace orígenes externos no autorizados.
+     *
+     * @throws Exception si falla la ejecución de la petición {@link MockMvc}.
+     */
     @Test
     void corsPermitePuertosLocalesFlexiblesYRechazaOrigenExterno() throws Exception {
         mockMvc.perform(options("/api/v1/activos")
@@ -269,6 +299,12 @@ class SecurityRbacMockMvcTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * Valida el blindaje anti-suplantación en doble verificación: aunque el cliente envíe otro {@code verificadoPor},
+     * {@code SecurityContextHelper} impone el usuario autenticado en sesión y bloquea con {@code 409 Conflict} la autoverificación.
+     *
+     * @throws Exception si falla el mock de conexión JDBC.
+     */
     @Test
     void dobleVerificacionBloqueaAutoverificacionAunqueElClienteEnvieOtroId() throws Exception {
         DataSource ds = mock(DataSource.class);

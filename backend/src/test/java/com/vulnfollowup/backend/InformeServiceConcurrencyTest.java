@@ -62,6 +62,12 @@ class InformeServiceConcurrencyTest {
         informeService.detenerDespachador();
     }
 
+    /**
+     * Verifica la generación asíncrona de un informe PDF real con OpenPDF,
+     * comprobando la cabecera binaria {@code %PDF-} y la actualización de métricas concurrentes.
+     *
+     * @throws Exception si se interrumpe la espera del trabajador asíncrono.
+     */
     @Test
     void generaPdfRealConOpenPdfYActualizaMetricas() throws Exception {
         configurarDatosEjemplo("API Pagos");
@@ -85,6 +91,12 @@ class InformeServiceConcurrencyTest {
         assertEquals(0, metricas.rechazadosPorColaLlena());
     }
 
+    /**
+     * Comprueba que la exportación CSV neutralice prefijos de fórmulas peligrosas ({@code =}, {@code +}, etc.)
+     * tanto en el título del informe como en el nombre del activo para prevenir CSV Injection (CWE-1236).
+     *
+     * @throws Exception si se interrumpe la espera de finalización del informe.
+     */
     @Test
     void generaCsvConProteccionContraCsvInjection() throws Exception {
         configurarDatosEjemplo("=CMD|' /C calc'!A0");
@@ -100,6 +112,13 @@ class InformeServiceConcurrencyTest {
         assertTrue(csv.contains("'=CMD"), "El nombre de activo con fórmula debe neutralizarse frente a CWE-1236");
     }
 
+    /**
+     * Satura los workers del {@code ThreadPoolExecutor}, la cola interna con {@code CallerRunsPolicy}
+     * y la cola acotada {@code ArrayBlockingQueue(5)}, validando que la petición #11 sea rechazada con
+     * {@code 429 Too Many Requests} y que las 10 aceptadas concluyan sin errores al liberarse los bloqueos.
+     *
+     * @throws Exception si expira algún {@link CountDownLatch} o se interrumpe la ejecución.
+     */
     @Test
     void saturaPoolYColaAcotadaDe5YRechazaUndecimaPeticionCon429() throws Exception {
         when(activoDao.findAll()).thenReturn(List.of());

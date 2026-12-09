@@ -1,8 +1,5 @@
 package com.vulnfollowup.backend.dao;
 
-//Implementacion JDBC del patron DAO para la entidad comentario
-//Utiliza PreparedStatement y ResultSet conectados al DataSource HikariCP gestionado por Spring
-
 import com.vulnfollowup.backend.modelo.Comentario;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +16,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación JDBC pura de {@link ComentarioDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Ejecuta consultas parametrizadas con {@link PreparedStatement} y {@code RETURNING} sobre
+ * la tabla {@code comentarios}, ordenando cronológicamente los comentarios por hallazgo.
+ * </p>
+ */
 @Repository
 public class ComentarioDaoJdbcImpl implements ComentarioDao {
 

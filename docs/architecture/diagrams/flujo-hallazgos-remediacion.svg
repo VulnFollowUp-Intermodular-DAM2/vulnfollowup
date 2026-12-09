@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1264.81175 2074.067" width="1264.81175" height="2074.067" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="I" data-to="A" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="259.06274999999994,76.9 259.06274999999994,124.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="E401" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Sin credenciales o inactivo" points="201.82025,296.62750000000005 201.82025,389.87 129.88799999999998,389.87 129.88799999999998,458.16999999999996" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="E403" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Rol sin permiso" points="259.06274999999994,353.87 259.06274999999994,535.67 330.99499999999995,535.67 330.99499999999995,615.9699999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="V" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="ADMIN" points="316.30524999999994,296.6275 316.30524999999994,365.87 668.0754999999999,365.87 668.0754999999999,458.16999999999996" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="V" data-to="H" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="668.0754999999999,495.06999999999994 668.0754999999999,531.0699999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="H" data-to="T1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="668.0754999999999,567.9699999999999 668.0754999999999,615.9699999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="T1" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="668.0754999999999,652.8699999999999 668.0754999999999,700.8699999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P" data-to="EV" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="668.0754999999999,737.7699999999999 668.0754999999999,785.7699999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="EV" data-to="DV" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="668.0754999999999,822.6699999999998 668.0754999999999,870.6699999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DV" data-to="SC" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="668.0754999999999,907.5699999999998 668.0754999999999,955.5699999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SC" data-to="SG" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="668.0754999999999,992.4699999999998 668.0754999999999,1040.4699999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SG" data-to="F403" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="VIEWER o inactivo" points="567.1139999999999,1343.3545 567.1139999999999,1456.3159999999998 363.91424999999987,1456.3159999999998 363.91424999999987,1548.6159999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SG" data-to="F409" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Mismo tecnico o ya verificada" points="668.0754999999999,1444.3159999999998 668.0754999999999,1548.6159999999998 548.7192499999999,1548.6159999999998 548.7192499999999,1912.2669999999996" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SG" data-to="TX" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Si" points="769.0369999999998,1343.3545 769.0369999999998,1480.3159999999998 888.39325,1480.3159999999998 888.3932499999999,1548.6159999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="TX" data-to="TO" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="888.3932499999999,1585.5159999999998 888.3932499999999,1645.516" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="TO" data-to="RB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="845.1680833333332,1861.6418333333331 845.1680833333332,1916.8669999999997 725.59575,1916.8669999999997 725.59575,1997.1669999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="TO" data-to="OK" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Si" points="931.6184166666667,1861.6418333333331 931.6184166666667,1916.8669999999997 1051.19075,1916.8669999999997 1051.19075,1997.1669999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="A" data-to="E401" data-label="Sin credenciales o inactivo">
+  <rect x="57.38799999999998" y="396.87" width="144.17199999999997" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="129.47399999999996" y="412.02" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Sin credenciales o inactivo</text>
+</g>
+<g class="edge-label" data-from="A" data-to="E403" data-label="Rol sin permiso">
+  <rect x="286.4949999999999" y="542.67" width="88.93" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="330.9599999999999" y="557.8199999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Rol sin permiso</text>
+</g>
+<g class="edge-label" data-from="A" data-to="V" data-label="ADMIN">
+  <rect x="642.5754999999999" y="372.87" width="50.32" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="667.7354999999999" y="388.02" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">ADMIN</text>
+</g>
+<g class="edge-label" data-from="SG" data-to="F403" data-label="VIEWER o inactivo">
+  <rect x="311.9142499999999" y="1463.3159999999998" width="103.78000000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="363.8042499999999" y="1478.466" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">VIEWER o inactivo</text>
+</g>
+<g class="edge-label" data-from="SG" data-to="F409" data-label="Mismo tecnico o ya verificada">
+  <rect x="471.2192499999999" y="1838.9669999999996" width="154.864" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="548.6512499999999" y="1854.1169999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Mismo tecnico o ya verificada</text>
+</g>
+<g class="edge-label" data-from="SG" data-to="TX" data-label="Si">
+  <rect x="874.39325" y="1487.3159999999998" width="27.154000000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="887.97025" y="1502.466" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Si</text>
+</g>
+<g class="edge-label" data-from="TO" data-to="RB" data-label="No">
+  <rect x="710.09575" y="1923.8669999999997" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="725.45475" y="1939.0169999999998" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="TO" data-to="OK" data-label="Si">
+  <rect x="1037.19075" y="1923.8669999999997" width="27.154000000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1050.76775" y="1939.0169999999998" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Si</text>
+</g>
+<g class="node" data-id="I" data-label="Inicio: Flujo Hallazgo y Remediacion" data-shape="stadium">
+  <rect x="134.34774999999996" y="40" width="249.42999999999998" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="259.06274999999994" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Inicio: Flujo Hallazgo y Remediacion</text>
+</g>
+<g class="node" data-id="A" data-label="HTTP Basic y rol permitido?" data-shape="diamond">
+  <polygon points="259.06274999999994,124.9 373.54774999999995,239.385 259.06274999999994,353.87 144.57774999999995,239.385" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="259.06274999999994" y="239.385" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">HTTP Basic y rol permitido?</text>
+</g>
+<g class="node" data-id="E401" data-label="HTTP 401 Unauthorized" data-shape="rectangle">
+  <rect x="40" y="458.16999999999996" width="179.77599999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="129.88799999999998" y="476.61999999999995" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">HTTP 401 Unauthorized</text>
+</g>
+<g class="node" data-id="E403" data-label="HTTP 403 Forbidden" data-shape="rectangle">
+  <rect x="247.77599999999995" y="615.9699999999999" width="166.438" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="330.99499999999995" y="634.42" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">HTTP 403 Forbidden</text>
+</g>
+<g class="node" data-id="V" data-label="POST /api/v1/vulnerabilidades: validar CVE, CVSS 0.0-10.0 y severidad" data-shape="rectangle">
+  <rect x="442.21399999999994" y="458.16999999999996" width="451.7229999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="668.0754999999999" y="476.61999999999995" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">POST /api/v1/vulnerabilidades: validar CVE, CVSS 0.0-10.0 y severidad</text>
+</g>
+<g class="node" data-id="H" data-label="POST /api/v1/hallazgos (ADMIN/ANALYST): estado inicial ABIERTO" data-shape="rectangle">
+  <rect x="451.47649999999993" y="531.0699999999999" width="433.1979999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="668.0754999999999" y="549.52" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">POST /api/v1/hallazgos (ADMIN/ANALYST): estado inicial ABIERTO</text>
+</g>
+<g class="node" data-id="T1" data-label="PATCH /api/v1/hallazgos/{id}/estado: ABIERTO -&gt; EN_REVISION" data-shape="rectangle">
+  <rect x="461.85049999999984" y="615.9699999999999" width="412.4500000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="668.0754999999999" y="634.42" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">PATCH /api/v1/hallazgos/{id}/estado: ABIERTO -&gt; EN_REVISION</text>
+</g>
+<g class="node" data-id="P" data-label="POST /api/v1/remediaciones: tx JDBC crear plan + EN_REMEDIACION + commit" data-shape="rectangle">
+  <rect x="418.50199999999984" y="700.8699999999999" width="499.14700000000005" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="668.0754999999999" y="719.3199999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">POST /api/v1/remediaciones: tx JDBC crear plan + EN_REMEDIACION + commit</text>
+</g>
+<g class="node" data-id="EV" data-label="POST /api/v1/comentarios y /evidencias: SHA-256 + anti-Path-Traversal" data-shape="rectangle">
+  <rect x="439.2499999999999" y="785.7699999999999" width="457.65099999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="668.0754999999999" y="804.2199999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">POST /api/v1/comentarios y /evidencias: SHA-256 + anti-Path-Traversal</text>
+</g>
+<g class="node" data-id="DV" data-label="PATCH /api/v1/remediaciones/{id}/verificar" data-shape="rectangle">
+  <rect x="522.6125" y="870.6699999999998" width="290.92599999999993" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="668.0754999999999" y="889.1199999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">PATCH /api/v1/remediaciones/{id}/verificar</text>
+</g>
+<g class="node" data-id="SC" data-label="SecurityContextHelper impone verificadorId real" data-shape="rectangle">
+  <rect x="505.94" y="955.5699999999998" width="324.2709999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="668.0754999999999" y="974.0199999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">SecurityContextHelper impone verificadorId real</text>
+</g>
+<g class="node" data-id="SG" data-label="Activo, rol ADMIN/ANALYST y distinto de remediado_por?" data-shape="diamond">
+  <polygon points="668.0754999999999,1040.4699999999998 869.9984999999999,1242.3929999999998 668.0754999999999,1444.3159999999998 466.1525,1242.3929999999998" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="668.0754999999999" y="1242.3929999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Activo, rol ADMIN/ANALYST y distinto de remediado_por?</text>
+</g>
+<g class="node" data-id="F403" data-label="HTTP 403 Forbidden" data-shape="rectangle">
+  <rect x="280.6952499999999" y="1548.6159999999998" width="166.438" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="363.91424999999987" y="1567.0659999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">HTTP 403 Forbidden</text>
+</g>
+<g class="node" data-id="F409" data-label="HTTP 409 Conflict" data-shape="rectangle">
+  <rect x="475.13324999999986" y="1912.2669999999996" width="147.17200000000003" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="548.7192499999999" y="1930.7169999999996" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">HTTP 409 Conflict</text>
+</g>
+<g class="node" data-id="TX" data-label="Tx JDBC: verificado=true + actualizarEstadoEnTransaccion(RESUELTO)" data-shape="rectangle">
+  <rect x="650.3052499999999" y="1548.6159999999998" width="476.1760000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="888.39325" y="1567.0659999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Tx JDBC: verificado=true + actualizarEstadoEnTransaccion(RESUELTO)</text>
+</g>
+<g class="node" data-id="TO" data-label="Transicion valida a RESUELTO?" data-shape="diamond">
+  <polygon points="888.39325,1645.5159999999998 1018.0687499999999,1775.1915 888.39325,1904.867 758.71775,1775.1915" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="888.39325" y="1775.1915" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Transicion valida a RESUELTO?</text>
+</g>
+<g class="node" data-id="RB" data-label="conn.rollback() + HTTP 409 Conflict" data-shape="rectangle">
+  <rect x="601.62175" y="1997.1669999999997" width="247.94799999999992" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="725.59575" y="2015.6169999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">conn.rollback() + HTTP 409 Conflict</text>
+</g>
+<g class="node" data-id="OK" data-label="conn.commit() + HTTP 200 OK (Hallazgo RESUELTO)" data-shape="rectangle">
+  <rect x="877.5697499999999" y="1997.1669999999997" width="347.24200000000013" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1051.19075" y="2015.6169999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">conn.commit() + HTTP 200 OK (Hallazgo RESUELTO)</text>
+</g>
+</svg>

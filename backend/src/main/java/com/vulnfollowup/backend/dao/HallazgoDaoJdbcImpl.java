@@ -1,8 +1,5 @@
 package com.vulnfollowup.backend.dao;
 
-//Implementacion JDBC del patron DAO para la entidad hallazgo
-//Utiliza PreparedStatement y ResultSet conectados al pool de HikariCP
-
 import com.vulnfollowup.backend.modelo.Hallazgo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +17,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación JDBC pura de {@link HallazgoDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Ejecuta consultas e inserciones parametrizadas con {@code RETURNING} sobre {@code hallazgos}
+ * e incluye sobrecargas que aceptan una {@link Connection} externa para participar en
+ * transacciones JDBC atómicas coordinadas por la capa de servicio.
+ * </p>
+ */
 @Repository
 public class HallazgoDaoJdbcImpl implements HallazgoDao {
 

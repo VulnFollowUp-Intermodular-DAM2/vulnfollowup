@@ -3,11 +3,14 @@ package com.vulnfollowup.backend.modelo;
 import java.time.OffsetDateTime;
 
 /**
- * Clase POJO (Plain Old Java Object) que representa la tabla 'evidencias' de la BBDD.
+ * Clase POJO (Plain Old Java Object) que representa la tabla {@code evidencias} de PostgreSQL.
  *
- * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
- * - Actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
- * - Almacena los metadatos y la huella criptografica SHA-256 (64 hex) de archivos adjuntos que prueban un hallazgo o su remediacion.
+ * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate) y Capas Cerradas:
+ * <ul>
+ *   <li>Actúa únicamente como contenedor interno de datos en memoria (sin anotaciones {@code @Entity}).</li>
+ *   <li>Almacena los metadatos y la huella criptográfica SHA-256 (64 caracteres hexadecimales) de archivos adjuntos
+ *       que acreditan un hallazgo o su remediación.</li>
+ * </ul>
  */
 public class Evidencia {
 
@@ -47,7 +50,18 @@ public class Evidencia {
     public Evidencia() {
     }
 
-    //Constructor con parametros, para instanciar una nueva evidencia en Java antes de insertarla
+    /**
+     * Crea una nueva instancia de dominio {@link Evidencia} lista para persistirse mediante la capa DAO.
+     *
+     * @param hallazgoId         identificador del hallazgo documentado.
+     * @param remediacionId      identificador opcional de la remediación vinculada.
+     * @param nombreFichero      nombre original saneado del archivo adjunto.
+     * @param hashSha256         huella criptográfica SHA-256 de 64 caracteres hexadecimales.
+     * @param tipoMime           tipo MIME del archivo.
+     * @param rutaAlmacenamiento ruta lógica o relativa de conservación del fichero.
+     * @param tamanoBytes        tamaño real en bytes del contenido adjunto.
+     * @param subidoPor          identificador del usuario autor de la carga.
+     */
     public Evidencia(Long hallazgoId, Long remediacionId, String nombreFichero, String hashSha256,
                      String tipoMime, String rutaAlmacenamiento, Long tamanoBytes, Long subidoPor) {
         this.hallazgoId = hallazgoId;

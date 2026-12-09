@@ -9,15 +9,21 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Utilidad auxiliar exclusiva para pruebas automatizadas de integracion JDBC contra PostgreSQL.
- * Carga la configuracion validada desde infra-config/infraestructura.xml y secrets/db_password.txt
- * mediante XMLConfigurationLoader, devolviendo Optional.empty() si faltan secretos o Docker esta apagado.
+ * Utilidad auxiliar exclusiva para pruebas automatizadas de integración JDBC contra PostgreSQL.
+ * Carga la configuración validada desde {@code infra-config/infraestructura.xml} y {@code secrets/db_password.txt}
+ * mediante {@link XMLConfigurationLoader}, devolviendo {@link Optional#empty()} si faltan secretos o Docker está apagado.
  */
 public final class PostgresTestSupport {
 
     private PostgresTestSupport() {
     }
 
+    /**
+     * Intenta construir un pool {@link HikariDataSource} leyendo la configuración XML/secretos
+     * y comprobando conectividad física real con PostgreSQL.
+     *
+     * @return {@link Optional} con el {@link HikariDataSource} operativo, o {@link Optional#empty()} si no hay conexión o configuración.
+     */
     public static Optional<HikariDataSource> tryCreateDataSource() {
         Map<String, Object> props;
         try {

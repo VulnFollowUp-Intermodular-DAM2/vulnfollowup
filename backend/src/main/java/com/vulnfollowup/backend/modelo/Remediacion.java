@@ -4,11 +4,13 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 /**
- * Clase POJO (Plain Old Java Object) que representa la tabla 'remediaciones' de la BBDD.
+ * Clase POJO (Plain Old Java Object) que representa la tabla {@code remediaciones} de PostgreSQL.
  *
- * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
- * - Actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
- * - Modela las acciones tecnicas, fechas limite y doble verificacion aplicadas para mitigar un hallazgo.
+ * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate) y Capas Cerradas:
+ * <ul>
+ *   <li>Actúa únicamente como contenedor interno de datos en memoria (sin anotaciones {@code @Entity}).</li>
+ *   <li>Modela las acciones técnicas, fechas límite y doble verificación aplicadas para mitigar un hallazgo.</li>
+ * </ul>
  */
 public class Remediacion {
 
@@ -49,7 +51,15 @@ public class Remediacion {
     public Remediacion() {
     }
 
-    //Constructor con parametros, para instanciar una nueva remediacion en Java antes de insertarla
+    /**
+     * Crea una nueva instancia de dominio {@link Remediacion} pendiente de doble verificación cruzada
+     * ({@code verificado = false}) para su inserción transaccional en PostgreSQL.
+     *
+     * @param hallazgoId   identificador del hallazgo asociado.
+     * @param planAccion   descripción técnica del plan o medida de remediación.
+     * @param fechaLimite  fecha límite objetivo acordada.
+     * @param remediadoPor identificador del usuario técnico que registra o aplica la remediación.
+     */
     public Remediacion(Long hallazgoId, String planAccion, LocalDate fechaLimite, Long remediadoPor) {
         this.hallazgoId = hallazgoId;
         this.planAccion = planAccion;

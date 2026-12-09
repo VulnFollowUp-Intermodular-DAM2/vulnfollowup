@@ -43,11 +43,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Pruebas reproducibles de atomicidad y rollback transaccional JDBC (Bloque B/C de Acceso a Datos).
- * Demuestra que ante un fallo en la segunda operacion multi-DAO, el rollback() revierte la primera operacion.
+ * Pruebas reproducibles de atomicidad y rollback transaccional JDBC.
+ * Demuestra que ante un fallo en la segunda operación multi-DAO, {@code rollback()} revierte la primera operación.
  */
 class TransaccionRollbackJdbcTest {
 
+    /**
+     * Simula un fallo {@code 409 Conflict} al intentar pasar un hallazgo de {@code ABIERTO} a {@code RESUELTO}
+     * durante {@link RemediacionService#verificarRemediacion}, verificando el orden exacto
+     * {@code setAutoCommit(false) -> save -> rollback -> setAutoCommit(true)} sin invocar {@code commit()}.
+     *
+     * @throws Exception si falla la configuración de los mocks JDBC.
+     */
     @Test
     void verificarRemediacionDebeHacerRollbackSiFallaTransicionDeHallazgo() throws Exception {
         // Arrange: mocks de interfaces JDBC y DAO (sin mockear clases concretas)
@@ -97,6 +104,13 @@ class TransaccionRollbackJdbcTest {
         verify(conn, never()).commit();
     }
 
+    /**
+     * Prueba real contra PostgreSQL (condicionada a disponibilidad mediante {@link Assumptions}) que verifica
+     * que el fallo en la segunda operación multi-DAO revierte físicamente en BD el marcado {@code verificado = true}
+     * de la remediación previa.
+     *
+     * @throws Exception si ocurre un error SQL inesperado durante la prueba o limpieza.
+     */
     @Test
     void rollbackRealEnPostgreSqlRevierteRemediacionCuandoFallaSegundoPaso() throws Exception {
         Optional<HikariDataSource> optDs = PostgresTestSupport.tryCreateDataSource();

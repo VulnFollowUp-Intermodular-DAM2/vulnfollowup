@@ -1,19 +1,24 @@
 package com.vulnfollowup.backend.dto;
 
-//Dto de entrada para la autenticación del usuario, recibe las credenciales que el cliente envia en el cuerpo (body) del JSON
-//Se implementa como 'record' para garantizar inmutabildiad sin codigo repetitivo
-
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
-public record LoginRequestDto (
-    @NotBlank(message = "El email es obligatorio")
-    @Email(message = "El formato del email no es válido")
-    String email,
+/**
+ * DTO inmutable de entrada para la autenticación de usuarios ({@code POST /api/v1/auth/login}).
+ * Valida la presencia y el formato de las credenciales enviadas en el cuerpo JSON.
+ *
+ * @param email correo electrónico del usuario registrado.
+ * @param password contraseña en texto claro transmitida sobre HTTPS para verificar su hash BCrypt.
+ */
+public record LoginRequestDto(
+        @NotBlank(message = "El email es obligatorio")
+        @Email(message = "El formato del email no es válido")
+        String email,
 
-    @NotBlank(message = "La contraseña es obligatoria")
-    String password
-){}
+        @NotBlank(message = "La contraseña es obligatoria")
+        String password
+) {
+}
 
 
 

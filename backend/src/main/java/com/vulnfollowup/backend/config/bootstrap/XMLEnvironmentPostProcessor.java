@@ -25,6 +25,13 @@ public class XMLEnvironmentPostProcessor implements EnvironmentPostProcessor {
 
     private static final String PROPERTY_SOURCE_NAME = "xmlInfraestructuraConfig";
 
+    /**
+     * Invoca {@link XMLConfigurationLoader#loadProperties()} en la fase temprana del entorno Spring e inserta
+     * las propiedades resultantes con máxima prioridad en {@code environment}.
+     *
+     * @param environment entorno configurable de Spring Boot previo a la creación de beans.
+     * @param application instancia de la aplicación Spring Boot en fase de arranque.
+     */
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
         XMLConfigurationLoader loader = new XMLConfigurationLoader();

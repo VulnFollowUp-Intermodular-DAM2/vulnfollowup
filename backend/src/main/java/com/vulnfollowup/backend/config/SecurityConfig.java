@@ -31,8 +31,10 @@ import java.util.List;
 public class SecurityConfig {
 
     /**
-     * Codificador de contraseñas basado en BCrypt (coste 12, alineado con los hashes de la semilla S001).
+     * Define el codificador de contraseñas basado en BCrypt (coste 12, alineado con los hashes de la semilla S001).
      * Spring Security lo enlaza automáticamente con {@link CustomUserDetailsService}.
+     *
+     * @return instancia {@link PasswordEncoder} configurada con BCrypt de coste 12.
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -46,6 +48,10 @@ public class SecurityConfig {
      *   <li>Configura sesiones {@code STATELESS} y autenticación {@code httpBasic} (devuelve {@code 401} si faltan credenciales válidas).</li>
      *   <li>Aplica las reglas RBAC de más específica a más general y deniega por defecto cualquier ruta no contemplada ({@code denyAll}).</li>
      * </ol>
+     *
+     * @param http constructor de seguridad web HTTP proporcionado por Spring Security.
+     * @return cadena de filtros compilada para proteger los endpoints REST.
+     * @throws Exception si ocurre algún error al construir la configuración de seguridad HTTP.
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -102,6 +108,9 @@ public class SecurityConfig {
      * Configura la política CORS bajo {@code /api/**} usando patrones de origen configurables
      * mediante {@code app.cors.allowed-origins} (http/https en cualquier puerto local por defecto),
      * evitando puertos rígidos y evitando el comodín inseguro {@code *}.
+     *
+     * @param allowedOrigins lista de patrones de origen permitidos para peticiones cross-origin.
+     * @return fuente de configuración CORS registrada sobre las rutas de la API.
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
@@ -117,11 +126,5 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/api/**", config);
 
         return source;
-
-
-
-
     }
-
-
 }

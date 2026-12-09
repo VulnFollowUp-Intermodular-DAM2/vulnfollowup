@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1436.3749999999998 696.0999999999999" width="1436.3749999999998" height="696.0999999999999" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="VulnFollowUp" data-label="VulnFollowUp - API REST HTTPS 8443">
+  <rect x="584.481" y="40" width="540.3269999999998" height="616.0999999999999" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="584.481" y="40" width="540.3269999999998" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="596.481" y="54" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">VulnFollowUp - API REST HTTPS 8443</text>
+</g>
+<polyline class="edge" data-from="V" data-to="CU1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="494.4809999999999,185.1875 564.481,185.1875 564.481,223.02499999999998 645.97,223.02499999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="V" data-to="CU2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="494.4809999999999,185.1875 564.481,185.1875 564.481,287.925 645.97,287.925" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="V" data-to="CU9" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="494.4809999999999,185.1875 564.481,185.1875 564.481,482.625 645.97,482.625" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="CU1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="386.48099999999994,262.7075 516.2255,262.7075 516.2255,241.475 645.97,241.475" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="CU2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="386.48099999999994,262.7075 516.2255,262.7075 516.2255,306.375 645.97,306.375" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="CU4" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="386.48099999999994,262.7075 516.2255,262.7075 516.2255,368.2 645.97,368.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="CU6" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="386.48099999999994,262.7075 516.2255,262.7075 516.2255,433.09999999999997 645.97,433.09999999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="CU7" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="386.48099999999994,262.7075 516.2255,262.7075 516.2255,562.9 645.97,562.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="CU8" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="386.48099999999994,262.7075 516.2255,262.7075 516.2255,627.8 645.97,627.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A" data-to="CU9" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="386.48099999999994,262.7075 516.2255,262.7075 516.2255,501.075 645.97,501.075" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AD" data-to="CU1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="160.49599999999998,254.70749999999998 403.233,254.70749999999998 403.233,232.25 645.97,232.25" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AD" data-to="CU2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="160.49599999999998,254.70749999999998 403.233,254.70749999999998 403.233,297.15 645.97,297.15" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AD" data-to="CU3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="160.49599999999998,254.70749999999998 403.233,254.70749999999998 403.233,102.45 645.97,102.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AD" data-to="CU4" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="160.49599999999998,254.70749999999998 403.233,254.70749999999998 403.233,355.9 645.97,355.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AD" data-to="CU5" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="160.49599999999998,254.70749999999998 403.233,254.70749999999998 403.233,159.34999999999997 645.97,159.34999999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AD" data-to="CU6" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="160.49599999999998,254.70749999999998 403.233,254.70749999999998 403.233,420.79999999999995 645.97,420.79999999999995" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AD" data-to="CU7" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="160.49599999999998,254.70749999999998 403.233,254.70749999999998 403.233,550.5999999999999 645.97,550.5999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AD" data-to="CU8" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="160.49599999999998,254.70749999999998 403.233,254.70749999999998 403.233,615.4999999999999 645.97,615.4999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AD" data-to="CU9" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="160.49599999999998,254.70749999999998 403.233,254.70749999999998 403.233,487.23749999999995 645.97,487.23749999999995" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CU5" data-to="W" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1044.341,167.34999999999997 572.481,167.34999999999997 572.481,329.59999999999997 1178.8079999999998,329.59999999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CU9" data-to="W" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1061.384,491.84999999999997 572.481,491.84999999999997 572.481,329.59999999999997 1178.8079999999998,329.59999999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="node" data-id="V" data-label="Actor: VIEWER" data-shape="rectangle">
+  <rect x="365.0929999999999" y="166.73749999999998" width="129.388" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="429.7869999999999" y="185.1875" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Actor: VIEWER</text>
+</g>
+<g class="node" data-id="A" data-label="Actor: ANALYST" data-shape="rectangle">
+  <rect x="244.49599999999998" y="237.6375" width="141.98499999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="315.48849999999993" y="256.0875" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Actor: ANALYST</text>
+</g>
+<g class="node" data-id="AD" data-label="Actor: ADMIN" data-shape="rectangle">
+  <rect x="40" y="236.2575" width="120.49599999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="100.24799999999999" y="254.70749999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Actor: ADMIN</text>
+</g>
+<g class="node" data-id="W" data-label="Sistema: Workers Asincronos" data-shape="rectangle">
+  <rect x="1178.8079999999998" y="311.15" width="217.56699999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1287.5914999999998" y="329.59999999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Sistema: Workers Asincronos</text>
+</g>
+<g class="node" data-id="CU1" data-label="CU-01: Autenticarse y verificar RBAC" data-shape="stadium">
+  <rect x="645.97" y="213.79999999999998" width="254.61699999999996" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="773.2785" y="232.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CU-01: Autenticarse y verificar RBAC</text>
+</g>
+<g class="node" data-id="CU2" data-label="CU-02: Consultar activos, catalogos y alertas DORA" data-shape="stadium">
+  <rect x="645.97" y="278.7" width="340.57300000000004" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="816.2565000000001" y="297.15" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CU-02: Consultar activos, catalogos y alertas DORA</text>
+</g>
+<g class="node" data-id="CU3" data-label="CU-03: Administrar proveedores TIC, contratos SLA y altas/bajas de activos" data-shape="stadium">
+  <rect x="645.97" y="84" width="484.3269999999998" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="888.1334999999999" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CU-03: Administrar proveedores TIC, contratos SLA y altas/bajas de activos</text>
+</g>
+<g class="node" data-id="CU4" data-label="CU-04: Actualizar activos y gestionar vulnerabilidades CVSS" data-shape="stadium">
+  <rect x="645.97" y="343.59999999999997" width="396.8889999999999" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="844.4145" y="362.04999999999995" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CU-04: Actualizar activos y gestionar vulnerabilidades CVSS</text>
+</g>
+<g class="node" data-id="CU5" data-label="CU-05: Importar vulnerabilidades masivas JSON con rollback" data-shape="stadium">
+  <rect x="645.97" y="148.89999999999998" width="398.3709999999999" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="845.1555" y="167.34999999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CU-05: Importar vulnerabilidades masivas JSON con rollback</text>
+</g>
+<g class="node" data-id="CU6" data-label="CU-06: Gestionar hallazgos y planes de remediacion" data-shape="stadium">
+  <rect x="645.97" y="408.49999999999994" width="345.019" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="818.4795" y="426.94999999999993" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CU-06: Gestionar hallazgos y planes de remediacion</text>
+</g>
+<g class="node" data-id="CU7" data-label="CU-07: Registrar comentarios y evidencias SHA-256" data-shape="stadium">
+  <rect x="645.97" y="538.3" width="346.501" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="819.2205" y="556.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CU-07: Registrar comentarios y evidencias SHA-256</text>
+</g>
+<g class="node" data-id="CU8" data-label="CU-08: Ejecutar doble verificacion cruzada" data-shape="stadium">
+  <rect x="645.97" y="603.1999999999999" width="293.149" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="792.5445" y="621.65" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CU-08: Ejecutar doble verificacion cruzada</text>
+</g>
+<g class="node" data-id="CU9" data-label="CU-09: Solicitar, seguir por SSE y descargar informes PDF/CSV" data-shape="stadium">
+  <rect x="645.97" y="473.4" width="415.41400000000004" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="853.677" y="491.84999999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CU-09: Solicitar, seguir por SSE y descargar informes PDF/CSV</text>
+</g>
+</svg>

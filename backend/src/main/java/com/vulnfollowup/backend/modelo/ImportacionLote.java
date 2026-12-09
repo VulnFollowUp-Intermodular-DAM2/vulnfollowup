@@ -3,10 +3,12 @@ package com.vulnfollowup.backend.modelo;
 
 import java.time.OffsetDateTime;
 
-/** POJO que representa una fila de la tabla "importaciones_lote" (Migracion V004).
- * Registre el historial,  estado y contadores de cad lote JSON importado en segundo plano.
- *
- *
+/**
+ * Clase POJO (Plain Old Java Object) que representa una fila de la tabla {@code importaciones_lote} (Migración V004).
+ * <p>
+ * Registra el historial, el estado de procesamiento y los contadores de cada lote JSON
+ * de vulnerabilidades importado en segundo plano mediante JDBC puro.
+ * </p>
  */
 
 public class ImportacionLote {
@@ -25,7 +27,14 @@ public class ImportacionLote {
     public ImportacionLote(){
     }
 
-        public ImportacionLote(String nombreFichero, Long ejecutadoPor){
+    /**
+     * Crea una nueva instancia {@link ImportacionLote} inicializada en estado {@code EN_PROCESO}
+     * para registrar el inicio de una carga masiva asíncrona.
+     *
+     * @param nombreFichero nombre del fichero JSON recibido en la importación.
+     * @param ejecutadoPor  identificador del usuario administrador que lanzó el lote.
+     */
+    public ImportacionLote(String nombreFichero, Long ejecutadoPor){
         this.nombreFichero = nombreFichero;
         this.ejecutadoPor = ejecutadoPor;
         this.estado = "EN_PROCESO";

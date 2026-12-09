@@ -1,8 +1,5 @@
 package com.vulnfollowup.backend.dao;
 
-//Implementacion JDBC del patron DAO para la entidad proveedor
-//Utiliza PreparedStatement y ResultSet conectados al pool de HikariCP
-
 import com.vulnfollowup.backend.modelo.Proveedor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +15,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación JDBC pura de {@link ProveedorDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Administra la persistencia de proveedores TIC en la tabla {@code proveedores} mediante
+ * {@link PreparedStatement}, {@link ResultSet} y cláusulas {@code RETURNING}.
+ * </p>
+ */
 @Repository
 public class ProveedorDaoJdbcImpl implements ProveedorDao {
 

@@ -41,6 +41,13 @@ public class XMLConfigurationLoader {
     private static final String DEFAULT_XML_REL = "infra-config/infraestructura.xml";
     private static final String DEFAULT_XSD_NAME = "infraestructura.xsd";
 
+    /**
+     * Localiza, valida contra su esquema XSD y lee el descriptor {@code infraestructura.xml} junto con
+     * los ficheros de secretos externos para construir las propiedades iniciales de Spring Boot.
+     *
+     * @return mapa ordenado de propiedades para servidor HTTPS/TLS y pool JDBC HikariCP.
+     * @throws IllegalStateException si falta el XML/XSD, falla la validación XSD, el XML es inválido o no existe algún secreto requerido.
+     */
     public Map<String, Object> loadProperties() {
         Path workingDir = Path.of("").toAbsolutePath().normalize();
         System.out.println("[XML-BOOTSTRAP] Directorio actual: " + workingDir);

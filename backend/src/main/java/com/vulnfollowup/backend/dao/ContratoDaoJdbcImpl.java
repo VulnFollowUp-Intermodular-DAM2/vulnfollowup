@@ -1,8 +1,5 @@
 package com.vulnfollowup.backend.dao;
 
-//Implementacion JDBC del patron DAO para la entidad Contrato (SGE / DORA)
-//Utiliza PreparedStatement y ResultSet conectados al DataSource HikariCP gestionado por Spring
-
 import com.vulnfollowup.backend.modelo.Contrato;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +18,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación JDBC pura de {@link ContratoDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Gestiona la persistencia y consultas SLA/DORA sobre la tabla {@code contratos} mediante
+ * {@link PreparedStatement}, mapeo de fechas SQL y cláusulas {@code RETURNING}.
+ * </p>
+ */
 @Repository
 public class ContratoDaoJdbcImpl implements ContratoDao {
 

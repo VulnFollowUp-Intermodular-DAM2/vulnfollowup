@@ -4,12 +4,14 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 /**
- * Clase POJO (Plain Old Java Object) que representa la tabla 'vulnerabilidades' de la BBDD.
+ * Clase POJO (Plain Old Java Object) que representa la tabla {@code vulnerabilidades} de PostgreSQL.
  *
- * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
- * - Esta clase actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
- * - El DAO (VulnerabilidadDaoJdbcImpl) lee las filas de PostgreSQL con un ResultSet y rellena
- *   objetos de esta clase para enviarlos a la capa de servicio y transformarlos en DTOs.
+ * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate) y Capas Cerradas:
+ * <ul>
+ *   <li>Actúa únicamente como contenedor interno de datos en memoria (sin anotaciones {@code @Entity}).</li>
+ *   <li>El DAO ({@code VulnerabilidadDaoJdbcImpl}) mapea las filas de {@code ResultSet} para que
+ *       {@code VulnerabilidadService} las valide y las transforme en {@code VulnerabilidadDto}.</li>
+ * </ul>
  */
 public class Vulnerabilidad {
 
@@ -47,7 +49,17 @@ public class Vulnerabilidad {
     public Vulnerabilidad() {
     }
 
-    //Constructor con parametros, para instanciar una nueva vulnerabilidad en Java antes de insertarla
+    /**
+     * Crea una nueva instancia de dominio {@link Vulnerabilidad} lista para insertarse en el catálogo.
+     *
+     * @param cveId          código identificador estandarizado CVE.
+     * @param titulo         título descriptivo breve de la vulnerabilidad.
+     * @param descripcion    descripción técnica detallada de impacto y vectores.
+     * @param vectorCvss     cadena vectorial CVSS asociada.
+     * @param puntuacionCvss puntuación numérica base CVSS en el rango {@code [0.0, 10.0]}.
+     * @param severidad      nivel de severidad normalizado ({@code INFORMATIVA} a {@code CRITICA}).
+     * @param publicadaEn    fecha oficial de publicación de la vulnerabilidad.
+     */
     public Vulnerabilidad(String cveId, String titulo, String descripcion, String vectorCvss,
                           Double puntuacionCvss, String severidad, LocalDate publicadaEn) {
         this.cveId = cveId;

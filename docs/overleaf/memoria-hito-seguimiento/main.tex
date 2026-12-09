@@ -1,0 +1,871 @@
+\documentclass[a4paper, 12pt]{article}
+
+% --- PAQUETES DE IDIOMA Y CODIFICACIÓN ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla, es-noshorthands]{babel}
+
+% --- FORMATO APA (GEOMETRÍA Y FUENTE) ---
+\usepackage[margin=2.54cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{setspace}
+\usepackage{hanging}
+
+% --- PAQUETES ADICIONALES ---
+\usepackage{graphicx}
+\graphicspath{{./}{capturas_demo/}{evidencias_intermodular_postman/}}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{booktabs}
+\usepackage{seqsplit}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{xurl}
+\urlstyle{tt}
+\usepackage{eso-pic}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage{array}
+
+% --- DEFINICIÓN DE LENGUAJES COMPLEMENTARIOS PARA LISTINGS ---
+\lstdefinelanguage{TypeScript}{
+    keywords={const, let, var, function, return, if, else, for, while, import, from, export, interface, enum, type, class, implements, extends, private, public, readonly, true, false, null, undefined, new, async, await, switch, case, default, try, catch, finally, throw, get},
+    ndkeywords={CanActivateFn, CanMatchFn, CanDeactivateFn, HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse, Observable, Routes, ApplicationConfig, Signal, RolUsuario, ActivoDto, UsuarioResponseDto, ContratoResponseDto, HallazgoResponseDto, RemediacionResponseDto, EvidenciaResponseDto, InformeEstadoDto, InformeMetricasDto},
+    sensitive=true,
+    comment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]',
+    morestring=[b]"
+}
+
+\lstdefinelanguage{SQLCustom}{
+    keywords={CREATE, TABLE, DROP, IF, EXISTS, CASCADE, PRIMARY, KEY, FOREIGN, REFERENCES, RESTRICT, SET, NULL, CHECK, IN, NUMERIC, VARCHAR, TEXT, SERIAL, BIGSERIAL, BIGINT, INTEGER, BOOLEAN, INET, DATE, TIMESTAMPTZ, NOT, DEFAULT, UNIQUE, TRUE, FALSE, INDEX, ON, DELETE, INSERT, INTO, VALUES, CONFLICT, DO, NOTHING, UPDATE, SELECT, LEFT, JOIN, WHERE, ORDER, BY, RETURNING},
+    sensitive=false,
+    comment=[l]{--},
+    morestring=[b]'
+}
+
+\lstdefinelanguage{HTMLCustom}{
+    keywords={doctype, html, head, meta, title, base, link, body, div, span, strong, p, h1, h2, h3, ion-split-pane, ion-menu, ion-header, ion-toolbar, ion-title, ion-content, ion-footer, ion-list, ion-list-header, ion-item, ion-label, ion-icon, ion-button, ion-buttons, ion-menu-button, ion-menu-toggle, ion-card, ion-card-content, ion-searchbar, ion-select, ion-select-option, ion-toggle, ion-modal, ion-input, ion-note, ion-spinner, router-outlet},
+    ndkeywords={@for, @if, @empty, slot, color, fill, class, routerLink, routerLinkActive, contentId, when, lines, type, formControlName, placeholder},
+    sensitive=false,
+    comment=[s]{<!--}{-->},
+    morestring=[b]",
+    morestring=[b]'
+}
+
+\lstdefinelanguage{SCSSCustom}{
+    keywords={border-left, border-left-color, transition, min-width, min-height, white-space, font-weight, letter-spacing, padding, font-size, display, align-items, gap, margin-left, flex-shrink, outline, outline-offset, background, color},
+    ndkeywords={--border-color, --min-height, --background, --color, --padding-start, --padding-end, --border-radius, var},
+    sensitive=false,
+    comment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]',
+    morestring=[b]"
+}
+
+\lstdefinelanguage{DockerfileCustom}{
+    keywords={FROM, AS, WORKDIR, COPY, RUN, EXPOSE, CMD, ENTRYPOINT, ENV, ARG, LABEL, HEALTHCHECK},
+    sensitive=true,
+    comment=[l]{\#},
+    morestring=[b]",
+    morestring=[b]'
+}
+
+\lstdefinelanguage{YAMLCustom}{
+    keywords={name, services, image, container_name, restart, environment, secrets, ports, volumes, healthcheck, test, interval, timeout, retries, start_period, file, on, push, pull_request, branches, permissions, contents, jobs, runs-on, steps, uses, with, run, true, false},
+    sensitive=true,
+    comment=[l]{\#},
+    morestring=[b]",
+    morestring=[b]'
+}
+
+\lstdefinelanguage{PowerShellCustom}{
+    keywords={Set-Location, Copy-Item, Remove-Item, Move-Item, Get-ChildItem, Select-String, git, mvn, docker, compose, npm, curl, keytool, status, log, add, commit, push, merge, test, spring-boot, up, ps, up-d, if, else, try, catch},
+    sensitive=false,
+    comment=[l]{\#},
+    morestring=[b]",
+    morestring=[b]'
+}
+
+\lstdefinelanguage{JSONCustom}{
+    keywords={true, false, null},
+    sensitive=true,
+    morestring=[b]"
+}
+
+\lstdefinelanguage{NginxCustom}{
+    keywords={server, listen, server_name, root, index, location, try_files, proxy_pass, add_header, expires, always},
+    sensitive=true,
+    comment=[l]{\#},
+    morestring=[b]"
+}
+
+% --- CONFIGURACIÓN DE LISTINGS (DAMSTYLE UTF-8 ESPAÑOL) ---
+\definecolor{codegreen}{rgb}{0.13,0.55,0.13}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.98}
+
+\lstdefinestyle{damstyle}{
+    language=Java,
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{blue}\bfseries,
+    ndkeywordstyle=\color{teal}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=4pt,
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{codegray!30},
+    aboveskip=6pt,
+    belowskip=6pt,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'\i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+             {¿}{{?`}}1 {¡}{{!`}}1 {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1
+             {·}{{\textperiodcentered}}1 {—}{{---}}1 {–}{{--}}1
+}
+\lstset{style=damstyle}
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% --- CONFIGURACIÓN DE HIPERENLACES ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    citecolor=black
+}
+
+% --- CONFIGURACIÓN DE PIES DE FOTO ---
+\usepackage[
+    labelfont=bf,
+    font=it,
+    labelsep=newline,
+    justification=raggedright,
+    singlelinecheck=false
+]{caption}
+
+% --- CONFIGURACIÓN DE PÁRRAFOS ---
+\setlength{\parindent}{0.5cm}
+\setlength{\headheight}{45pt}
+\sloppy
+
+% --- CONFIGURACIÓN SEGURA DE IMÁGENES DE FONDO Y ENCABEZADO ---
+\newcommand\BackgroundPic{
+    \put(0,0){
+        \parbox[b][\paperheight]{\paperwidth}{
+            \vfill
+            \centering
+            \IfFileExists{logonebrija.png}{%
+                \includegraphics[width=0.7\paperwidth,keepaspectratio]{logonebrija.png}%
+            }{}
+            \vfill
+        }
+    }
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\fancyhead[L]{%
+    \IfFileExists{logoencabezado.png}{%
+        \includegraphics[height=1.1cm]{logoencabezado.png}%
+    }{}%
+}
+\renewcommand{\headrulewidth}{0pt}
+
+% Macro auxiliar segura para figuras: busca en raíz, capturas_demo/ y evidencias_intermodular_postman/
+\newcommand{\evidenciafigura}[4]{%
+    \begin{figure}[htbp]
+        \centering
+        \singlespacing
+        \IfFileExists{#1}{%
+            \includegraphics[width=0.92\textwidth, height=0.39\textheight, keepaspectratio]{#1}%
+        }{%
+            \IfFileExists{capturas_demo/#1}{%
+                \includegraphics[width=0.92\textwidth, height=0.39\textheight, keepaspectratio]{capturas_demo/#1}%
+            }{%
+                \IfFileExists{evidencias_intermodular_postman/#1}{%
+                    \includegraphics[width=0.92\textwidth, height=0.39\textheight, keepaspectratio]{evidencias_intermodular_postman/#1}%
+                }{%
+                    \fbox{\parbox{0.88\textwidth}{\centering\vspace{0.8cm}\textbf{[Figura pendiente de subir al proyecto Overleaf: \texttt{#2}]}\vspace{0.8cm}}}%
+                }%
+            }%
+        }%
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+% Macro visible para campos externos pendientes de confirmar antes de exportar el PDF
+\newcommand{\porconfirmar}[1]{\textcolor{red!70!black}{\textbf{[POR CONFIRMAR: #1]}}}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+% ==============================================================================
+% INICIO DEL DOCUMENTO
+% ==============================================================================
+\begin{document}
+
+% ==============================================================================
+% PORTADA OFICIAL NEBRIJA
+% ==============================================================================
+\begin{titlepage}
+    \AddToShipoutPicture*{\BackgroundPic}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{1.1cm}
+
+    {\Large\bfseries INSTITUTO NEBRIJA DE FORMACIÓN PROFESIONAL\par}
+    \vspace{0.3cm}
+    {\large Ciclo Formativo de Grado Superior --- DAM 2\par}
+    \vspace{0.15cm}
+    {\normalsize Proyecto Intermodular: Desarrollo de Aplicaciones Multiplataforma (2º Curso)\par}
+
+    \vspace{1.3cm}
+    \rule{\textwidth}{0.8pt}
+    \vspace{0.45cm}
+
+    {\LARGE\bfseries Memoria Técnica del Proyecto --- Hito de Seguimiento (60--70 \%)\par}
+    \vspace{0.4cm}
+    {\large\bfseries VulnFollowUp: Plataforma Multiplataforma Segura y Concurrente de Seguimiento de Vulnerabilidades (CVSS v3.1/v4.0), Remediación Auditada y Riesgo Contractual TIC (DORA)\par}
+
+    \vspace{0.45cm}
+    \rule{\textwidth}{0.8pt}
+    \vspace{0.9cm}
+
+    \begin{minipage}{0.90\textwidth}
+        \centering
+        \itshape
+        \small
+        \textbf{Resumen Ejecutivo}\par
+        \vspace{0.2cm}
+        La presente memoria técnica documenta el diseño arquitectónico, el modelo de datos relacional, la estrategia de seguridad y concurrencia, los casos de uso y las evidencias de verificación correspondientes al \textbf{Hito de Seguimiento (60--70 \%)} de \textbf{VulnFollowUp}, integrado y operativo sobre la rama \texttt{desarrollo}. Construida en torno a una API REST en \textbf{Java 25 LTS} y \textbf{Spring Boot 3.5.7} bajo arquitectura de \textbf{Capas Cerradas} (\texttt{@RestController} $\rightarrow$ DTO \texttt{record} $\rightarrow$ \texttt{@Service} $\rightarrow$ \texttt{@Repository} DAO), la plataforma adopta persistencia explícita en \textbf{JDBC puro + HikariCP} sobre \textbf{PostgreSQL 16.8-bookworm} (\texttt{V001}--\texttt{V004}, 12 tablas y 18 relaciones), autenticación \emph{stateless} RBAC (\texttt{ADMIN}, \texttt{ANALYST}, \texttt{VIEWER}) cifrada por \textbf{HTTPS/TLS (8443)}, validación de arranque XML/XSD anti-XXE, ingesta masiva JSON transaccional con \emph{rollback} atómico, doble verificación cruzada con evidencias \texttt{SHA-256} y un motor concurrente Productor-Consumidor de informes PDF/CSV con notificaciones \emph{Server-Sent Events} (\textbf{SSE}). Asimismo, recoge el avance funcional del cliente \texttt{desktop-client/} (\textbf{Angular 22.1.8 + Ionic 9.0.15}), la verificación híbrida mediante \textbf{52 peticiones / 55 aserciones Postman} y \textbf{5 suites JUnit 5 (19 escenarios)}, la coordinación de despliegue con \textbf{2º ASIR} vía VPN \textbf{Tailscale} y el progreso de los módulos transversales junto a la declaración de uso responsable de IA.
+    \end{minipage}
+
+    \vfill
+
+    \begin{flushleft}
+        \normalsize
+        \textbf{Autores del equipo:} Mateo García Carrasco, Ivanna Simosa Subero y Sergio Barahona Martín\\
+        \textbf{Ciclo y grupo:} Ciclo Formativo de Grado Superior --- Desarrollo de Aplicaciones Multiplataforma (DAM 2)\\
+        \textbf{Curso académico:} 2026/2027\\
+        \textbf{Fecha de entrega:} 11 de diciembre de 2026 (23:59 h)\\
+        \textbf{Tutor/a del proyecto:} \porconfirmar{Nombre del profesorado tutor del Proyecto Intermodular --- Instituto Nebrija}\\
+        \textbf{Archivo de entrega individual:} \texttt{DAM2\_vulnfollowup\_vdic\_\porconfirmar{ApellidoNombre}.pdf}
+    \end{flushleft}
+\end{titlepage}
+\ClearShipoutPicture
+
+% ==============================================================================
+% ÍNDICE PAGINADO
+% ==============================================================================
+\onehalfspacing
+\pagenumbering{roman}
+
+\tableofcontents
+\newpage
+
+\listoffigures
+\newpage
+
+\listoftables
+\newpage
+
+% ==============================================================================
+% CUERPO DEL DOCUMENTO
+% ==============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ------------------------------------------------------------------------------
+% 1. INTRODUCCIÓN, JUSTIFICACIÓN Y OBJETIVOS
+% ------------------------------------------------------------------------------
+\section{Introducción, Justificación y Objetivos}
+
+\subsection{Justificación y Contexto Operativo (CVSS y Normativa DORA)}
+
+\textbf{VulnFollowUp} nace como respuesta técnica a la dispersión habitual en la gestión corporativa de vulnerabilidades, inventarios tecnológicos y terceros proveedores. En entornos reales, las organizaciones suelen registrar escaneos en hojas de cálculo inconexas, carecen de trazabilidad criptográfica sobre quién corrigió o validó una incidencia, y no cruzan el impacto técnico de una vulnerabilidad con la cobertura contractual de los proveedores responsables de la infraestructura afectada.
+
+Su diseño parte de un principio claro: \textbf{separar de forma estricta la exposición técnica de cada sistema del control operativo y normativo que exige su resolución}, garantizando en todo momento quién aplica cada parche, quién valida su cierre mediante evidencias verificables y bajo qué cobertura contractual y regulatoria (\textbf{Reglamento UE 2022/2554 --- DORA}) se gestiona el riesgo. El flujo funcional completo articula cuatro pilares:
+
+\begin{enumerate}
+    \item \textbf{Gobierno de infraestructura y terceros TIC:} registro y mantenimiento lógico de activos tecnológicos (aplicaciones web, servidores, bases de datos o servicios \emph{cloud}), vinculados a sus responsables internos, proveedores TIC y contratos SLA con cálculo automático de alertas DORA (\texttt{VENCIDO} y \texttt{PROXIMO\_A\_VENCER}).
+    \item \textbf{Ingesta estandarizada y detección:} catalogación individual o importación masiva asíncrona en JSON de vulnerabilidades \textbf{CVSS v3.1 y v4.0} con validación estricta de formato (RFC 8259), coherencia vectorial y atomicidad transaccional completa, así como apertura y evolución controlada de \textbf{hallazgos} sobre activos concretos.
+    \item \textbf{Remediación auditable y control dual:} registro de acciones correctivas, comentarios técnicos y archivos de evidencia almacenados con saneamiento de ruta y firma \textbf{SHA-256}, exigiendo segregación de funciones para que un segundo usuario autorizado valide el cierre definitivo del hallazgo.
+    \item \textbf{Control de acceso y reporte ejecutivo:} operación segmentada bajo tres perfiles cerrados (\texttt{ADMIN}, \texttt{ANALYST} y \texttt{VIEWER}) sobre comunicaciones cifradas (\textbf{HTTPS/TLS}), completada con un motor concurrente de generación de informes en \textbf{PDF} y \textbf{CSV} con notificación en tiempo real (\emph{Server-Sent Events}) y contrapresión frente a saturación.
+\end{enumerate}
+
+\subsection{Alcance del Corte Integrado (Hito 60--70 \%)}
+
+En el momento de redactar esta memoria (\textbf{60--70 \% de avance integrado en la rama \texttt{desarrollo}}), la plataforma dispone de su arquitectura central plenamente operativa: modelo relacional reproducible en PostgreSQL 16.8 sobre Docker, capa servidora completa en Java 25 / Spring Boot 3.5.7 / JDBC puro con sus \textbf{12 controladores REST} y \textbf{20 DTOs \texttt{record}}, baterías de datos sintéticos, pruebas automatizadas JUnit 5 (\textbf{5 suites / 19 escenarios}), validación continua de higiene en GitHub Actions y el arranque funcional de la aplicación cliente web/escritorio en \textbf{Angular 22 + Ionic 9} (autenticación e inventario completo de activos, junto a los 11 modelos y 11 servicios HTTP/\emph{multipart}/SSE/\emph{Blob}). Todo ello queda consolidado sobre una base estable para completar en la fase final (70--100 \%) las vistas restantes del cliente de escritorio, el cliente móvil Android (\texttt{ADR-005}), las pruebas integradas \emph{end-to-end} con el despliegue conjunto de ASIR y la promoción definitiva a \texttt{main}.
+
+\subsection{Objetivo General y Objetivos Específicos}
+
+\textbf{Objetivo general:} diseñar, implementar y verificar \textbf{VulnFollowUp}, una plataforma multiplataforma segura, concurrente y auditable que centralice el ciclo de vida de los activos TIC, las vulnerabilidades, los hallazgos, las evidencias de remediación y los contratos con proveedores bajo criterios OWASP, CVSS y cumplimiento DORA, garantizando trazabilidad de responsables, doble verificación y escalabilidad hasta el despliegue final.
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Objetivos específicos del proyecto y estado de cumplimiento en el Hito 60--70 \%}
+    \label{tab:objetivos-especificos}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.30\hsize\raggedright\arraybackslash}X >{\hsize=1.86\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{ID} & \textbf{Objetivo específico} & \textbf{Estado en el corte} \\
+        \midrule
+        OE-1 & Modelar en PostgreSQL 16.8 el esquema normalizado de 12 tablas (\texttt{V001}--\texttt{V004}) y carga sintética idempotente (\texttt{S001}--\texttt{S004}) sobre Docker aislado. & \textbf{Cumplido en este corte} \\
+        \addlinespace[3pt]
+        OE-2 & Construir una API REST por Capas Cerradas con DTOs \texttt{record} (Java 25), capa DAO en JDBC puro + HikariCP y control transaccional manual (\texttt{commit}/\texttt{rollback}). & \textbf{Cumplido en este corte} \\
+        \addlinespace[3pt]
+        OE-3 & Aplicar seguridad por diseño desde el arranque hasta el dato: XML/XSD \emph{fail-fast} anti-XXE, secretos externos, TLS 8443, BCrypt, RBAC, anti-autoverificación, SHA-256 y anti-CSV Injection. & \textbf{Cumplido en este corte} \\
+        \addlinespace[3pt]
+        OE-4 & Integrar concurrencia acotada, contrapresión (\texttt{CallerRunsPolicy}, \texttt{429}) y notificaciones SSE en importación JSON y generación PDF/CSV. & \textbf{Cumplido en este corte} \\
+        \addlinespace[3pt]
+        OE-5 & Dar soporte al gobierno de terceros TIC (SGE / DORA) con cálculo de alertas \texttt{VENCIDO} y \nolinkurl{PROXIMO_A_VENCER}. & \textbf{Cumplido en backend}; UI dedicada pendiente \\
+        \addlinespace[3pt]
+        OE-6 & Implantar verificación multinivel (Postman, \texttt{curl}, 19 escenarios JUnit 5) y disciplina DevSecOps en GitHub Actions (\nolinkurl{repo-hygiene.yml}) manteniendo \texttt{main} congelada. & \textbf{Cumplido en este corte} \\
+        \addlinespace[3pt]
+        OE-7 & Desplegar clientes en fases progresivas: base web/escritorio Angular/Ionic integrada y cierre de vistas restantes + Android (\texttt{ADR-005}) + despliegue ASIR en fase final. & \textbf{En curso} (cierre en fase 70--100 \%) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% 2. STACK TECNOLÓGICO, VERSIONES E INFRAESTRUCTURA
+% ------------------------------------------------------------------------------
+\section{Stack Tecnológico, Versiones e Infraestructura}
+
+\subsection{Ficha Técnica Completa del Stack Verificado}
+
+La Tabla~\ref{tab:stack-tecnologico} consolida las herramientas y versiones exactas verificadas en \nolinkurl{backend/pom.xml}, \texttt{compose.yaml}, \nolinkurl{infra-config/infraestructura.xml}, \nolinkurl{desktop-client/package.json} y \nolinkurl{.github/workflows/repo-hygiene.yml}:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Stack tecnológico, versiones exactas y arquitectura de VulnFollowUp}
+    \label{tab:stack-tecnologico}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.58\hsize\raggedright\arraybackslash}X >{\hsize=0.90\hsize\raggedright\arraybackslash}X >{\hsize=1.52\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Capa / Área} & \textbf{Tecnología y versión} & \textbf{Uso real en VulnFollowUp y exclusiones explícitas} \\
+        \midrule
+        Lenguaje y Runtime & \textbf{Java 25 LTS} (\texttt{25.0.4}, \texttt{<release>25</release>}) y \textbf{Apache Maven 3.9.16} & Compilación y ejecución del backend aprovechando \texttt{record} inmutables, \emph{pattern matching} y \nolinkurl{InetAddress.ofLiteral()}. \\
+        \addlinespace[3pt]
+        Framework y librerías backend & \textbf{Spring Boot 3.5.7} (\texttt{web}, \texttt{security}, \texttt{validation}, \texttt{test}, SLF4J/Logback) + \textbf{OpenPDF 2.0.3} & Tomcat embebido HTTPS/SSE, RBAC \emph{stateless} HTTP Basic + \texttt{\seqsplit{BCryptPasswordEncoder}(12)}, Bean Validation e informes PDF. \textbf{Sin Spring Data JPA ni JWT.} \\
+        \addlinespace[3pt]
+        Persistencia y Base de Datos & \textbf{PostgreSQL 16.8-bookworm}, driver JDBC \texttt{42.7.14} y \textbf{HikariCP} (\texttt{maxPoolSize=10}) & \textbf{JDBC puro + Patrón DAO} (10 interfaces / 10 impl.), \texttt{V001}--\texttt{V004} y semillas \texttt{S001}--\texttt{S004}. \textbf{No se emplea XAMPP ni MySQL/MariaDB.} \\
+        \addlinespace[3pt]
+        Infraestructura y Despliegue & \textbf{Docker Compose} (\nolinkurl{compose.yaml}), XML/XSD anti-XXE, \textbf{Tomcat HTTPS 8443} (\texttt{PKCS\#12}), \textbf{Tailscale} & PostgreSQL ligado a \nolinkurl{127.0.0.1:5433} $\rightarrow$ \texttt{5432} con volumen \nolinkurl{vulnfollowup_pgdata} y Docker Secret (\nolinkurl{secrets/db_password.txt}); almacén generado con \texttt{keytool}; VM de pruebas ASIR accesible vía VPN \textbf{Tailscale}. \\
+        \addlinespace[3pt]
+        Clientes y API & \textbf{Angular 22.1.8}, \textbf{Ionic 9.0.15}, \textbf{TypeScript \textasciitilde{}6.0.0}, \textbf{RxJS \textasciitilde{}7.8.2}, \textbf{Ionicons 8.1.1} & \nolinkurl{desktop-client/} operativo (login, layout por roles, CRUD activos, 11 modelos y 11 servicios); \nolinkurl{android-app/} pendiente de confirmación PMDM (\texttt{ADR-005}). \\
+        \addlinespace[3pt]
+        Pruebas y CI/CD & \textbf{Postman}, \texttt{curl.exe}, \textbf{JUnit 5 + Mockito + MockMvc} (5 suites / 19 escenarios), \textbf{GitHub Actions} & Batería manual (52 peticiones / 55 aserciones HTTPS 8443), pruebas automáticas (\texttt{mvn test}) y flujo CI \nolinkurl{repo-hygiene.yml} (\texttt{contents: read}). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Arranque Endurecido (\emph{Fail-Fast}) y Configuración Externa}
+
+Para evitar el acoplamiento de credenciales o puertos dentro del código fuente compilado o de Git, \texttt{XMLEnvironmentPostProcessor} y \texttt{XMLConfigurationLoader} interceptan el arranque de Spring Boot antes de inicializar el \emph{DataSource}: validan sintáctica y estructuralmente \nolinkurl{infra-config/infraestructura.xml} frente al esquema W3C \nolinkurl{infra-config/infraestructura.xsd} aplicando directivas seguras \emph{anti-XXE} (\texttt{DISALLOW\_DOCTYPE\_DECL} y bloqueo de entidades externas), leen únicamente desde rutas locales excluidas de Git los ficheros \nolinkurl{secrets/db_password.txt} y \nolinkurl{secrets/ssl_keystore_password.txt} y exponen el servidor Tomcat exclusivamente por \textbf{HTTPS/TLS en el puerto 8443} mediante el almacén \texttt{PKCS\#12} (\nolinkurl{keystore/localhost.p12} generado localmente con \nolinkurl{scripts/generar-certificado-dev.ps1} o \texttt{.sh}).
+
+\begin{lstlisting}[style=damstyle, language=XML, caption={Configuración externa validada por XSD al arranque en infra-config/infraestructura.xml}, label={lst:infraestructura-xml}]
+<?xml version="1.0" encoding="UTF-8"?>
+<infraestructura xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:noNamespaceSchemaLocation="infraestructura.xsd">
+    <aplicacion>
+        <nombre>vulnfollowup-backend</nombre>
+    </aplicacion>
+    <servidor>
+        <puerto>8443</puerto>
+        <ssl>
+            <enabled>true</enabled>
+            <key-store>keystore/localhost.p12</key-store>
+            <key-store-passwordFile>secrets/ssl_keystore_password.txt</key-store-passwordFile>
+            <key-store-type>PKCS12</key-store-type>
+            <key-alias>vulnfollowup</key-alias>
+            <protocol>TLS</protocol>
+        </ssl>
+    </servidor>
+    <baseDatos>
+        <motor>POSTGRESQL</motor>
+        <host>127.0.0.1</host>
+        <puerto>5433</puerto>
+        <nombre>vulnfollowup_dev</nombre>
+        <usuario>vulnfollowup_local_user</usuario>
+        <passwordFile>secrets/db_password.txt</passwordFile>
+        <ssl>false</ssl>
+    </baseDatos>
+</infraestructura>
+\end{lstlisting}
+
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% 3. ARQUITECTURA Y DATOS
+% ------------------------------------------------------------------------------
+\section{Arquitectura y Datos}
+
+\subsection{Fundamentación Normativa y Decisiones de Arquitectura (ADRs)}
+
+El diseño técnico de \textbf{VulnFollowUp} distingue con rigor entre \textbf{activo} (recurso corporativo de hardware, software o servicio), \textbf{vulnerabilidad} (debilidad catalogada mediante identificador \textbf{CVE} y métrica \textbf{CVSS v3.1/v4.0} en rango $[0.0, 10.0]$ con escala cerrada \texttt{INFORMATIVA}, \texttt{BAJA}, \texttt{MEDIA}, \texttt{ALTA}, \texttt{CRITICA}) y \textbf{hallazgo} (detección real de una vulnerabilidad sobre un activo concreto), integrando además la supervisión de proveedores TIC y acuerdos de nivel de servicio (SLA) exigida por el \textbf{Reglamento (UE) 2022/2554 (DORA)}. Antes de implementar ningún paquete se consolidaron cinco decisiones formales en \nolinkurl{docs/architecture/decisions.md}:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Resumen de Decisiones de Arquitectura (ADR-001 a ADR-005)}
+    \label{tab:adrs}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.48\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\raggedright\arraybackslash}X >{\hsize=1.84\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{ADR} & \textbf{Decisión tomada} & \textbf{Justificación técnica y contrapartida (\emph{trade-off})} & \textbf{Estado actual} \\
+        \midrule
+        \texttt{ADR-001} & Punto de entrada único vía API REST HTTPS (8443) & Aísla la BD evitando exponer credenciales o el puerto 5433 a los clientes; centraliza validaciones de negocio y RBAC. & Implementada \\
+        \addlinespace[3pt]
+        \texttt{ADR-002} & RBAC en servidor sin tablas de permisos granulares & Los 3 roles fijos (\texttt{ADMIN}, \texttt{ANALYST}, \texttt{VIEWER}) residen en \texttt{usuarios}/\texttt{roles}/\nolinkurl{usuario_rol}; autorización en \texttt{SecurityConfig}. Sacrifica roles dinámicos en caliente a cambio de claridad y auditoría directa. & Implementada \\
+        \addlinespace[3pt]
+        \texttt{ADR-003} & PostgreSQL 16.8 en Docker en \nolinkurl{127.0.0.1:5433} & Entornos equivalentes entre integrantes con volumen persistente \nolinkurl{vulnfollowup_pgdata} y \nolinkurl{secrets/db_password.txt} sin exponer puertos al exterior. & Implementada \\
+        \addlinespace[3pt]
+        \texttt{ADR-004} & JDBC puro + HikariCP + Patrón DAO (sin JPA/Hibernate) & Control SQL literal (\texttt{PreparedStatement}), tipos nativos (\texttt{INET}, \texttt{RETURNING}, \texttt{ON CONFLICT}) y transacciones multi-DAO explícitas (\texttt{setAutoCommit(false)}). Asume mayor código DAO frente a un ORM. & Implementada \\
+        \addlinespace[3pt]
+        \texttt{ADR-005} & Estrategia de \nolinkurl{android-app/} abierta (Capacitor vs. nativo) & No condiciona la API REST ni la BD al cumplirse \texttt{ADR-001}; evita duplicar esfuerzos hasta confirmar criterio con PMDM. & Pendiente de confirmación PMDM \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Arquitectura Interna por Capas Cerradas}
+
+Para impedir el acoplamiento entre transporte HTTP, reglas de negocio y persistencia SQL, el backend aplica una \textbf{arquitectura de Capas Cerradas} en la que cada capa únicamente dialoga con su nivel contiguo inferior mediante inyección de dependencias por constructor:
+
+\begin{center}
+    \textbf{Cliente HTTPS (8443)} $\rightarrow$ \texttt{SecurityConfig} (RBAC) $\rightarrow$ \texttt{controller/} (12) $\rightarrow$ \texttt{dto/} (20 \texttt{record}) $\rightarrow$ \texttt{servicio/} (12) $\rightarrow$ \texttt{dao/} (10) + \texttt{modelo/} (10) $\rightarrow$ \textbf{PostgreSQL 16.8}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Capa \texttt{controller/} (12 controladores \texttt{@RestController}):} mapea las rutas bajo \texttt{/api/v1/}, gestiona transporte JSON, ficheros \emph{multipart}, descargas binarias \texttt{byte[]} y canales \texttt{SseEmitter}, aplica validación declarativa \texttt{@Valid} y traduce respuestas a códigos HTTP semánticos (\texttt{200}, \texttt{201}, \texttt{202}, \texttt{204}, \texttt{400}, \texttt{401}, \texttt{403}, \texttt{404}, \texttt{409}, \texttt{429}, \texttt{503}). Ningún controlador importa ni invoca DAOs ni entidades de \texttt{modelo/}.
+    \item \textbf{Capa \texttt{dto/} (20 \texttt{record} inmutables de Java 25):} aísla el esquema relacional excluyendo campos sensibles (como \texttt{passwordHash} en \texttt{UsuarioResponseDto} o trazas internas en \texttt{HealthResponseDto}), normaliza valores por defecto en constructores compactos (\texttt{ActivoDto} y \texttt{ProveedorDto} garantizan \texttt{activo = true} si se omite) y distingue contratos de entrada y salida enriquecida (\texttt{activoNombre}, \texttt{vulnerabilidadCve}, \texttt{estadoDora}, \texttt{subidoPorNombre}).
+    \item \textbf{Capa \texttt{servicio/} (12 clases \texttt{@Service}):} concentra validaciones CVSS, \texttt{InetAddress.ofLiteral()} para IPv4/IPv6 sin resolución DNS, vigencia DORA, máquina de estados de hallazgos, doble verificación, cálculo \texttt{SHA-256}, resolución real del usuario vía \texttt{SecurityContextHelper} y los motores concurrentes.
+    \item \textbf{Capa \texttt{dao/} y \texttt{modelo/} (10 interfaces DAO, 10 \texttt{*DaoJdbcImpl} \texttt{@Repository} y 10 POJOs):} encapsula consultas SQL con \texttt{PreparedStatement} y \emph{try-with-resources}, aportando sobrecargas con parámetro \texttt{Connection} para transacciones coordinadas. La proporción de 12 servicios frente a 10 DAOs se debe a que \texttt{HealthService} consulta directamente el \texttt{DataSource} (\texttt{conn.isValid(2)}) sin tabla propia y \texttt{InformeService} reutiliza DAOs existentes gestionando el ciclo en RAM.
+    \item \textbf{Pool centralizado (\texttt{DbProperties} y \texttt{DataSourceConfig}):} \texttt{DbProperties} (\texttt{@ConfigurationProperties(prefix = "app.db")}) enmascara la contraseña en \texttt{toString()} (\texttt{password=****}), y \texttt{DataSourceConfig} configura \textbf{HikariCP} (\texttt{maxPoolSize = 10}, \texttt{connectionTimeoutMs = 30000}, \texttt{initializationFailTimeout = 1}) logrando arranque \emph{fail-fast} si PostgreSQL no responde.
+\end{itemize}
+
+\evidenciafigura{diagrama_capas_cerradas.png}{diagrama\_capas\_cerradas.png}{Arquitectura interna por Capas Cerradas de VulnFollowUp y arranque temprano XML/XSD anti-XXE.}{fig:capas-cerradas}
+
+\subsection{Modelo Relacional (12 Tablas), Integridad en Profundidad y Dominio SGE / DORA}
+
+La base de datos PostgreSQL 16.8 se construye mediante cuatro migraciones secuenciales inmutables (\nolinkurl{database/migrations/V001} a \texttt{V004}) y cuatro bloques funcionales: identidad y perfiles (\texttt{roles}, \texttt{usuarios}, \texttt{usuario\_rol} en \texttt{V001}), terceros y activos (\texttt{proveedores}, \texttt{contratos}, \texttt{activos} en \texttt{V002}), catálogo CVSS y detecciones (\texttt{vulnerabilidades}, \texttt{hallazgos} en \texttt{V003} con unicidad \texttt{uq\_hallazgo\_activo\_vulnerabilidad} sobre \texttt{(activo\_id, vulnerabilidad\_id)}) e ingesta/resolución (\texttt{remediaciones}, \texttt{comentarios}, \texttt{evidencias}, \texttt{importaciones\_lote} en \texttt{V004}).
+
+El modelo completo contiene \textbf{12 tablas y 18 relaciones} documentadas vectorialmente en \nolinkurl{database/diagrama-eer.svg} (sin patas de gallo, diferenciando \textbf{8 relaciones de origen obligatorio \texttt{1:N}} con clave foránea \texttt{NOT NULL} y \textbf{10 relaciones de origen opcional \texttt{0..1:N}} con clave foránea anulable y política \texttt{ON DELETE SET NULL} para preservar el historial de activos sin proveedor/contrato externo, hallazgos aún sin analista asignado, remediaciones pendientes de segundo verificador, evidencias vinculadas a hallazgo antes de abrir remediación o registros históricos ante desvinculación de usuario). Asimismo, se aplica defensa en profundidad mediante restricciones \texttt{CHECK} (rango CVSS $[0.0, 10.0]$, patrón hexadecimal \texttt{SHA-256} de 64 caracteres, coherencia \texttt{fecha\_fin >= fecha\_inicio}), tipo nativo \texttt{INET}, \textbf{baja lógica} (\texttt{activo = FALSE} en \texttt{DELETE} sobre activos, proveedores y contratos) y evaluación dinámica DORA en \texttt{ContratoService} (\texttt{VIGENTE}, \texttt{PROXIMO\_A\_VENCER}, \texttt{VENCIDO}, \texttt{INACTIVO}) expuesta en \texttt{GET} \nolinkurl{/api/v1/contratos/alertas-dora}.
+
+\evidenciafigura{diagrama_eer.png}{diagrama\_eer.png (exportado desde database/diagrama-eer.svg)}{Diagrama Entidad-Relación Extendido (EER) completo de VulnFollowUp: 12 tablas y 18 relaciones con verbos y cardinalidades 1:N / 0..1:N.}{fig:diagrama-eer}
+
+\subsection{Transacciones JDBC Explícitas y Evolución de \texttt{'PARCIAL'} en Lotes JSON}
+
+Al prescindir de un ORM (\texttt{ADR-004}), la atomicidad en operaciones multi-tabla se gobierna manualmente desde la capa \texttt{servicio/} sobre una misma \texttt{Connection} de HikariCP (\texttt{setAutoCommit(false)} $\rightarrow$ invocación de DAOs participantes $\rightarrow$ \texttt{commit()} o \texttt{rollback()} $\rightarrow$ restauración de \texttt{autoCommit} en \texttt{finally}). Este patrón rige dos flujos críticos:
+
+\begin{enumerate}
+    \item \textbf{Ciclo de vida de hallazgos y doble verificación (\texttt{HallazgoService} + \texttt{RemediacionService}):} las transiciones siguen el grafo dirigido \texttt{TRANSICIONES\_VALIDAS} (\texttt{ABIERTO}, \texttt{EN\_REVISION}, \texttt{EN\_REMEDIACION}, \texttt{RESUELTO}, \texttt{FALSO\_POSITIVO}, \texttt{RIESGO\_ACEPTADO}), impidiendo saltos ilegales (\texttt{409 Conflict}). Al crear una remediación se persiste el plan y se pasa el hallazgo a \texttt{EN\_REMEDIACION} en una única transacción; en \texttt{verificarRemediacion}, tras imponer el verificador real mediante \texttt{SecurityContextHelper} y exigir un usuario distinto a \texttt{remediado\_por}, se marca \texttt{verificado = TRUE} y se transiciona el hallazgo a \texttt{RESUELTO} en la misma transacción JDBC (si el cambio de estado falla, el \texttt{rollback()} revierte también la verificación).
+    \item \textbf{Ingesta masiva JSON y política \emph{todo o nada} (\texttt{ImportacionLoteService}):} antes de abrir conexión a BD se valida fichero no vacío y sintaxis RFC 8259 (\texttt{400 Bad Request} inmediato). Posteriormente, cada elemento se valida (CVE/VFU, CVSS 3.1/4.0, vector y severidad) y se aplica \texttt{VulnerabilidadDaoJdbcImpl.upsert} (\texttt{INSERT ... ON CONFLICT (cve\_id) DO UPDATE}). Aunque en la migración inicial \texttt{V004} la restricción \texttt{chk\_importaciones\_estado} contempló el estado \texttt{'PARCIAL'}, en la implementación final del servicio se priorizó la consistencia del catálogo aplicando una política estricta \textbf{todo o nada}: un solo registro inválido desencadena \texttt{conn.rollback()} completo ($0$ inserciones) y registra \texttt{FALLIDO} con \texttt{detalles\_error} exacto en una conexión aparte, respetando la inmutabilidad de \texttt{V004} hasta decidir futuras evoluciones (\emph{Savepoint}/\emph{dry-run} o limpieza YAGNI).
+\end{enumerate}
+
+\evidenciafigura{secuencia_transaccion_jdbc.png}{secuencia\_transaccion\_jdbc.png}{Secuencia transaccional JDBC explícita (\texttt{setAutoCommit(false)} / \texttt{commit} / \texttt{rollback}) en doble verificación y lotes JSON.}{fig:transaccion-jdbc}
+
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% 4. ESTRATEGIA DE CONCURRENCIA Y SEGURIDAD
+% ------------------------------------------------------------------------------
+\section{Estrategia de Concurrencia y Seguridad}
+
+\subsection{Concurrencia Acotada, Contrapresión (\emph{Backpressure}) y SSE}
+
+Para evitar el bloqueo de los hilos HTTP de Tomcat durante operaciones pesadas, el backend separa dos motores concurrentes diferenciados:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Comparativa de los motores concurrentes en AsyncConfig e InformeService}
+    \label{tab:motores-concurrencia}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.66\hsize\raggedright\arraybackslash}X >{\hsize=1.12\hsize\raggedright\arraybackslash}X >{\hsize=1.22\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Característica} & \textbf{Importación JSON (\texttt{AsyncConfig})} & \textbf{Informes PDF/CSV (\texttt{InformeService})} \\
+        \midrule
+        Ejecutor y colas & \texttt{importacionExecutor} (\texttt{\seqsplit{ThreadPoolTaskExecutor}}): \texttt{core=2}, \texttt{max=4}, \texttt{queue=50}. & \texttt{\seqsplit{ArrayBlockingQueue}}(5) $\rightarrow$ \texttt{Hilo-Despachador} (\texttt{take()}) $\rightarrow$ \texttt{\seqsplit{ThreadPoolExecutor}}(2) (\texttt{\seqsplit{LinkedBlockingQueue}}(2), \texttt{\seqsplit{CallerRunsPolicy}}). \\
+        \addlinespace[3pt]
+        Respuesta y rechazo & Devuelve \texttt{202 Accepted} tras registrar \nolinkurl{EN_PROCESO}; consulta posterior en \texttt{GET} \nolinkurl{/api/v1/importaciones/}\texttt{\{id\}}. & \texttt{202 Accepted} si entra en cola; rechazo inmediato \textbf{\texttt{429 Too Many Requests}} si \texttt{offer()} falla (cola llena). \\
+        \addlinespace[3pt]
+        Sincronización sin bloqueos globales & Aislamiento transaccional JDBC por lote (\emph{Connection} dedicada). & \texttt{\seqsplit{RegistroInforme}} inmutable en \texttt{\seqsplit{ConcurrentHashMap}}.compute, 4 contadores \texttt{\seqsplit{AtomicInteger}} y caché RAM acotada a 50 con \texttt{\seqsplit{ConcurrentLinkedDeque}}. \\
+        \addlinespace[3pt]
+        Notificación y cierre & Apagado ordenado (\texttt{\seqsplit{waitForTasksToCompleteOnShutdown}}=true, 30 s). & Canal \texttt{SseEmitter} (\nolinkurl{/api/v1/informes/}\texttt{\{id\}}\nolinkurl{/eventos}, evento \texttt{informe-listo}, 120 s) y parada limpia con \texttt{@PreDestroy}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Seguridad RBAC (\texttt{SecurityConfig}) y Controles OWASP}
+
+Toda la seguridad de acceso se gobierna en \texttt{SecurityConfig.java} mediante sesiones \emph{stateless}, \texttt{BCryptPasswordEncoder(12)} enlazado a \texttt{CustomUserDetailsService} y política de cierre por defecto (\texttt{.anyRequest().denyAll()}). La Tabla~\ref{tab:matriz-rbac} recoge los permisos reales de cada perfil y la Tabla~\ref{tab:controles-owasp} resume las salvaguardas transversales verificadas:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Matriz de autorización RBAC implementada en SecurityConfig.java}
+    \label{tab:matriz-rbac}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.46\hsize\raggedright\arraybackslash}X >{\hsize=1.54\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Perfil / Nivel} & \textbf{Rutas y verbos HTTP autorizados en servidor (\texttt{/api/v1})} \\
+        \midrule
+        Público (sin auth) & \texttt{GET} \nolinkurl{/api/v1/health}, \texttt{POST} \nolinkurl{/api/v1/auth/login} y \nolinkurl{/error}. \\
+        \addlinespace[3pt]
+        \texttt{VIEWER} & Únicamente lectura (\texttt{GET} \nolinkurl{/api/v1/**}): activos, vulnerabilidades, hallazgos, remediaciones, evidencias, comentarios, proveedores, contratos, alertas DORA, lotes e informes/SSE/descarga. \\
+        \addlinespace[3pt]
+        \texttt{ANALYST} & Lectura completa (\texttt{GET}) + \texttt{PUT} \nolinkurl{/activos/**}, \texttt{POST} sobre \nolinkurl{/hallazgos/**}, \nolinkurl{/remediaciones/**}, \nolinkurl{/comentarios/**}, \nolinkurl{/evidencias/**}, \nolinkurl{/informes/**} y \texttt{PATCH} sobre \nolinkurl{/hallazgos/**} y \nolinkurl{/remediaciones/**}. \\
+        \addlinespace[3pt]
+        \texttt{ADMIN} & Todos los permisos anteriores más \texttt{POST} sobre \nolinkurl{/proveedores/**}, \nolinkurl{/contratos/**}, \nolinkurl{/activos/**}, \nolinkurl{/vulnerabilidades/**}, \nolinkurl{/importaciones/**}; \texttt{PUT} sobre \nolinkurl{/proveedores/**}, \nolinkurl{/contratos/**}; y \texttt{DELETE} sobre \nolinkurl{/proveedores/**}, \nolinkurl{/contratos/**}, \nolinkurl{/activos/**}. \\
+        \addlinespace[3pt]
+        Resto de peticiones & Bloqueo automático con \texttt{401 Unauthorized} (anónimos), \texttt{403 Forbidden} (rol insuficiente) o \nolinkurl{anyRequest().denyAll()}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Controles de seguridad OWASP y prevención de fugas en VulnFollowUp}
+    \label{tab:controles-owasp}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.56\hsize\raggedright\arraybackslash}X >{\hsize=1.44\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Amenaza / Principio} & \textbf{Mitigación implementada y archivo responsable} \\
+        \midrule
+        Inyección SQL y XXE & Consultas parametrizadas (\texttt{PreparedStatement}) en los 10 DAOs y parsers XML bloqueando DOCTYPE y entidades externas en \texttt{\seqsplit{XMLConfigurationLoader}}. \\
+        \addlinespace[3pt]
+        Identidad real y segregación & \texttt{\seqsplit{SecurityContextHelper}} impone el usuario autenticado en creación/verificación, bloqueando autoverificación (\texttt{409 Conflict}) en \texttt{RemediacionService}. \\
+        \addlinespace[3pt]
+        Evidencias y \emph{Path Traversal} & Cálculo criptográfico real \texttt{SHA-256} (64 hex), validación de tipo/tamaño (10 MB) y saneamiento de ruta (\nolinkurl{Path.normalize()}) en \texttt{EvidenciaService}. \\
+        \addlinespace[3pt]
+        Inyección CSV (\texttt{CWE-1236}) & Neutralización de celdas con prefijo peligroso (\texttt{=}, \texttt{+}, \texttt{-}, \texttt{@}, tabulador) al exportar informes CSV en \texttt{InformeService}. \\
+        \addlinespace[3pt]
+        Cifrado, CORS y secretos & TLS 8443 (\texttt{PKCS\#12}), CORS parametrizado sin comodín inseguro \texttt{*}, exclusiones estrictas en \nolinkurl{.gitignore} y vigilancia automática en \nolinkurl{repo-hygiene.yml}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% 5. CASOS DE USO, DIAGRAMAS DE FLUJO Y VERIFICACIÓN
+% ------------------------------------------------------------------------------
+\section{Casos de Uso, Diagramas de Flujo y Verificación}
+
+\subsection{Catálogo de Casos de Uso (\texttt{CU-01} a \texttt{CU-09}) y Flujos Críticos}
+
+La especificación funcional de \nolinkurl{docs/architecture/use-cases-and-flows.md} detalla los nueve casos de uso principales del sistema (actores, precondiciones, flujo principal, flujos alternativos y postcondiciones), resumidos en la Tabla~\ref{tab:casos-uso} junto a sus diagramas vectoriales en \nolinkurl{docs/architecture/diagrams/}:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Resumen de Casos de Uso (CU-01 a CU-09) y actores autorizados}
+    \label{tab:casos-uso}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.36\hsize\raggedright\arraybackslash}X >{\hsize=0.78\hsize\raggedright\arraybackslash}X >{\hsize=1.86\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Código} & \textbf{Actores} & \textbf{Caso de uso y comportamiento principal / errores controlados} \\
+        \midrule
+        \texttt{CU-01} & \texttt{ADMIN}, \texttt{ANALYST}, \texttt{VIEWER} & Autenticación contra \nolinkurl{/auth/login} (BCrypt coste 12) y aplicación de matriz RBAC (\texttt{400}/\texttt{401}/\texttt{403}). \\
+        \addlinespace[3pt]
+        \texttt{CU-02} & Todos autenticados & Consulta de listados, detalles de activos, catálogos y alertas DORA (\nolinkurl{/contratos/alertas-dora}). \\
+        \addlinespace[3pt]
+        \texttt{CU-03} & \texttt{ADMIN} & Alta, edición y baja lógica (\texttt{204}) de proveedores TIC, contratos SLA y altas/bajas de activos (\texttt{400}/\texttt{404}/\texttt{409}). \\
+        \addlinespace[3pt]
+        \texttt{CU-04} & \texttt{ADMIN}, \texttt{ANALYST} & Actualización de activos (IP literal) y alta de vulnerabilidades CVSS v3.1/v4.0 en catálogo (\texttt{ADMIN}). \\
+        \addlinespace[3pt]
+        \texttt{CU-05} & \texttt{ADMIN}, \texttt{\seqsplit{importacionExecutor}} & Importación masiva JSON \emph{multipart} (\texttt{202}), \texttt{upsert} transaccional y \emph{rollback} atómico ante error (\texttt{FALLIDO}). \\
+        \addlinespace[3pt]
+        \texttt{CU-06} & \texttt{ADMIN}, \texttt{ANALYST} & Alta de hallazgos (par único activo--vulnerabilidad), transiciones de estado y plan de remediación. \\
+        \addlinespace[3pt]
+        \texttt{CU-07} & \texttt{ADMIN}, \texttt{ANALYST} & Registro de comentarios técnicos y subida de evidencias con firma \texttt{SHA-256} y anti-\emph{Path Traversal}. \\
+        \addlinespace[3pt]
+        \texttt{CU-08} & \texttt{ADMIN}, \texttt{ANALYST} & Doble verificación cruzada de remediación (\texttt{verificado = true} + cierre atómico a \texttt{RESUELTO}, bloqueo \texttt{409} si autoverifica). \\
+        \addlinespace[3pt]
+        \texttt{CU-09} & Todos + \texttt{Hilo-Despachador} & Solicitud (\texttt{ADMIN}/\texttt{ANALYST} $\rightarrow$ \texttt{202}/\texttt{429}), consulta, suscripción SSE (\texttt{informe-listo}) y descarga PDF/CSV. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\evidenciafigura{diagrama_casos_de_uso.png}{diagrama\_casos\_de\_uso.png (exportado desde docs/architecture/diagrams/diagrama-casos-de-uso.svg)}{Diagrama general de Casos de Uso de VulnFollowUp (CU-01 a CU-09) y actores RBAC/asíncronos.}{fig:casos-uso}
+
+\evidenciafigura{flujo_importacion_json.png}{flujo\_importacion\_json.png (exportado desde docs/architecture/diagrams/flujo-importacion-json.svg)}{Flujo de Importación Masiva JSON Transaccional con validación RFC 8259 y rollback completo.}{fig:flujo-importacion}
+
+\evidenciafigura{flujo_hallazgos_remediacion.png}{flujo\_hallazgos\_remediacion.png (exportado desde docs/architecture/diagrams/flujo-hallazgos-remediacion.svg)}{Flujo de ciclo de vida de vulnerabilidades, hallazgos, CVSS y remediación con doble verificación cruzada.}{fig:flujo-remediacion}
+
+\evidenciafigura{secuencia_informes_concurrentes.png}{secuencia\_informes\_concurrentes.png (exportado desde docs/architecture/diagrams/secuencia-informes-concurrentes.svg)}{Secuencia concurrente de generación de informes ejecutivos PDF/CSV (\texttt{ArrayBlockingQueue(5)}, \texttt{CallerRunsPolicy} y notificaciones SSE).}{fig:secuencia-informes}
+
+\FloatBarrier
+
+\subsection{Metodología, Privacidad Inicial del Repositorio y Flujo Git}
+
+El proyecto sigue una metodología incremental por hitos semanales definida en \nolinkurl{docs/planning/weekly-workflow.md}. Desde el inicio, el equipo decidió crear el repositorio en \textbf{modo privado} para prevenir fugas accidentales mientras se definían la configuración XML, los scripts TLS y las semillas de base de datos; tras consolidar los controles de \texttt{SECURITY.md}, excluir secretos mediante \texttt{.gitignore} y activar \nolinkurl{repo-hygiene.yml}, el repositorio fue auditado y abierto a público.
+
+El flujo de versiones (\texttt{CONTRIBUTING.md}) emplea las ramas permanentes \texttt{main}, \texttt{desarrollo}, \texttt{trabajo/ivanna} y \texttt{trabajo/mateo}, junto a \texttt{trabajo/sergio} y ramas auxiliares puntuales. Todo cambio entra mediante \emph{Pull Request} evaluado bajo \nolinkurl{.github/pull_request_template.md} e integrado en \texttt{desarrollo} con \emph{merge commits} (\texttt{--no-ff}), manteniendo \texttt{main} congelada en el arranque inicial (\texttt{a315522}) hasta completar la versión final validada para producción.
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Alineación de aportaciones y Pull Requests integradas hasta el Hito 60--70 \%}
+    \label{tab:reparto-prs}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.58\hsize\raggedright\arraybackslash}X >{\hsize=0.76\hsize\raggedright\arraybackslash}X >{\hsize=1.66\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Integrante} & \textbf{Ramas / PRs} & \textbf{Entregables integrados en \texttt{desarrollo} y en curso en rama personal} \\
+        \midrule
+        \textbf{Ivanna Simosa Subero} & \nolinkurl{trabajo/ivanna}, \nolinkurl{refactor/datasource-bean} (\texttt{PR \#1, \#3, \#7, \#8, \#9, \#12, \#14}) & Arranque del repo, Docker Compose, CI y \texttt{CODEOWNERS}; migraciones \texttt{V001}--\texttt{V004}; Maven Java 25 + HikariCP + \texttt{UsuarioDao}; primera capa BCrypt/RBAC; \texttt{DbProperties}/\texttt{DataSourceConfig}; ingesta JSON con rollback; bootstrap XML/XSD anti-XXE, TLS 8443, RBAC \emph{stateless}, motor concurrente PDF/CSV con SSE y pruebas JUnit. \\
+        \addlinespace[3pt]
+        \textbf{Mateo García Carrasco} & \nolinkurl{trabajo/mateo}, \nolinkurl{feature/database-seeding-cu1} (\texttt{PR \#2, \#4, \#6, \#10, \#13}) & Semillas sintéticas \texttt{S001}--\texttt{S004} y limpieza Docker; módulos JDBC de activos, proveedores, vulnerabilidades, hallazgos, remediaciones, comentarios, evidencias \texttt{SHA-256} y contratos DORA; DTOs \texttt{record} Java 25 y tests; cliente \nolinkurl{desktop-client/} en Angular 22 + Ionic 9; JavaDoc 100 \% del backend, diagramas vectoriales \texttt{.svg} y coordinación ASIR. \\
+        \addlinespace[3pt]
+        \textbf{Sergio Barahona Martín} & \nolinkurl{trabajo/sergio} (\texttt{PR \#5} e integraciones doc.) & Especificación JSON (\nolinkurl{docs/api/json-import-format.md}), modelo documental de roles (\nolinkurl{user-role-model.md}), plan de pruebas manuales HTTPS 8443 (\nolinkurl{test-plan-core.md}), datasets sintéticos \texttt{data/} y documentación transversal (\nolinkurl{docs/sge/}, \texttt{digitalizacion/}, \texttt{sostenibilidad/}). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\evidenciafigura{captura_github_network.png}{captura\_github\_network.png}{Trazabilidad de ramas de trabajo y Pull Requests integradas sobre \texttt{desarrollo} manteniendo \texttt{main} en el arranque.}{fig:github-network}
+
+\subsection{Inventario de Controladores REST (\texttt{/api/v1})}
+
+La Tabla~\ref{tab:controladores-api} inventaría los \textbf{12 controladores REST} implementados en \nolinkurl{backend/src/main/java/com/vulnfollowup/backend/controller/}:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Inventario de controladores de la API REST v1 sobre HTTPS (8443)}
+    \label{tab:controladores-api}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.86\hsize\raggedright\arraybackslash}X >{\hsize=0.62\hsize\raggedright\arraybackslash}X >{\hsize=1.52\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Controlador} & \textbf{Ruta base (\texttt{/api/v1})} & \textbf{Responsabilidad funcional y nivel RBAC} \\
+        \midrule
+        \texttt{HealthController} & \nolinkurl{/health} & Estado de BD vía \texttt{DataSource} (\texttt{UP}/\texttt{DEGRADED}), acceso público. \\
+        \addlinespace[2pt]
+        \texttt{AuthController} & \nolinkurl{/auth} & Autenticación \texttt{POST /login} devolviendo \texttt{\seqsplit{UsuarioResponseDto}} sin hash. \\
+        \addlinespace[2pt]
+        \texttt{ActivoController} & \nolinkurl{/activos} & CRUD de activos, baja lógica (\texttt{ADMIN}) y edición (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
+        \texttt{ProveedorController} & \nolinkurl{/proveedores} & Catálogo de proveedores TIC y criticidad (\texttt{ADMIN} en escritura). \\
+        \addlinespace[2pt]
+        \texttt{ContratoController} & \nolinkurl{/contratos} & Contratos SLA y cálculo DORA \nolinkurl{/alertas-dora} (\texttt{ADMIN} en escritura). \\
+        \addlinespace[2pt]
+        \texttt{\seqsplit{VulnerabilidadController}} & \nolinkurl{/vulnerabilidades} & Catálogo CVE/CVSS v3.1 y v4.0 (\texttt{ADMIN} en alta, lectura todos). \\
+        \addlinespace[2pt]
+        \texttt{HallazgoController} & \nolinkurl{/hallazgos} & Vinculación activo--vulnerabilidad y transiciones de estado (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
+        \texttt{RemediacionController} & \nolinkurl{/remediaciones} & Plan de remediación y doble verificación cruzada (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
+        \texttt{ComentarioController} & \nolinkurl{/comentarios} & Bitácora técnica asociada a hallazgos (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
+        \texttt{EvidenciaController} & \nolinkurl{/evidencias} & Registro JSON y subida \emph{multipart} con \texttt{SHA-256} (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
+        \texttt{ImportacionController} & \nolinkurl{/importaciones} & Carga JSON masiva \emph{multipart} asíncrona (\texttt{ADMIN}) y consulta por lote. \\
+        \addlinespace[2pt]
+        \texttt{InformeController} & \nolinkurl{/informes} & Solicitud (\texttt{ADMIN}/\texttt{ANALYST}), métricas, stream SSE y descarga PDF/CSV. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Datos Sintéticos y Pruebas Manuales en Postman (Evidencias 1 a 8)}
+
+Conforme a \texttt{SECURITY.md}, todas las pruebas emplean datos 100 \% sintéticos: semillas \texttt{S001}--\texttt{S004} (usuarios con hash BCrypt de coste 12 y escenarios DORA como \emph{CloudSecure Iberia S.A.} / \texttt{CTR-2024-CSEC-002} y \emph{HostingSur S.L.}), lotes válidos (\nolinkurl{data/valid/assets.json}, \texttt{providers.json}, \texttt{vulnerabilities\_valid.json}) y lotes negativos (\nolinkurl{data/invalid/assets_invalid.json}, \texttt{providers\_invalid.json}, \texttt{vulnerabilities\_invalid\_rollback.json} y \texttt{vulnerabilities\_malformed\_syntax.json}). La batería completa en \nolinkurl{docs/testing/postman/} ejecutada sobre \texttt{https://localhost:8443} supera \textbf{52 peticiones y 55 aserciones}, respaldada por las capturas recogidas a continuación:
+
+\evidenciafigura{1_resumenGlobal_estructuraPostman.png}{1\_resumenGlobal\_estructuraPostman.png}{Estructura de la colección VulnFollowUp API REST y ejecución íntegra de la batería de pruebas de integración (52 peticiones / 55 aserciones superadas) sobre HTTPS (8443).}{fig:postman-1}
+
+\evidenciafigura{2_loginCorrecto_sin_fugaDeContrasena.png}{2\_loginCorrecto\_sin\_fugaDeContrasena.png}{Verificación de autenticación segura (\texttt{POST /api/v1/auth/login}) mediante BCrypt y validación de DTO de salida sin exposición de \texttt{passwordHash}.}{fig:postman-2a}
+
+\evidenciafigura{2_import_rol_analysts_403.png}{2\_import\_rol\_analysts\_403.png}{Comprobación específica de rechazo \texttt{403 Forbidden} al intentar ejecutar importación masiva JSON con perfil \texttt{ANALYST} (ruta reservada a \texttt{ADMIN}).}{fig:postman-2b}
+
+\evidenciafigura{3_bloqueo_RBAC.png}{3\_bloqueo\_RBAC.png}{Validación de control de acceso basado en roles (RBAC stateless) con rechazo \texttt{401 Unauthorized} ante peticiones anónimas y \texttt{403 Forbidden} para perfiles no autorizados (\texttt{VIEWER} / \texttt{ANALYST}).}{fig:postman-3}
+
+\evidenciafigura{4_alertas_dora.png}{4\_alertas\_dora.png}{Detección automatizada de incumplimientos contractuales DORA (\texttt{GET /api/v1/contratos/alertas-dora}), identificando contratos vencidos (\texttt{VENCIDO}) vinculados a proveedores TIC.}{fig:postman-4}
+
+\evidenciafigura{5_importacionMasivaJson_RollBack.png}{5\_importacionMasivaJson\_RollBack.png}{Control de atomicidad transaccional JDBC (rollback completo a 0 inserciones) en la ingesta asíncrona de lotes JSON con errores semánticos (\texttt{CP-IMP-02}).}{fig:postman-5}
+
+\evidenciafigura{6_evidencia_multipart_SHA-256.png}{6\_evidencia\_multipart\_SHA-256.png}{Carga de evidencia técnica vía \texttt{multipart/form-data} (\texttt{POST /api/v1/evidencias/upload}) con cálculo automático de huella criptográfica SHA-256 de 64 caracteres hexadecimales.}{fig:postman-6}
+
+\evidenciafigura{7_doble_verificacion_Cruzada.png}{7\_doble\_verificacion\_Cruzada.png}{Aplicación del principio de segregación de funciones en \texttt{PATCH /api/v1/remediaciones/\{id\}/verificar}: bloqueo \texttt{409 Conflict} ante autoverificación y cierre a estado \texttt{RESUELTO} (\texttt{200 OK}) por un segundo operador autorizado.}{fig:postman-7}
+
+\evidenciafigura{8_informes_concurrentes_y_metricas.png}{8\_informes\_concurrentes\_y\_metricas.png}{Monitorización en tiempo real del motor concurrente de informes PDF/CSV (\texttt{GET /api/v1/informes/metricas}), verificando la cola acotada \texttt{ArrayBlockingQueue(5)} y los contadores atómicos de ejecución.}{fig:postman-8}
+
+\FloatBarrier
+
+\subsection{Batería Automatizada JUnit 5 (19 Escenarios) e Higiene en GitHub Actions}
+
+Las pruebas unitarias, de seguridad web y de integración real en PostgreSQL suman \textbf{5 suites y 19 métodos \texttt{@Test}} verificados en \nolinkurl{backend/src/test/java/com/vulnfollowup/backend/}:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Suites JUnit 5 implementadas en backend/ (19 escenarios en total)}
+    \label{tab:suites-junit}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=1.12\hsize\raggedright\arraybackslash}X >{\hsize=0.30\hsize\centering\arraybackslash}X >{\hsize=1.76\hsize\raggedright\arraybackslash}X >{\hsize=0.82\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Suite de pruebas} & \textbf{Tests} & \textbf{Reglas y componentes verificados} & \textbf{Resultado real} \\
+        \midrule
+        \texttt{\seqsplit{SecurityRbacMockMvcTest}} & 6 & Matriz RBAC (\texttt{VIEWER}/\texttt{ANALYST}/\texttt{ADMIN}), \texttt{401}, \texttt{403}, \texttt{denyAll} y CORS (\texttt{@WebMvcTest} + MockMvc). & 6/6 en verde \\
+        \addlinespace[3pt]
+        \texttt{\seqsplit{RemediacionYEvidenciaServiceTest}} & 5 & Doble verificación cruzada, bloqueo autoverificación, rollback ante estado inválido y \texttt{SHA-256} / anti-Path-Traversal (Mockito). & 5/5 en verde \\
+        \addlinespace[3pt]
+        \texttt{\seqsplit{InformeServiceConcurrencyTest}} & 3 & Saturación determinista con \texttt{\seqsplit{CountDownLatch}}, cola \texttt{\seqsplit{ArrayBlockingQueue}}(5), \texttt{429}, contadores atómicos, PDF/CSV y anti-CSV Injection. & 3/3 en verde \\
+        \addlinespace[3pt]
+        \texttt{\seqsplit{TransaccionRollbackJdbcTest}} & 2 & Rollback atómico real en PostgreSQL (via \texttt{\seqsplit{PostgresTestSupport}} y \texttt{Assumptions}) en lotes JSON e importación. & 2/2 en verde (Docker activo) \\
+        \addlinespace[3pt]
+        \texttt{\seqsplit{ContratoActivoProveedorIntegrationTest}} & 3 & Integración DAO/Servicio real frente a PostgreSQL 16.8: proveedores, contratos DORA, activos e IP nativa \texttt{INET}. & 3/3 en verde (Docker activo) \\
+        \midrule
+        \textbf{Total batería (\texttt{mvn clean test})} & \textbf{19} & Ejecución íntegra con PostgreSQL en Docker levantado y sembrado. & \textbf{19/19 (\porconfirmar{Tiempo s})} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\evidenciafigura{captura_mvn_test_actions.png}{captura\_mvn\_test\_actions.png}{Ejecución de \texttt{mvn clean test} en verde (19/19 escenarios) y validación de higiene en GitHub Actions (\texttt{repo-hygiene.yml}).}{fig:mvn-actions}
+
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% 6. UI/UX Y AVANCE DE CLIENTES
+% ------------------------------------------------------------------------------
+\section{UI/UX y Avance de Clientes}
+
+\subsection{Cliente Web y de Escritorio (\texttt{desktop-client/})}
+
+Implementado con \textbf{Angular 22.1.8} (\emph{standalone components} + \emph{signals}), \textbf{Ionic 9.0.15}, \textbf{TypeScript 6.0.0} y \textbf{RxJS 7.8.2}, el cliente \nolinkurl{desktop-client/} se comunica exclusivamente con \texttt{https://localhost:8443/api/v1} (\texttt{ADR-001}) y verifica estrictamente tipos (\texttt{npm run typecheck}) y empaquetado de producción (\texttt{npm run build}):
+
+\begin{itemize}
+    \item \textbf{Autenticación e interceptor (\texttt{core/}):} \texttt{AuthService} autentica contra \texttt{POST} \nolinkurl{/api/v1/auth/login}, guarda perfil y cabecera HTTP Basic UTF-8 en \texttt{sessionStorage} (efímero por pestaña) y expone señales reactivas alineadas con \texttt{SecurityConfig}; \texttt{authInterceptor} adjunta \texttt{Authorization} y cierra sesión ante \texttt{401}; \texttt{authGuard}, \texttt{guestGuard} y \texttt{roleGuard} gobiernan las transiciones de ruta.
+    \item \textbf{Navegación y control visual por rol (\texttt{MainLayoutComponent}):} \texttt{ion-split-pane} responsivo con menú lateral corporativo, insignia de rol en cabecera y visibilidad condicionada (\texttt{ADMIN} visualiza \emph{Importación JSON} y \emph{Usuarios y Roles}; las pantallas en diseño aparecen señalizadas como \emph{Próx.}).
+    \item \textbf{Pantalla de acceso (\texttt{LoginPage}) e Inventario (\texttt{ActivosPage}):} \texttt{LoginPage} incorpora validación reactiva y aviso específico de error TLS \texttt{0} para aceptar el certificado autofirmado local en \nolinkurl{https://localhost:8443/api/v1/health}. \texttt{ActivosPage} ofrece 4 tarjetas KPI computadas, filtrado combinado (criticidad en servidor, buscador textual e inactivos), modal reactivo de alta/edición con validación IPv4/IPv6 (\texttt{validadorDireccionIp}) y carga paralela \texttt{forkJoin} garantizando coherencia Proveedor TIC $\leftrightarrow$ Contrato SLA (\texttt{V002}), baja lógica con confirmación (\texttt{204}) y botones adaptados a \texttt{ADMIN}, \texttt{ANALYST} y \texttt{VIEWER}.
+    \item \textbf{Modelos y servicios listos:} el cliente dispone ya de las \textbf{11 interfaces TypeScript} alineadas con los \texttt{record} DTO del backend y los \textbf{11 servicios HTTP}, incluyendo cargas \texttt{multipart/form-data} (\texttt{ImportacionesService}, \texttt{EvidenciasService}), streaming autenticado \textbf{SSE} (\texttt{InformesService.suscribirEventos()} con \texttt{fetch} y \texttt{EventSource}) y descarga binaria \texttt{Blob} PDF/CSV.
+\end{itemize}
+
+\evidenciafigura{captura_desktop_login_activos.png}{captura\_desktop\_login\_activos.png}{Vistas operativas de \texttt{desktop-client/} (Angular 22 + Ionic 9): \texttt{LoginPage} e inventario CRUD de \texttt{ActivosPage} conectado a HTTPS 8443.}{fig:desktop-client}
+
+\subsection{Wireframes Figma, Respaldo Estático y Cliente Móvil (\texttt{ADR-005})}
+
+Antes de abrir el desarrollo de las vistas restantes marcadas como \emph{Próx.} en \texttt{MainLayoutComponent}, el equipo ultima la congelación del prototipo visual en \textbf{Figma} (\porconfirmar{Enlace público de solo lectura al proyecto Figma}) junto a su respaldo estático en \nolinkurl{docs/ui/}. Por su parte, \nolinkurl{android-app/} permanece acotado bajo \texttt{ADR-005} a la espera de confirmar con PMDM si se empaqueta el cliente Ionic mediante Capacitor o se desarrolla un cliente nativo independiente consumiendo la misma API REST v1.
+
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% 7. AVANCE DE LOS MÓDULOS TRANSVERSALES Y DECLARACIÓN DE USO DE IA
+% ------------------------------------------------------------------------------
+\section{Avance de los Módulos Transversales y Declaración de Uso de IA}
+
+\subsection{Estado de Entregables en Módulos Transversales}
+
+La Tabla~\ref{tab:modulos-transversales} resume el estado de avance y la documentación integrada en \texttt{docs/} para cada módulo transversal de 2º DAM:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Avance de los módulos transversales vinculados a VulnFollowUp}
+    \label{tab:modulos-transversales}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.72\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\raggedright\arraybackslash}X >{\hsize=1.56\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Módulo transversal} & \textbf{Ubicación en repo} & \textbf{Estado en el corte 60--70 \% y aportación al proyecto} \\
+        \midrule
+        Sistemas de Gestión Empresarial (SGE) & \nolinkurl{docs/sge/README.md} & Entregable redactado e integrado por Sergio Barahona Martín: conexión del inventario de activos con proveedores TIC, criticidad empresarial, contratos SLA y alertas DORA (\nolinkurl{/contratos/alertas-dora}). \\
+        \addlinespace[3pt]
+        Digitalización Aplicada & \nolinkurl{docs/digitalizacion/README.md} & Documentado e integrado: justificación de la digitalización y automatización de vulnerabilidades, evidencias SHA-256 y trazabilidad frente a hojas de cálculo manuales. \\
+        \addlinespace[3pt]
+        Sostenibilidad Aplicada & \nolinkurl{docs/sostenibilidad/README.md} & Documentado e integrado: eficiencia del código Java 25, contención de recursos con colas acotadas y Docker, y extensión de la vida útil segura de activos TIC mediante remediación temprana. \\
+        \addlinespace[3pt]
+        Inglés Profesional y Ampliación de Inglés & \nolinkurl{docs/english/README.md} y \nolinkurl{README.md} & \nolinkurl{README.md} técnico completo en inglés y espacio \nolinkurl{docs/english/} preparado; glosario CVSS/DORA y guion de presentación planificados para cierre. \\
+        \addlinespace[3pt]
+        Itinerario Personal para la Empleabilidad II (IPE II) & \nolinkurl{docs/ipe/README.md} & Espacio preparado en \nolinkurl{docs/ipe/}; desarrollo del análisis de perfiles de ciberseguridad/desarrollo, prevención TIC y trabajo en equipo asignado en fase final. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Declaración de Uso Responsable de Inteligencia Artificial (\texttt{ai-usage.md})}
+
+En cumplimiento estricto de las normas acordadas en \nolinkurl{docs/planning/ai-usage.md}, el equipo declara que el empleo de asistentes de Inteligencia Artificial durante este Hito de Seguimiento (60--70 \%) se ha regido por los siguientes principios:
+
+\begin{itemize}
+    \item \textbf{Regla del 100 \% de comprensión y autoría:} ningún fragmento de código Java/TypeScript, consulta SQL, configuración Docker o bloque documental asistido por IA se ha integrado en \texttt{desarrollo} sin revisión cruzada mediante \emph{Pull Request} y sin capacidad total por parte del equipo para explicarlo línea a línea en defensa técnica.
+    \item \textbf{Ámbitos de apoyo autorizados:} estructuración inicial de documentación técnica y diagramas, contraste de alternativas arquitectónicas (JDBC puro + DAO frente a JPA en \texttt{ADR-004}), apoyo en sintaxis PostgreSQL / concurrencia / Angular Signals y generación de datos sintéticos ficticios para \texttt{S001}--\texttt{S004}, \nolinkurl{data/valid/} y \nolinkurl{data/invalid/}.
+    \item \textbf{Exclusión absoluta de secretos y datos reales:} en ningún momento se han introducido contraseñas locales (\nolinkurl{secrets/*.txt}), ficheros \texttt{.env}, almacenes \texttt{.p12}, tokens ni datos personales reales en herramientas de IA.
+\end{itemize}
+
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% 8. CONCLUSIONES Y TRABAJO FUTURO (FASE 70--100 %)
+% ------------------------------------------------------------------------------
+\section{Conclusiones y Trabajo Futuro (Fase 70--100 \%)}
+
+\subsection{Conclusiones del Corte 60--70 \%}
+
+Al alcanzar este hito de seguimiento integrado en \texttt{desarrollo}, el trabajo realizado permite extraer cuatro conclusiones respaldadas por el comportamiento verificado del sistema:
+
+\begin{enumerate}
+    \item \textbf{Viabilidad de un núcleo backend transparente sin dependencias opacas:} implementar el servidor en Java 25 y Spring Boot 3.5.7 sobre \textbf{JDBC puro, HikariCP y PostgreSQL 16.8} (\texttt{ADR-004}) otorga control literal sobre consultas (\texttt{INET}, \texttt{ON CONFLICT}, \texttt{RETURNING}) y transacciones explícitas en procesos críticos como importación masiva y verificación dual.
+    \item \textbf{Seguridad y cumplimiento normativo ejecutables y verificables:} la validación XML/XSD anti-XXE previa al arranque, TLS en puerto 8443 sin secretos versionados, RBAC \emph{stateless} con bloqueo de autoverificación, saneamiento con huella \texttt{SHA-256}, alertas DORA y motor PDF/CSV protegido contra saturación (\texttt{429}) e inyección CSV (\texttt{CWE-1236}) funcionan de manera integrada y conectan ya con el cliente web/escritorio.
+    \item \textbf{Reducción objetiva de riesgos gracias a la verificación híbrida:} combinar baterías sintéticas (\texttt{S001}--\texttt{S004} y \texttt{data/}), las 52 peticiones Postman, las \textbf{5 suites JUnit 5 (19 escenarios)} y el control continuo en \nolinkurl{repo-hygiene.yml} proporciona una red de seguridad sólida frente a regresiones.
+    \item \textbf{Importancia del gobierno del repositorio en equipo:} comenzar en repositorio privado hasta auditar credenciales, canalizar todo cambio vía \emph{Pull Request} desde ramas \texttt{trabajo/*} hacia \texttt{desarrollo} y reservar \texttt{main} congelada en \texttt{a315522} ha permitido coordinar a los tres integrantes manteniendo estabilidad técnica y transparencia sobre el alcance restante.
+\end{enumerate}
+
+\subsection{Hoja de Ruta hacia la Fase Final (70--100 \%)}
+
+Para culminar el proyecto en el tramo final (70--100 \%) se planifican las siguientes actuaciones concretas:
+
+\begin{itemize}
+    \item \textbf{Cierre de interfaces UI/UX y cliente web (\nolinkurl{desktop-client/}):} congelar los bocetos de Figma con respaldo estático en \nolinkurl{docs/ui/}, actualizar \texttt{README.md} con el estado actual y completar las vistas conectadas restantes aprovechando los 11 servicios Angular ya desarrollados (Hallazgos, Vulnerabilidades CVSS, Proveedores TIC, Contratos DORA, Importación JSON e Informes/SSE).
+    \item \textbf{Cliente móvil Android (\texttt{ADR-005}) y procesos complementarios:} cerrar con PMDM la estrategia de \nolinkurl{android-app/} y valorar la ampliación de historial persistente de informes y auditoría estructurada si el alcance final lo requiere.
+    \item \textbf{Despliegue conjunto con 2º ASIR y pruebas E2E:} completar el Despliegue 2 con el Grupo 1 de 2º ASIR (canal Slack \texttt{\#grupo-3}) utilizando la red VPN \textbf{Tailscale} hacia \texttt{vulnserver} (\nolinkurl{100.75.19.101}, tras validar la demo preliminar del 09-12-2026), ejecutando la colección Postman y la aplicación cliente completa contra el servidor desplegado.
+    \item \textbf{CI ampliado y promoción controlada a \texttt{main}:} incorporar ejecución automatizada de compilación/pruebas Maven en GitHub Actions, completar \nolinkurl{docs/ipe/} y \nolinkurl{docs/english/} y realizar el \emph{Pull Request} final desde \texttt{desarrollo} hacia \texttt{main} con etiquetado de versión estable \texttt{v1.0.0}.
+\end{itemize}
+
+\FloatBarrier
+
+\end{document}

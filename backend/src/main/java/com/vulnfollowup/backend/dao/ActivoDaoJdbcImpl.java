@@ -1,8 +1,5 @@
 package com.vulnfollowup.backend.dao;
 
-//Implementacion JDBC del patron DAO para la entidad activo
-//Utiliza PreparedStatement y ResultSet conectados al pool de HikariCP
-
 import com.vulnfollowup.backend.modelo.Activo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +16,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación JDBC pura de {@link ActivoDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Opera mediante {@link PreparedStatement} y {@link ResultSet} sobre la tabla {@code activos},
+ * convirtiendo el tipo nativo {@code INET} de PostgreSQL con {@code host(direccion_ip)} y usando
+ * {@code RETURNING} e inserciones compatibles con conexiones transaccionales externas.
+ * </p>
+ */
 @Repository
 public class ActivoDaoJdbcImpl implements ActivoDao {
 

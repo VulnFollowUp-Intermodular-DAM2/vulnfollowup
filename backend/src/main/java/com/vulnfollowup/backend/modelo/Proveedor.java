@@ -3,12 +3,14 @@ package com.vulnfollowup.backend.modelo;
 import java.time.OffsetDateTime;
 
 /**
- * Clase POJO (Plain Old Java Object) que representa la tabla 'proveedores' de la BBDD.
+ * Clase POJO (Plain Old Java Object) que representa la tabla {@code proveedores} de PostgreSQL.
  *
- * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
- * - Esta clase actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
- * - El DAO (ProveedorDaoJdbcImpl) lee las filas de PostgreSQL con un ResultSet y rellena
- *   objetos de esta clase para enviarlos al resto de la aplicacion (controladores REST).
+ * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate) y Capas Cerradas:
+ * <ul>
+ *   <li>Actúa únicamente como contenedor interno de datos en memoria (sin anotaciones {@code @Entity}).</li>
+ *   <li>El DAO ({@code ProveedorDaoJdbcImpl}) mapea las filas de {@code ResultSet} para que {@code ProveedorService}
+ *       valide las reglas de negocio y lo transforme en {@code ProveedorDto}.</li>
+ * </ul>
  */
 public class Proveedor {
 
@@ -43,8 +45,16 @@ public class Proveedor {
     public Proveedor() {
     }
 
-    //Constructor con parametros, cuando queramos crear un proveedor nuevo en Java
-    //antes de mandarlo a guardar en la BBDD mediante un insert
+    /**
+     * Crea una nueva instancia de dominio {@link Proveedor} habilitada por defecto ({@code activo = true})
+     * y con criticidad {@code MEDIA} cuando no se especifica, lista para insertarse en PostgreSQL.
+     *
+     * @param nombre           razón social o nombre comercial único del proveedor TIC.
+     * @param cifNif           identificador fiscal único (CIF/NIF) del proveedor.
+     * @param emailContacto    correo electrónico de contacto operativo.
+     * @param telefonoContacto teléfono de contacto directo.
+     * @param criticidad       clasificación de criticidad SGE/DORA; por defecto {@code "MEDIA"}.
+     */
     public Proveedor(String nombre, String cifNif, String emailContacto, String telefonoContacto, String criticidad) {
         this.nombre = nombre;
         this.cifNif = cifNif;

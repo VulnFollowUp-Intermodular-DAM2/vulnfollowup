@@ -4,11 +4,13 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 /**
- * Clase POJO (Plain Old Java Object) que representa la tabla 'contratos' de la BBDD (V002).
+ * Clase POJO (Plain Old Java Object) que representa la tabla {@code contratos} de PostgreSQL.
  *
- * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
- * - Actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
- * - Modela los contratos de soporte, SLA y fechas de vigencia DORA vinculados a proveedores TIC.
+ * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate) y Capas Cerradas:
+ * <ul>
+ *   <li>Actúa únicamente como contenedor interno de datos en memoria (sin anotaciones {@code @Entity}).</li>
+ *   <li>Modela los contratos de soporte, SLA y fechas de vigencia DORA vinculados a proveedores TIC.</li>
+ * </ul>
  */
 public class Contrato {
 
@@ -46,7 +48,17 @@ public class Contrato {
     public Contrato() {
     }
 
-    //Constructor con parametros, para instanciar un contrato nuevo en Java antes de insertarlo
+    /**
+     * Crea una nueva instancia de dominio {@link Contrato} habilitada por defecto ({@code activo = true})
+     * para su inserción en base de datos.
+     *
+     * @param proveedorId      identificador del proveedor TIC titular del contrato.
+     * @param codigoReferencia código único de referencia contractual.
+     * @param descripcion      descripción del alcance del servicio contratado.
+     * @param fechaInicio      fecha de entrada en vigor del contrato.
+     * @param fechaFin         fecha prevista de vencimiento o revisión DORA.
+     * @param nivelSla         acuerdo de nivel de servicio (SLA) pactado.
+     */
     public Contrato(Integer proveedorId, String codigoReferencia, String descripcion,
                     LocalDate fechaInicio, LocalDate fechaFin, String nivelSla) {
         this.proveedorId = proveedorId;

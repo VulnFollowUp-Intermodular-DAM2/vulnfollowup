@@ -33,7 +33,14 @@ public class InformeController {
     }
 
     /**
-     * Encola una solicitud de informe en segundo plano y responde de inmediato con {@code 202 Accepted}.
+     * Encola una solicitud de informe en segundo plano y responde de inmediato con {@code 202 Accepted}
+     * ({@code POST /api/v1/informes}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN} y {@code ANALYST}.
+     * </p>
+     *
+     * @param request parámetros opcionales del informe (título, formato {@code PDF} o {@code CSV} y rango de fechas).
+     * @return respuesta {@code 202 Accepted} con el estado inicial {@link InformeEstadoDto} y su UUID asignado.
      */
     @PostMapping
     public ResponseEntity<InformeEstadoDto> solicitarInforme(
@@ -43,7 +50,13 @@ public class InformeController {
     }
 
     /**
-     * Expone las métricas concurrentes de la cola acotada, el pool de workers y los contadores atómicos.
+     * Expone las métricas concurrentes de la cola acotada, el pool de workers y los contadores atómicos
+     * ({@code GET /api/v1/informes/metricas}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @return respuesta {@code 200 OK} con la instantánea de métricas {@link InformeMetricasDto}.
      */
     @GetMapping("/metricas")
     public ResponseEntity<InformeMetricasDto> obtenerMetricas() {
@@ -51,7 +64,13 @@ public class InformeController {
     }
 
     /**
-     * Consulta el estado actual de un informe generado por su identificador UUID.
+     * Consulta el estado actual de un informe generado por su identificador UUID ({@code GET /api/v1/informes/{id}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param id identificador único UUID del informe solicitado.
+     * @return respuesta {@code 200 OK} con {@link InformeEstadoDto} (o {@code 404 Not Found} si el UUID no existe).
      */
     @GetMapping("/{id}")
     public ResponseEntity<InformeEstadoDto> obtenerEstado(@PathVariable UUID id) {
@@ -59,7 +78,14 @@ public class InformeController {
     }
 
     /**
-     * Canal Server-Sent Events (SSE) que emite el evento {@code informe-listo} cuando concluye la generación.
+     * Canal Server-Sent Events (SSE) que emite el evento {@code informe-listo} cuando concluye la generación
+     * ({@code GET /api/v1/informes/{id}/eventos}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param id identificador único UUID del informe al que se suscribe el cliente.
+     * @return instancia {@link SseEmitter} que notifica en tiempo real al completar la generación.
      */
     @GetMapping(value = "/{id}/eventos", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter suscribirEventos(@PathVariable UUID id) {
@@ -67,7 +93,14 @@ public class InformeController {
     }
 
     /**
-     * Descarga el contenido binario del informe generado (PDF o CSV) una vez completado.
+     * Descarga el contenido binario del informe generado (PDF o CSV) una vez completado
+     * ({@code GET /api/v1/informes/{id}/descargar}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param id identificador único UUID del informe listo para descargar.
+     * @return respuesta {@code 200 OK} con las cabeceras {@code Content-Type}, {@code Content-Disposition} y los bytes del archivo.
      */
     @GetMapping("/{id}/descargar")
     public ResponseEntity<byte[]> descargarInforme(@PathVariable UUID id) {

@@ -3,11 +3,13 @@ package com.vulnfollowup.backend.modelo;
 import java.time.OffsetDateTime;
 
 /**
- * Clase POJO (Plain Old Java Object) que representa la tabla 'comentarios' de la BBDD.
+ * Clase POJO (Plain Old Java Object) que representa la tabla {@code comentarios} de PostgreSQL.
  *
- * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
- * - Actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
- * - Registra la trazabilidad de notas tecnicas y comunicacion entre miembros del equipo en un hallazgo.
+ * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate) y Capas Cerradas:
+ * <ul>
+ *   <li>Actúa únicamente como contenedor interno de datos en memoria (sin anotaciones {@code @Entity}).</li>
+ *   <li>Registra la trazabilidad de notas técnicas y comunicación interna sobre un hallazgo.</li>
+ * </ul>
  */
 public class Comentario {
 
@@ -32,7 +34,13 @@ public class Comentario {
     public Comentario() {
     }
 
-    //Constructor con parametros, para instanciar un nuevo comentario antes de insertarlo en PostgreSQL
+    /**
+     * Crea una nueva instancia {@link Comentario} con los datos mínimos de negocio para persistirla.
+     *
+     * @param hallazgoId identificador del hallazgo al que pertenece la nota técnica.
+     * @param usuarioId  identificador del usuario autor del comentario.
+     * @param contenido  texto de la nota o comentario registrado.
+     */
     public Comentario(Long hallazgoId, Long usuarioId, String contenido) {
         this.hallazgoId = hallazgoId;
         this.usuarioId = usuarioId;

@@ -34,16 +34,13 @@ import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
 
 /**
- * Servicio de importacion masiva JSON en segundo plano (concurrencia + transacciones JDBC)
- *
- *
-
- -Valida la sintaxis JSON antes de tocar la abse e de datos (400 bad request si esta corrupto)
- - Registra el lote como EN_PROCESO y ejecuta la carga e un hilo del pool 'importacionExecutor`
- -Aplica politica atomica (todo o nada) : setAutoCommit(false) -> commit () o rollback () total.
-
+ * Servicio de importación masiva JSON en segundo plano mediante concurrencia y transacciones JDBC.
+ * <ul>
+ *   <li>Valida la sintaxis JSON y el esquema antes de abrir conexión con PostgreSQL ({@code 400 Bad Request} si es inválido).</li>
+ *   <li>Registra el lote en estado {@code EN_PROCESO} identificando al usuario real vía {@link SecurityContextHelper}.</li>
+ *   <li>Aplica política atómica todo o nada ({@code setAutoCommit(false)} con {@code commit} o {@code rollback} completo) en {@code importacionExecutor}.</li>
+ * </ul>
  */
-
 @Service
 public class ImportacionLoteService {
 
@@ -75,6 +72,14 @@ public class ImportacionLoteService {
         this.importacionExecutor = importacionExecutor;
     }
 
+    /**
+     * Valida el fichero JSON recibido, resuelve el usuario autenticado mediante {@link SecurityContextHelper},
+     * crea el registro de lote {@code EN_PROCESO} y encola la carga asíncrona.
+     *
+     * @param file archivo JSON multipart con el listado de vulnerabilidades a importar.
+     * @param ejecutadoPor identificador de respaldo empleado únicamente fuera de peticiones HTTP autenticadas.
+     * @return estado inicial del lote recién registrado ({@code EN_PROCESO}).
+     */
     public ImportacionLoteResponseDto iniciarImportacionVulnerabilidades(MultipartFile file, Long ejecutadoPor) {
         validarArchivoNoVacio(file);
         String nombreFichero = sanitizarNombreFichero(file.getOriginalFilename());
@@ -94,12 +99,23 @@ public class ImportacionLoteService {
         return ImportacionLoteResponseDto.desdeModelo(lote);
     }
 
+    /**
+     * Recupera el historial completo de lotes de importación ordenados de más reciente a más antiguo.
+     *
+     * @return listado de lotes de importación registrados.
+     */
     public List<ImportacionLoteResponseDto> listarTodos() {
         return importacionLoteDao.findAll().stream()
                 .map(ImportacionLoteResponseDto::desdeModelo)
                 .toList();
     }
 
+    /**
+     * Busca un lote de importación por su identificador primario.
+     *
+     * @param id identificador del lote en base de datos.
+     * @return {@link Optional} con el lote encontrado, o vacío si no existe.
+     */
     public Optional<ImportacionLoteResponseDto> buscarPorId(Long id) {
         return importacionLoteDao.findById(id)
                 .map(ImportacionLoteResponseDto::desdeModelo);
