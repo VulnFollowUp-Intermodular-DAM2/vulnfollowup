@@ -16,16 +16,17 @@
 \graphicspath{{./}{capturas_demo/}}
 \usepackage{float}
 \usepackage{placeins}                % Para \FloatBarrier entre secciones
+\usepackage{needspace}               % Evitar cortes de listados/títulos al final de página
 \usepackage{microtype}               % Ajuste fino de espaciado y márgenes
 \usepackage{amsmath}
 \usepackage{amsfonts}
 \usepackage{amssymb}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{url}
 \usepackage{hyperref}
-\usepackage{xurl}
 \urlstyle{tt}
 \usepackage{eso-pic}
 \usepackage{fancyhdr}
-\usepackage{url}
 \usepackage{tabularx}                % Para tablas auto-ajustables
 \usepackage{array}                   % Para anchos proporcionales >{\hsize=...}
 \usepackage{booktabs}                % Para líneas de tabla profesionales
@@ -285,7 +286,7 @@ El miércoles \textbf{09-12-2026} se completó satisfactoriamente una prueba pre
 
 \subsection{Puertos, Red y Configuración Externa de la Aplicación}
 
-Según la configuración verificada en \texttt{compose.yaml}, \nolinkurl{infra-config/infraestructura.xml} y \nolinkurl{desktop-client/README.md}, los servicios de \textbf{VulnFollowUp} utilizan la siguiente matriz de red y aislamiento:
+Según la configuración verificada en \texttt{compose.yaml}, \texttt{infra-config/}\allowbreak\texttt{infraestructura.xml} y \texttt{desktop-client/}\allowbreak\texttt{README.md}, los servicios de \textbf{VulnFollowUp} utilizan la siguiente matriz de red y aislamiento:
 
 \begin{table}[htbp]
     \centering
@@ -294,22 +295,27 @@ Según la configuración verificada en \texttt{compose.yaml}, \nolinkurl{infra-c
     \renewcommand{\arraystretch}{1.3}
     \caption{Matriz de servicios, puertos y seguridad de red en VulnFollowUp}
     \label{tab:puertos-servicios}
-    \footnotesize
-    \begin{tabularx}{\textwidth}{>{\hsize=1.12\hsize\raggedright\arraybackslash}X >{\hsize=0.86\hsize\raggedright\arraybackslash}X >{\hsize=0.68\hsize\raggedright\arraybackslash}X >{\hsize=1.34\hsize\raggedright\arraybackslash}X}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=1.14\hsize\raggedright\arraybackslash}X >{\hsize=0.86\hsize\raggedright\arraybackslash}X >{\hsize=0.68\hsize\raggedright\arraybackslash}X >{\hsize=1.32\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Componente} & \textbf{Puerto / Enlace} & \textbf{Protocolo} & \textbf{Requisitos de red y seguridad} \\
         \midrule
         \texttt{vulnfollowup-}\allowbreak\texttt{postgres} & \nolinkurl{127.0.0.1:5433}\newline $\rightarrow$ \texttt{5432/TCP} & PostgreSQL 16.8 & Expuesto solo en \emph{loopback} local (\texttt{ADR-003}); jamás accesible directamente desde clientes (\texttt{ADR-001}). \\
         \addlinespace[4pt]
-        \texttt{vulnfollowup-}\allowbreak\texttt{backend} & \texttt{8443/TCP} & HTTPS / TLS\newline (PKCS\#12) & API REST Java 25 con certificado en \nolinkurl{keystore/localhost.p12} (o certificado del servidor). \\
+        \texttt{vulnfollowup-}\allowbreak\texttt{backend} & \texttt{8443/TCP} & HTTPS / TLS\newline (PKCS\#12) & API REST Java 25 con certificado en \texttt{keystore/}\allowbreak\texttt{localhost.p12} (o certificado del servidor). \\
         \addlinespace[4pt]
         \texttt{desktop-}\allowbreak\texttt{client} & \texttt{4200/TCP} (dev)\newline \texttt{443/TCP} (prod) & HTTP(S)\newline estático & SPA Angular/Ionic; en producción se recomienda servir \texttt{dist/} tras proxy inverso HTTPS y ajustar \texttt{apiUrl}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-En el Listado~\ref{lst:infraestructura-xml} se muestra la estructura real de \nolinkurl{infra-config/infraestructura.xml}, validada en el arranque frente a \nolinkurl{infra-config/infraestructura.xsd} (con protección anti-XXE), que ASIR adaptará en el servidor sin modificar código Java:
+\FloatBarrier
 
+\Needspace{15\baselineskip}
+En el Listado~\ref{lst:infraestructura-xml} se muestra la estructura real de \texttt{infra-config/}\allowbreak\texttt{infraestructura.xml}, validada en el arranque frente a \texttt{infra-config/}\allowbreak\texttt{infraestructura.xsd} (con protección anti-XXE), que ASIR adaptará en el servidor sin modificar código Java:
+
+\noindent\begin{minipage}{\linewidth}
+\singlespacing
 \begin{lstlisting}[style=javaStyle, language=XML, caption={Configuración externa validada por XSD en infra-config/infraestructura.xml}, label={lst:infraestructura-xml}]
 <?xml version="1.0" encoding="UTF-8"?>
 <infraestructura xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -339,6 +345,7 @@ En el Listado~\ref{lst:infraestructura-xml} se muestra la estructura real de \no
     </baseDatos>
 </infraestructura>
 \end{lstlisting}
+\end{minipage}
 
 \FloatBarrier
 
