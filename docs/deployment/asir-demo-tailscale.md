@@ -86,6 +86,8 @@ Get-Item $zipPath | Format-Table Name, Length
 
 ## 3. Prueba de acceso por Tailscale y subida a la VM de ASIR (PowerShell)
 
+> **Coordinación confirmada DAM / ASIR (`09-12-2026`):** 1) primer acuerdo de forma **presencial**; 2) propuesta posterior por **correo electrónico** con **Tailscale** y el enlace de invitación a **Slack**; 3) operativa técnica, desbloqueos (Fail2ban) y subida de la demo preliminar en **Slack (`#grupo-3`, workspace `Vulnserver`)** hacia el host `vulnserver` (`100.75.19.101`, carpeta `/opt/vulnserver/dam/`, usuario `mgarcia` en grupo `damteam`).
+
 Asegúrate previamente con el compañero de ASIR de que **la máquina virtual esté encendida** y conectada a su *tailnet* compartida.
 
 ```powershell

@@ -26,6 +26,7 @@
 \usepackage{fancyhdr}
 \usepackage{url}
 \usepackage{tabularx}                % Para tablas auto-ajustables
+\usepackage{array}                   % Para anchos proporcionales >{\hsize=...}
 \usepackage{booktabs}                % Para líneas de tabla profesionales
 \usepackage{xcolor}
 \usepackage{listings}
@@ -178,8 +179,8 @@ En el marco de la evaluación \textbf{«Conexión ASIR 09-12-2026»} (fecha lím
 
 Los objetivos técnicos concretos de la sesión fueron:
 \begin{enumerate}
-    \item Establecer comunicación formal y trazable a través del espacio corporativo habilitado por ASIR en \textbf{Slack} (workspace \texttt{Vulnserver}, canal \texttt{\#grupo-3}).
-    \item Incorporar el equipo de desarrollo a la red VPN privada \textbf{Tailscale} (\emph{tailnet}) gestionada por ASIR para acceder a la máquina virtual \texttt{vulnserver} (\texttt{100.75.19.101}, Ubuntu \texttt{26.04.1 LTS}) desde fuera de la red del Instituto Nebrija.
+    \item Formalizar la coordinación iniciada en persona y por correo electrónico dentro del canal corporativo habilitado por ASIR en \textbf{Slack} (workspace \texttt{Vulnserver}, canal \texttt{\#grupo-3}).
+    \item Incorporar el equipo de desarrollo a la red VPN privada \textbf{Tailscale} (\emph{tailnet}) propuesta por ASIR por correo y gestionada para acceder a la máquina virtual \texttt{vulnserver} (\texttt{100.75.19.101}, Ubuntu \texttt{26.04.1 LTS}) desde fuera de la red del Instituto Nebrija.
     \item Validar la autenticación \textbf{SSH} (\texttt{22/TCP}), completar el cambio obligatorio de contraseña inicial, comprobar el principio de mínimo privilegio (\texttt{sudo} restringido) y verificar la pertenencia al grupo \texttt{damteam} con permisos de escritura en \nolinkurl{/opt/vulnserver/dam}.
     \item Documentar de forma transparente las incidencias aparecidas durante la prueba (bloqueo en \textbf{Fail2ban} y error transitorio de \texttt{passwd}) junto con su resolución coordinada.
     \item Empaquetar una versión demo limpia (libre de secretos) y confirmar su subida mediante \texttt{scp} al servidor remoto.
@@ -193,19 +194,22 @@ Los objetivos técnicos concretos de la sesión fueron:
 
 \section{Canal Corporativo y Participantes DAM / ASIR}
 
-Toda la coordinación operativa en vivo, el soporte ante bloqueos y la confirmación de cierre quedaron registrados en el canal corporativo \textbf{\texttt{\#grupo-3}} dentro del espacio de trabajo \textbf{\texttt{Vulnserver}} en \textbf{Slack}, complementado con GitHub para el control de versiones del código en \texttt{desarrollo}.
+La colaboración entre \textbf{2º DAM} y \textbf{2º ASIR} siguió una secuencia progresiva en tres pasos: (1) primer encuentro \textbf{de forma presencial} en el centro acordando colaborar en el despliegue; (2) comunicación posterior por \textbf{correo electrónico} en la que ASIR propuso utilizar \textbf{Tailscale} y remitió el enlace de invitación a \textbf{Slack}; y (3) coordinación operativa diaria, soporte ante bloqueos y cierre de la demo preliminar dentro del canal \textbf{\texttt{\#grupo-3}} del workspace \textbf{\texttt{Vulnserver}} en \textbf{Slack}, complementado con GitHub para el control de versiones en \texttt{desarrollo}.
 
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \renewcommand{\arraystretch}{1.3}
     \caption{Participantes y cuentas verificadas en Slack y en el servidor \texttt{vulnserver}}
     \label{tab:participantes-act3}
-    \begin{tabularx}{\textwidth}{l l X}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=0.66\hsize\raggedright\arraybackslash}X >{\hsize=1.05\hsize\raggedright\arraybackslash}X >{\hsize=1.29\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Equipo} & \textbf{Rol / Canal} & \textbf{Integrantes confirmados} \\
         \midrule
-        \textbf{2º DAM} (VulnFollowUp) & Desarrollo (\texttt{mgarcia}, \texttt{isimosa}, \texttt{sbarahona}) & \textbf{Mateo García Carrasco}, \textbf{Ivanna Simosa Subero} y \textbf{Sergio Barahona Martín}. \\
-        \textbf{2º ASIR} (Grupo 1 en canal \texttt{\#grupo-3}) & Sistemas y Despliegue (\texttt{drodriguez}, admin \emph{tailnet}) & \textbf{Daniel Santos-Rivero Cubría}, \textbf{Daniel Rodríguez Valverde}, \textbf{Íñigo Martínez Conde} y \textbf{Miguel Castro Alonso}. \\
+        \textbf{2º DAM}\newline (VulnFollowUp) & Desarrollo y despliegue cliente (\texttt{mgarcia}, \texttt{isimosa}, \texttt{sbarahona}) & \textbf{Mateo García Carrasco}\newline \textbf{Ivanna Simosa Subero}\newline \textbf{Sergio Barahona Martín} \\
+        \addlinespace[6pt]
+        \textbf{2º ASIR}\newline (Grupo 1 en canal \texttt{\#grupo-3}) & Sistemas y administración \emph{tailnet} (\texttt{drodriguez}) & \textbf{Daniel Santos-Rivero Cubría}\newline \textbf{Daniel Rodríguez Valverde}\newline \textbf{Íñigo Martínez Conde}\newline \textbf{Miguel Castro Alonso} \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -215,19 +219,28 @@ La Tabla~\ref{tab:parametros-act3} resume los parámetros técnicos reales verif
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \renewcommand{\arraystretch}{1.3}
     \caption{Parámetros técnicos confirmados durante la prueba de conexión del 09-12-2026}
     \label{tab:parametros-act3}
-    \begin{tabularx}{\textwidth}{l X}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=0.60\hsize\raggedright\arraybackslash}X >{\hsize=1.40\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Parámetro} & \textbf{Valor real verificado en la prueba} \\
         \midrule
-        Canal corporativo & \textbf{Slack} --- Workspace \texttt{Vulnserver}, canal \texttt{\#grupo-3}. \\
+        Cronología de contacto & 1) Acuerdo \textbf{presencial}; 2) propuesta por \textbf{correo} (Tailscale + enlace Slack); 3) operativa en \textbf{Slack} (\texttt{\#grupo-3}, workspace \texttt{Vulnserver}). \\
+        \addlinespace[4pt]
         Red VPN privada & \textbf{Tailscale} (\emph{tailnet} de ASIR; acceso activo mientras la VM está encendida). \\
+        \addlinespace[4pt]
         Servidor y sistema operativo & Host \texttt{vulnserver} --- \textbf{Ubuntu 26.04.1 LTS} (\texttt{GNU/Linux 7.0.0-43-generic x86\_64}). \\
+        \addlinespace[4pt]
         Dirección IP Tailscale VM & \texttt{100.75.19.101} (con puerto SSH/SCP \texttt{22/TCP} habilitado y protegido con \textbf{Fail2ban}). \\
+        \addlinespace[4pt]
         Cuentas y grupos DAM & \texttt{mgarcia} (\texttt{uid=1016}), \texttt{isimosa} y \texttt{sbarahona}; grupos \texttt{2003(damteam)} y \texttt{2004(sshusers)}. \\
+        \addlinespace[4pt]
         Directorio de despliegue & \nolinkurl{/opt/vulnserver/dam} (permisos \texttt{drwxrws---+ 2 root damteam}, herencia de grupo \texttt{SGID}). \\
+        \addlinespace[4pt]
         Política de privilegios & \texttt{sudo} restringido (operaciones de administración del SO como \texttt{sudo apt update} denegadas). \\
+        \addlinespace[4pt]
         Paquete demo preliminar & \texttt{vulnfollowup-demo-dam.zip} (\texttt{48 KB}) con guías, \texttt{compose.yaml}, \nolinkurl{infra-config/} y \texttt{database/}. \\
         \bottomrule
     \end{tabularx}
@@ -239,7 +252,7 @@ La Tabla~\ref{tab:parametros-act3} resume los parámetros técnicos reales verif
 
 \subsection{Comunicación Inicial, Alta en Tailscale e Instrucciones de Acceso}
 
-La coordinación comenzó a las 13:34 h en Slack (\texttt{\#grupo-3}), donde el equipo de DAM presentó la arquitectura de \textbf{VulnFollowUp} (Java 25 + Spring Boot 3.5.7 HTTPS \texttt{8443}, PostgreSQL \texttt{16.8} en Docker y cliente Angular/Ionic) y solicitó los parámetros de \emph{tailnet}, subida y hosting. A las 15:42 h y 15:47 h, Daniel Santos-Rivero Cubría confirmó al equipo completo de ASIR, compartió la guía de instalación de \textbf{Tailscale} y remitió el enlace de invitación privado a la red (Figura~\ref{fig:act3-01}). Posteriormente (16:06 h y 16:53 h), facilitó un vídeo demostrativo junto al procedimiento de primer acceso SSH, cuentas asignadas y normas de rotación obligatoria de contraseña (Figura~\ref{fig:act3-02}; las credenciales temporales originales visibles en el terminal del administrador han sido censuradas antes de versionar la imagen).
+Tras acordar la colaboración \textbf{de forma presencial} y recibir por \textbf{correo electrónico} la propuesta de usar \textbf{Tailscale} junto al enlace de invitación a \textbf{Slack}, la coordinación en vivo comenzó a las 13:34 h dentro del canal \texttt{\#grupo-3} (workspace \texttt{Vulnserver}). Allí, el equipo de DAM presentó la arquitectura de \textbf{VulnFollowUp} (Java 25 + Spring Boot 3.5.7 HTTPS \texttt{8443}, PostgreSQL \texttt{16.8} en Docker y cliente Angular/Ionic) y solicitó los datos técnicos de conexión. A las 15:42 h y 15:47 h, Daniel Santos-Rivero Cubría confirmó al equipo completo de ASIR, compartió la guía de instalación de \textbf{Tailscale} y remitió el enlace privado de acceso a la red (Figura~\ref{fig:act3-01}). Posteriormente (16:06 h y 16:53 h), facilitó un vídeo demostrativo junto al procedimiento de primer acceso SSH, cuentas asignadas y normas de rotación obligatoria de contraseña (Figura~\ref{fig:act3-02}; las credenciales temporales originales visibles en el terminal del administrador han sido censuradas antes de versionar la imagen).
 
 \evidenciafigura{01_slack_presentacion_dam_y_tailscale.png}{01\_slack\_presentacion\_dam\_y\_tailscale.png}{Comunicación inicial del equipo DAM en Slack (\texttt{\#grupo-3}), confirmación del equipo ASIR e invitación a la red Tailscale.}{fig:act3-01}
 
@@ -309,13 +322,16 @@ A continuación, dentro de la sesión SSH se validó mediante \texttt{ls -lh /op
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \renewcommand{\arraystretch}{1.3}
     \caption{Resumen de incidencias aparecidas durante la prueba del 09-12-2026 y su resolución}
     \label{tab:incidencias-act3}
-    \begin{tabularx}{\textwidth}{p{3.4cm} X X}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=0.84\hsize\raggedright\arraybackslash}X >{\hsize=1.02\hsize\raggedright\arraybackslash}X >{\hsize=1.14\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Incidencia} & \textbf{Causa observada} & \textbf{Solución aplicada y verificación} \\
         \midrule
         Corte SSH (\texttt{Too many authentication failures}) y baneo en Fail2ban & Tras 4 intentos fallidos con la clave inicial, la regla \texttt{sshd} de Fail2ban bloqueó la IP Tailscale \texttt{100.96.69.122}. & Notificación inmediata en \texttt{\#grupo-3}; ASIR ejecutó \texttt{sudo fail2ban-client set sshd unbanip 100.96.69.122}, restableciendo el acceso. \\
+        \addlinespace[5pt]
         Error en rotación inicial (\texttt{Authentication token manipulation error}) & Fallo puntual al confirmar la nueva contraseña dentro del plazo inicial de \texttt{passwd} tras expiración forzada. & Reintento inmediato en nueva sesión SSH completando la actualización correcta de contraseña para \texttt{mgarcia}. \\
         \bottomrule
     \end{tabularx}
