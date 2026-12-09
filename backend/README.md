@@ -27,35 +27,36 @@ Servidor de **API REST en Java** para **VulnFollowUp**, encargado de centralizar
 ```text
 backend/
 ├── pom.xml
-└── src/
-    ├── main/
-    │   ├── java/com/vulnfollowup/backend/
-    │   │   ├── VulnFollowUpApplication.java
-    │   │   ├── config/
-    │   │   │   ├── AsyncConfig.java
-    │   │   │   ├── CustomUserDetailsService.java
-    │   │   │   ├── DataSourceConfig.java
-    │   │   │   ├── DbProperties.java
-    │   │   │   ├── SecurityConfig.java
-    │   │   │   ├── SecurityContextHelper.java
-    │   │   │   └── bootstrap/
-    │   │   │       ├── XMLEnvironmentPostProcessor.java
-    │   │   │       └── XMLConfigurationLoader.java
-    │   │   ├── controller/   # 12 controladores REST v1
-    │   │   ├── dto/          # 20 Java 25 records inmutables
-    │   │   ├── servicio/     # 12 servicios (negocio, transacciones, concurrencia, health)
-    │   │   ├── dao/          # 10 interfaces DAO + 10 implementaciones JDBC
-    │   │   └── modelo/       # 10 entidades de dominio/persistencia
-    │   └── resources/
-    │       ├── application.properties
-    │       └── META-INF/spring.factories
-    └── test/java/com/vulnfollowup/backend/
-        ├── PostgresTestSupport.java
-        ├── ContratoActivoProveedorIntegrationTest.java
-        ├── InformeServiceConcurrencyTest.java
-        ├── RemediacionYEvidenciaServiceTest.java
-        ├── SecurityRbacMockMvcTest.java
-        └── TransaccionRollbackJdbcTest.java
+├── src/
+│   ├── main/
+│   │   ├── java/com/vulnfollowup/backend/
+│   │   │   ├── VulnFollowUpApplication.java
+│   │   │   ├── config/
+│   │   │   │   ├── AsyncConfig.java
+│   │   │   │   ├── CustomUserDetailsService.java
+│   │   │   │   ├── DataSourceConfig.java
+│   │   │   │   ├── DbProperties.java
+│   │   │   │   ├── SecurityConfig.java
+│   │   │   │   ├── SecurityContextHelper.java
+│   │   │   │   └── bootstrap/
+│   │   │   │       ├── XMLEnvironmentPostProcessor.java
+│   │   │   │       └── XMLConfigurationLoader.java
+│   │   │   ├── controller/   # 12 controladores REST v1
+│   │   │   ├── dto/          # 20 Java 25 records inmutables
+│   │   │   ├── servicio/     # 12 servicios (negocio, transacciones, concurrencia, health)
+│   │   │   ├── dao/          # 10 interfaces DAO + 10 implementaciones JDBC
+│   │   │   └── modelo/       # 10 entidades de dominio/persistencia
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       └── META-INF/spring.factories
+│   └── test/java/com/vulnfollowup/backend/
+│       ├── PostgresTestSupport.java
+│       ├── ContratoActivoProveedorIntegrationTest.java
+│       ├── InformeServiceConcurrencyTest.java
+│       ├── RemediacionYEvidenciaServiceTest.java
+│       ├── SecurityRbacMockMvcTest.java
+│       └── TransaccionRollbackJdbcTest.java
+└── tests/                    # Suite Postman/Newman (colección, entorno y evidencia)
 ```
 
 ---
