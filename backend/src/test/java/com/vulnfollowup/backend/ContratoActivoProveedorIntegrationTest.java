@@ -38,11 +38,17 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Pruebas unitarias y de integracion CRUD para Contrato (reglas DORA), Activo y Proveedor.
- * Las pruebas de integracion real en BD usan Assumptions para ejecutarse cuando Docker PostgreSQL esta activo.
+ * Pruebas unitarias y de integración CRUD para {@link ContratoService} (reglas DORA),
+ * {@link ActivoService} y {@link ProveedorService}.
+ * Las pruebas de integración real en BD usan {@link Assumptions} para ejecutarse cuando Docker PostgreSQL está activo.
  */
 class ContratoActivoProveedorIntegrationTest {
 
+    /**
+     * Comprueba que la creación de contratos rechace fechas incoherentes ({@code 400 Bad Request}),
+     * proveedores inexistentes ({@code 404 Not Found}) y códigos duplicados ({@code 409 Conflict}),
+     * además de clasificar alertas DORA como {@code VENCIDO} y {@code PROXIMO_A_VENCER}.
+     */
     @Test
     void contratoValidaFechasDuplicidadYAlertasDora() {
         ContratoDao contratoDao = mock(ContratoDao.class);
@@ -96,6 +102,10 @@ class ContratoActivoProveedorIntegrationTest {
         assertEquals("PROXIMO_A_VENCER", alertas.get(1).estadoDora());
     }
 
+    /**
+     * Verifica que {@link ActivoService} rechace direcciones IP literales inválidas ({@code 400 Bad Request})
+     * y que {@link ProveedorService} bloquee códigos CIF/NIF duplicados ({@code 409 Conflict}).
+     */
     @Test
     void activoYProveedorValidanIpEmailYUnicidad() {
         ActivoDao activoDao = mock(ActivoDao.class);
@@ -127,6 +137,12 @@ class ContratoActivoProveedorIntegrationTest {
         assertEquals(HttpStatus.CONFLICT, exCif.getStatusCode());
     }
 
+    /**
+     * Ejecuta un ciclo CRUD real contra PostgreSQL validando la detección de contratos vencidos DORA,
+     * el constructor compacto {@code activo = true} por defecto, la baja lógica y la limpieza temporal.
+     *
+     * @throws Exception si falla la conexión o la limpieza SQL contra PostgreSQL.
+     */
     @Test
     void crudRealPostgreSqlYDeteccionContratoVencidoDora() throws Exception {
         Optional<HikariDataSource> optDs = PostgresTestSupport.tryCreateDataSource();

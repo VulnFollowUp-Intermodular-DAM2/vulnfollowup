@@ -39,8 +39,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Pruebas unitarias de reglas de negocio para RemediacionService (doble verificacion)
- * y EvidenciaService (calculo SHA-256 de 64 caracteres hexadecimales y saneamiento).
+ * Pruebas unitarias de reglas de negocio para {@link RemediacionService} (doble verificación)
+ * y {@link EvidenciaService} (cálculo SHA-256 de 64 caracteres hexadecimales y saneamiento).
  */
 class RemediacionYEvidenciaServiceTest {
 
@@ -73,6 +73,10 @@ class RemediacionYEvidenciaServiceTest {
         evidenciaService = new EvidenciaService(evidenciaDao, hallazgoDao, remediacionDao, usuarioDao);
     }
 
+    /**
+     * Comprueba que {@link EvidenciaService#calcularSha256(byte[])} produzca siempre un hash
+     * hexadecimal válido de exactamente 64 caracteres tanto en arreglos vacíos como con contenido UTF-8.
+     */
     @Test
     void calcularSha256SiempreGenera64CaracteresHexadecimalesValidos() {
         String hashVacio = evidenciaService.calcularSha256(new byte[0]);
@@ -85,6 +89,10 @@ class RemediacionYEvidenciaServiceTest {
         assertTrue(hashTexto.matches("^[a-fA-F0-9]{64}$"));
     }
 
+    /**
+     * Verifica que {@link EvidenciaService#registrarEvidencia} decodifique Base64, calcule el SHA-256 real
+     * y sanee rutas maliciosas con secuencias {@code ../} para evitar Path Traversal.
+     */
     @Test
     void registrarEvidenciaCalculaSha256RealYSaneaPathTraversal() {
         Hallazgo hallazgo = new Hallazgo();
@@ -124,6 +132,10 @@ class RemediacionYEvidenciaServiceTest {
         assertEquals("analyst_sec", resp.subidoPorNombre());
     }
 
+    /**
+     * Valida que un usuario con rol {@code VIEWER} reciba {@code 403 Forbidden} al intentar
+     * ejecutar la doble verificación de una remediación.
+     */
     @Test
     void verificarRemediacionRechazaViewerCon403() {
         Usuario viewer = new Usuario("viewer_sec", "viewer@vulnfollowup.local", "h", "VIEWER");
@@ -136,6 +148,12 @@ class RemediacionYEvidenciaServiceTest {
         assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
     }
 
+    /**
+     * Comprueba el principio de segregación de funciones rechazando con {@code 409 Conflict}
+     * que el mismo técnico que aplicó la remediación intente autoverificarla.
+     *
+     * @throws Exception si falla la simulación JDBC del test.
+     */
     @Test
     void verificarRemediacionRechazaMismoTecnicoCon409() throws Exception {
         Usuario analyst = new Usuario("analyst_sec", "analyst@vulnfollowup.local", "h", "ANALYST");
@@ -153,6 +171,12 @@ class RemediacionYEvidenciaServiceTest {
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     }
 
+    /**
+     * Verifica que un segundo usuario autorizado ({@code ADMIN}) complete la doble verificación,
+     * confirme la transacción JDBC y transicione el hallazgo asociado a estado {@code RESUELTO}.
+     *
+     * @throws Exception si falla el mock de conexión o DAO JDBC.
+     */
     @Test
     void verificarRemediacionPorSegundoAdminPasaHallazgoAResuelto() throws Exception {
         Usuario admin = new Usuario("admin_sec", "admin@vulnfollowup.local", "h", "ADMIN");

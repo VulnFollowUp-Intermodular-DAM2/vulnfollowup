@@ -1,41 +1,47 @@
 package com.vulnfollowup.backend;
 
+import com.vulnfollowup.backend.config.bootstrap.XMLConfigurationLoader;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.sql.Connection;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * Utilidad auxiliar exclusiva para pruebas automatizadas de integracion JDBC contra PostgreSQL.
- * Lee las credenciales locales de '.env' o variables de entorno (sin contraseñas hardcodeadas)
- * y devuelve Optional.empty() si la base de datos en Docker no esta levantada.
+ * Utilidad auxiliar exclusiva para pruebas automatizadas de integración JDBC contra PostgreSQL.
+ * Carga la configuración validada desde {@code infra-config/infraestructura.xml} y {@code secrets/db_password.txt}
+ * mediante {@link XMLConfigurationLoader}, devolviendo {@link Optional#empty()} si faltan secretos o Docker está apagado.
  */
 public final class PostgresTestSupport {
 
     private PostgresTestSupport() {
     }
 
+    /**
+     * Intenta construir un pool {@link HikariDataSource} leyendo la configuración XML/secretos
+     * y comprobando conectividad física real con PostgreSQL.
+     *
+     * @return {@link Optional} con el {@link HikariDataSource} operativo, o {@link Optional#empty()} si no hay conexión o configuración.
+     */
     public static Optional<HikariDataSource> tryCreateDataSource() {
-        Map<String, String> env = cargarEnvLocal();
-        String host = env.getOrDefault("DB_HOST", "127.0.0.1");
-        String port = env.getOrDefault("DB_PORT", env.getOrDefault("POSTGRES_PORT", "5433"));
-        String dbName = env.getOrDefault("DB_NAME", env.getOrDefault("POSTGRES_DB", "vulnfollowup_dev"));
-        String user = env.getOrDefault("POSTGRES_USER", "vulnfollowup_local_user");
-        String password = env.getOrDefault("POSTGRES_PASSWORD", "");
+        Map<String, Object> props;
+        try {
+            props = new XMLConfigurationLoader().loadProperties();
+        } catch (Exception e) {
+            return Optional.empty();
+        }
 
-        if (password.isBlank()) {
+        String jdbcUrl = String.valueOf(props.getOrDefault("app.db.url", ""));
+        String user = String.valueOf(props.getOrDefault("app.db.user", ""));
+        String password = String.valueOf(props.getOrDefault("app.db.password", ""));
+
+        if (jdbcUrl.isBlank() || user.isBlank() || password.isBlank()) {
             return Optional.empty();
         }
 
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl("jdbc:postgresql://" + host + ":" + port + "/" + dbName);
+        config.setJdbcUrl(jdbcUrl);
         config.setUsername(user);
         config.setPassword(password);
         config.setMaximumPoolSize(3);
@@ -54,36 +60,5 @@ public final class PostgresTestSupport {
         } catch (Exception e) {
             return Optional.empty();
         }
-    }
-
-    private static Map<String, String> cargarEnvLocal() {
-        Map<String, String> valores = new HashMap<>(System.getenv());
-        Path[] candidatos = new Path[]{
-                Paths.get(".env"),
-                Paths.get("../.env"),
-                Paths.get("../../.env")
-        };
-        for (Path ruta : candidatos) {
-            if (Files.isRegularFile(ruta)) {
-                try {
-                    for (String linea : Files.readAllLines(ruta)) {
-                        String limpia = linea.trim();
-                        if (limpia.isEmpty() || limpia.startsWith("#")) {
-                            continue;
-                        }
-                        int idx = limpia.indexOf('=');
-                        if (idx > 0) {
-                            String clave = limpia.substring(0, idx).trim();
-                            String valor = limpia.substring(idx + 1).trim();
-                            valores.putIfAbsent(clave, valor);
-                        }
-                    }
-                    break;
-                } catch (IOException ignored) {
-                    // Si no puede leerse este candidato, probamos el siguiente
-                }
-            }
-        }
-        return valores;
     }
 }

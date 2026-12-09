@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1845.752 962" width="1845.752" height="962" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="C" x1="116.255" y1="70" x2="116.255" y2="932" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Ctrl" x1="347.865" y1="70" x2="347.865" y2="932" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Svc" x1="518.145" y1="70" x2="518.145" y2="932" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Q" x1="707.691" y1="70" x2="707.691" y2="932" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="D" x1="905.7585" y1="70" x2="905.7585" y2="932" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Pool" x1="1157.5645000000002" y1="70" x2="1157.5645000000002" y2="932" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Map" x1="1471.4085" y1="70" x2="1471.4085" y2="932" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="DB" x1="1721.346" y1="70" x2="1721.346" y2="932" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="block" data-type="alt" data-label="Cola llena (5 en espera)">
+  <rect x="30" y="238" width="1785.752" height="674" rx="0" ry="0" fill="none" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="30" y="238" width="183" height="20" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="38" y="248" font-size="11" font-weight="600" fill="var(--_text-sec)" dy="3.8499999999999996">alt [Cola llena (5 en espera)]</text>
+  <line x1="30" y1="354" x2="1815.752" y2="354" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+  <rect x="35" y="359.85" width="65" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="38" y="368" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">[Aceptado]</text>
+</g>
+<g class="message" data-from="C" data-to="Ctrl" data-label="POST /api/v1/informes (ADMIN o ANALYST)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="116.255" y1="90" x2="347.865" y2="90" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="117.06" y="71.85" width="230" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="232.06" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">POST /api/v1/informes (ADMIN o ANALYST)</text>
+</g>
+<g class="message" data-from="Ctrl" data-to="Svc" data-label="solicitarInforme(request)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="347.865" y1="130" x2="518.145" y2="130" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="365.505" y="111.85" width="135" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="433.005" y="120" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">solicitarInforme(request)</text>
+</g>
+<g class="message" data-from="Svc" data-to="Map" data-label="put(uuid, EN_COLA)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="518.145" y1="170" x2="1471.4085" y2="170" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="939.27675" y="151.85" width="111" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="994.77675" y="160" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">put(uuid, EN_COLA)</text>
+</g>
+<g class="message" data-from="Svc" data-to="Q" data-label="offer(uuid)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="518.145" y1="210" x2="707.691" y2="210" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="582.418" y="191.85" width="61" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="612.918" y="200" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">offer(uuid)</text>
+</g>
+<g class="message" data-from="Svc" data-to="Map" data-label="remove(uuid) y rechazadosPorColaLlena++" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="518.145" y1="278" x2="1471.4085" y2="278" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="876.27675" y="259.85" width="237" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="994.77675" y="268" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">remove(uuid) y rechazadosPorColaLlena++</text>
+</g>
+<g class="message" data-from="Svc" data-to="C" data-label="HTTP 429 Too Many Requests" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="518.145" y1="318" x2="116.255" y2="318" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="233.7" y="299.85" width="167" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="317.2" y="308" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">HTTP 429 Too Many Requests</text>
+</g>
+<g class="message" data-from="Svc" data-to="Map" data-label="totalSolicitados++" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="518.145" y1="382" x2="1471.4085" y2="382" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="944.77675" y="363.85" width="100" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="994.77675" y="372" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">totalSolicitados++</text>
+</g>
+<g class="message" data-from="Svc" data-to="C" data-label="HTTP 202 Accepted (uuid)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="518.145" y1="422" x2="116.255" y2="422" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="245.2" y="403.85" width="144" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="317.2" y="412" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">HTTP 202 Accepted (uuid)</text>
+</g>
+<g class="message" data-from="C" data-to="Svc" data-label="GET /api/v1/informes/{uuid}/eventos (SSE)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="116.255" y1="462" x2="518.145" y2="462" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="206.2" y="443.85" width="222" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="317.2" y="452" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">GET /api/v1/informes/{uuid}/eventos (SSE)</text>
+</g>
+<g class="message" data-from="Svc" data-to="Map" data-label="compute(uuid) registrar SseEmitter" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="518.145" y1="502" x2="1471.4085" y2="502" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="901.27675" y="483.85" width="187" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="994.77675" y="492" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">compute(uuid) registrar SseEmitter</text>
+</g>
+<g class="message" data-from="D" data-to="Q" data-label="take()" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="905.7585" y1="542" x2="707.691" y2="542" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="788.2247500000001" y="523.85" width="37" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="806.7247500000001" y="532" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">take()</text>
+</g>
+<g class="message" data-from="D" data-to="Pool" data-label="execute(generarInforme) con CallerRunsPolicy" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="905.7585" y1="582" x2="1157.5645000000002" y2="582" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="905.1615000000002" y="563.85" width="253" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1031.6615000000002" y="572" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">execute(generarInforme) con CallerRunsPolicy</text>
+</g>
+<g class="message" data-from="Pool" data-to="Map" data-label="compute(uuid) GENERANDO y generandoActivos++" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="1157.5645000000002" y1="622" x2="1471.4085" y2="622" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="1177.9865" y="603.85" width="273" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1314.4865" y="612" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">compute(uuid) GENERANDO y generandoActivos++</text>
+</g>
+<g class="message" data-from="Pool" data-to="DB" data-label="findAll() activos, vulnerabilidades y hallazgos" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="1157.5645000000002" y1="662" x2="1721.346" y2="662" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="1319.45525" y="643.85" width="240" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1439.45525" y="652" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">findAll() activos, vulnerabilidades y hallazgos</text>
+</g>
+<g class="message" data-from="Pool" data-to="Pool" data-label="Generar PDF (OpenPDF) o CSV (anti-CSV Injection)" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="1157.5645000000002,702 1187.5645000000002,702 1187.5645000000002,722 1157.5645000000002,722" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="1192.5645000000002" y="703.85" width="270" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1195.5645000000002" y="712" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Generar PDF (OpenPDF) o CSV (anti-CSV Injection)</text>
+</g>
+<g class="message" data-from="Pool" data-to="Map" data-label="compute(uuid) COMPLETADO + bytes y completados++" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="1157.5645000000002" y1="772" x2="1471.4085" y2="772" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="1168.9865" y="753.85" width="291" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1314.4865" y="762" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">compute(uuid) COMPLETADO + bytes y completados++</text>
+</g>
+<g class="message" data-from="Pool" data-to="C" data-label="Evento SSE informe-listo" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="1157.5645000000002" y1="812" x2="116.255" y2="812" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="569.90975" y="793.85" width="134" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="636.90975" y="802" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Evento SSE informe-listo</text>
+</g>
+<g class="message" data-from="C" data-to="Ctrl" data-label="GET /api/v1/informes/{uuid}/descargar" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="116.255" y1="852" x2="347.865" y2="852" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="130.06" y="833.85" width="204" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="232.06" y="842" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">GET /api/v1/informes/{uuid}/descargar</text>
+</g>
+<g class="message" data-from="Ctrl" data-to="C" data-label="HTTP 200 OK (PDF o CSV)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="347.865" y1="892" x2="116.255" y2="892" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="159.56" y="873.85" width="145" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="232.06" y="882" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">HTTP 200 OK (PDF o CSV)</text>
+</g>
+<g class="actor" data-id="C" data-label="Cliente HTTPS 8443" data-type="participant">
+  <rect x="40" y="30" width="152.51" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="116.255" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Cliente HTTPS 8443</text>
+</g>
+<g class="actor" data-id="Ctrl" data-label="InformeController" data-type="participant">
+  <rect x="279.76099999999997" y="30" width="136.20800000000003" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="347.865" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">InformeController</text>
+</g>
+<g class="actor" data-id="Svc" data-label="InformeService" data-type="participant">
+  <rect x="455.969" y="30" width="124.352" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="518.145" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">InformeService</text>
+</g>
+<g class="actor" data-id="Q" data-label="ArrayBlockingQueue(5)" data-type="participant">
+  <rect x="620.321" y="30" width="174.73999999999998" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="707.691" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">ArrayBlockingQueue(5)</text>
+</g>
+<g class="actor" data-id="D" data-label="Hilo-Despachador" data-type="participant">
+  <rect x="835.061" y="30" width="141.39499999999998" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="905.7585" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Hilo-Despachador</text>
+</g>
+<g class="actor" data-id="Pool" data-label="ThreadPoolExecutor(2)" data-type="participant">
+  <rect x="1070.1945000000003" y="30" width="174.73999999999998" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1157.5645000000002" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">ThreadPoolExecutor(2)</text>
+</g>
+<g class="actor" data-id="Map" data-label="ConcurrentHashMap y AtomicInteger" data-type="participant">
+  <rect x="1345.877" y="30" width="251.06299999999993" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1471.4085" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">ConcurrentHashMap y AtomicInteger</text>
+</g>
+<g class="actor" data-id="DB" data-label="DAOs JDBC (HikariCP)" data-type="participant">
+  <rect x="1636.94" y="30" width="168.81199999999998" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1721.346" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">DAOs JDBC (HikariCP)</text>
+</g>
+</svg>

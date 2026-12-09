@@ -1,6 +1,5 @@
 package com.vulnfollowup.backend.controller;
 
-//Controlador REST que expone el catalogo de activos protegidos de la organizacion
 import com.vulnfollowup.backend.dto.ActivoDto;
 import com.vulnfollowup.backend.servicio.ActivoService;
 import jakarta.validation.Valid;
@@ -19,12 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST que gestiona las peticiones sobre activos tecnologicos (/api/v1/activos).
+ * Controlador REST que gestiona las peticiones sobre activos tecnológicos ({@code /api/v1/activos}).
  *
  * Cumplimiento estricto de la arquitectura de Capas Cerradas:
- * - El controlador no interactua directamente con la capa DAO / Repository.
- * - Toda la logica de negocio, filtrado y mapeo pasa por 'ActivoService'.
- * - La comunicacion se realiza exclusivamente mediante objetos 'ActivoDto'.
+ * - El controlador no interactúa directamente con la capa DAO / Repository.
+ * - Toda la lógica de negocio, filtrado y mapeo pasa por {@link ActivoService}.
+ * - La comunicación se realiza exclusivamente mediante objetos {@link ActivoDto}.
  */
 @RestController
 @RequestMapping("/api/v1/activos")
@@ -37,7 +36,15 @@ public class ActivoController {
         this.activoService = activoService;
     }
 
-    //Endpoint GET /api/v1/activos: devuelve el listado completo de activos o filtrado por parametro 'criticidad'
+    /**
+     * Lista todos los activos registrados o filtra por su nivel de criticidad ({@code GET /api/v1/activos}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param criticidad nivel de criticidad opcional para filtrar los activos; si es nulo o vacío lista todos.
+     * @return respuesta {@code 200 OK} con la lista de {@link ActivoDto} encontrada.
+     */
     @GetMapping
     public ResponseEntity<List<ActivoDto>> listarActivos(
             @RequestParam(required = false) String criticidad) {
@@ -51,7 +58,15 @@ public class ActivoController {
         return ResponseEntity.ok(activos);
     }
 
-    //Endpoint GET /api/v1/activos/{id}: busca un activo por su clave primaria ID (devuelve 200 OK o 404 Not Found)
+    /**
+     * Obtiene un activo tecnológico por su identificador único ({@code GET /api/v1/activos/{id}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN}, {@code ANALYST} y {@code VIEWER}.
+     * </p>
+     *
+     * @param id clave primaria del activo solicitado.
+     * @return respuesta {@code 200 OK} con el {@link ActivoDto}, o {@code 404 Not Found} si no existe.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<ActivoDto> obtenerActivoPorId(@PathVariable Long id) {
         return activoService.findById(id)
@@ -59,14 +74,31 @@ public class ActivoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    //Endpoint POST /api/v1/activos: registra un nuevo activo tecnologico validando dominio y FKs (201 Created)
+    /**
+     * Registra un nuevo activo tecnológico validando dominio y claves foráneas ({@code POST /api/v1/activos}).
+     * <p>
+     * Acceso restringido al rol {@code ADMIN}.
+     * </p>
+     *
+     * @param dto datos validados del nuevo activo.
+     * @return respuesta {@code 201 Created} con el {@link ActivoDto} persistido.
+     */
     @PostMapping
     public ResponseEntity<ActivoDto> crearActivo(@Valid @RequestBody ActivoDto dto) {
         ActivoDto creado = activoService.crearActivo(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
-    //Endpoint PUT /api/v1/activos/{id}: actualiza un activo existente (200 OK, 404 Not Found o 409 Conflict)
+    /**
+     * Actualiza un activo tecnológico existente ({@code PUT /api/v1/activos/{id}}).
+     * <p>
+     * Acceso autorizado para {@code ADMIN} y {@code ANALYST}.
+     * </p>
+     *
+     * @param id clave primaria del activo a modificar.
+     * @param dto nuevos valores validados para el activo.
+     * @return respuesta {@code 200 OK} con el {@link ActivoDto} actualizado; responde {@code 404} o {@code 409} en caso de error.
+     */
     @PutMapping("/{id}")
     public ResponseEntity<ActivoDto> actualizarActivo(
             @PathVariable Long id,
@@ -74,7 +106,15 @@ public class ActivoController {
         return ResponseEntity.ok(activoService.actualizarActivo(id, dto));
     }
 
-    //Endpoint DELETE /api/v1/activos/{id}: desactivacion logica (activo = false, 204 No Content)
+    /**
+     * Desactiva lógicamente un activo estableciendo {@code activo = false} ({@code DELETE /api/v1/activos/{id}}).
+     * <p>
+     * Acceso restringido al rol {@code ADMIN}.
+     * </p>
+     *
+     * @param id clave primaria del activo a desactivar.
+     * @return respuesta {@code 204 No Content} si la desactivación se completa.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> desactivarActivo(@PathVariable Long id) {
         activoService.desactivarActivo(id);

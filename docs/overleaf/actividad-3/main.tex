@@ -1,0 +1,355 @@
+\documentclass[a4paper, 12pt]{article}
+
+% --- PAQUETES DE IDIOMA Y CODIFICACIÓN ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla, es-noshorthands]{babel}
+
+% --- FORMATO APA (GEOMETRÍA Y FUENTE) ---
+\usepackage[margin=2.54cm]{geometry} % Márgenes APA
+\usepackage{mathptmx}                % Fuente Times New Roman
+\usepackage{setspace}                % Para interlineado
+\usepackage{hanging}                 % Para sangría francesa
+
+% --- PAQUETES ADICIONALES ---
+\usepackage{graphicx}
+\graphicspath{{./}{capturas_demo/}}
+\usepackage{float}
+\usepackage{placeins}                % Para \FloatBarrier entre secciones
+\usepackage{microtype}               % Ajuste fino de espaciado y márgenes
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{eso-pic}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{tabularx}                % Para tablas auto-ajustables
+\usepackage{array}                   % Para anchos proporcionales >{\hsize=...}
+\usepackage{booktabs}                % Para líneas de tabla profesionales
+\usepackage{xcolor}
+\usepackage{listings}
+
+% --- CONFIGURACIÓN DE BLOQUES DE CÓDIGO (LISTINGS UTF-8 ESPAÑOL) ---
+\lstdefinestyle{javaStyle}{
+    language=Java,
+    basicstyle=\ttfamily\scriptsize\linespread{1.05}\selectfont,
+    keywordstyle=\color{blue!75!black}\bfseries,
+    stringstyle=\color{green!45!black},
+    commentstyle=\color{gray!70!black}\itshape,
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    numbersep=7pt,
+    stepnumber=1,
+    frame=single,
+    rulecolor=\color{black!25},
+    backgroundcolor=\color{gray!5},
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b,
+    aboveskip=0.5em,
+    belowskip=0.5em,
+    xleftmargin=1.5em,
+    framexleftmargin=1.3em,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=
+        {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'\i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+        {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+        {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+        {¡}{{\textexclamdown}}1 {¿}{{\textquestiondown}}1
+        {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1
+}
+\lstset{style=javaStyle}
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% --- CONFIGURACIÓN DE HIPERENLACES ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,
+    urlcolor=blue,
+    citecolor=black
+}
+
+% --- CONFIGURACIÓN DE PIES DE FOTO ---
+\usepackage[
+   labelfont=bf,
+   font=it,
+   labelsep=newline,
+   justification=raggedright,
+   singlelinecheck=false
+]{caption}
+
+% --- CONFIGURACIÓN DE PÁRRAFOS Y TOLERANCIA DE CORTE ---
+\setlength{\parindent}{0.5cm}
+\setlength{\headheight}{45pt}
+\setlength{\emergencystretch}{2em}
+
+% --- CONFIGURACIÓN DE IMÁGENES DE FONDO Y ENCABEZADO ---
+\newcommand\BackgroundPic{
+    \put(0,0){
+        \parbox[b][\paperheight]{\paperwidth}{
+            \vfill
+            \centering
+            \IfFileExists{logonebrija.png}{%
+                \includegraphics[width=0.7\paperwidth,keepaspectratio]{logonebrija.png}%
+            }{}
+            \vfill
+        }
+    }
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\fancyhead[L]{%
+    \IfFileExists{logoencabezado.png}{%
+        \includegraphics[height=1.1cm]{logoencabezado.png}%
+    }{}%
+}
+\renewcommand{\headrulewidth}{0pt}
+
+% Macro auxiliar para figuras: busca en raíz (./) y en capturas_demo/
+\newcommand{\evidenciafigura}[4]{%
+    \begin{figure}[htbp]
+        \centering
+        \singlespacing
+        \IfFileExists{#1}{%
+            \includegraphics[width=0.92\textwidth, height=0.40\textheight, keepaspectratio]{#1}%
+        }{%
+            \IfFileExists{capturas_demo/#1}{%
+                \includegraphics[width=0.92\textwidth, height=0.40\textheight, keepaspectratio]{capturas_demo/#1}%
+            }{%
+                \fbox{\parbox{0.88\textwidth}{\centering\vspace{0.9cm}\textbf{[Captura pendiente de subir a \texttt{capturas\_demo/}: \texttt{#2}]}\vspace{0.9cm}}}%
+            }%
+        }%
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+% Macro para marcar datos externos pendientes de confirmar con equipo/ASIR
+\newcommand{\porconfirmar}[1]{\textcolor{red!70!black}{\textbf{[POR CONFIRMAR: #1]}}}
+
+%---------------------------------------------------------------------------
+\begin{document}
+
+\AddToShipoutPicture*{\BackgroundPic}
+
+% --- PORTADA ---
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+
+    {\Huge \textbf{Actividad 3 -- Conexión ASIR (09-12-2026)}}\\[0.5cm]
+    {\Large \textbf{Canal Corporativo Slack, VPN Tailscale, Acceso SSH/SCP y Subida de Demo Preliminar}}\\[1.5cm]
+
+    {\large \textbf{Mateo García Carrasco, Ivanna Simosa Subero y Sergio Barahona Martín}}\\
+    {\normalsize Proyecto Intermodular: VulnFollowUp}\\[0.5cm]
+    {\large Ciclo Formativo de Grado Superior -- DAM (2º Curso, 2026--2027)}\\
+    {\large Módulo: Proyecto Intermodular -- Coordinación DAM / ASIR}\\[1.8cm]
+
+    \begin{minipage}{0.88\textwidth}
+        \centering
+        \textit{Memoria técnica y evidencias cronológicas de las pruebas reales de conexión efectuadas el miércoles 9 de diciembre de 2026 entre el equipo de 2º DAM (\textbf{VulnFollowUp}) y el equipo asignado de 2º ASIR: alta en el canal corporativo \textbf{Slack} (\texttt{\#grupo-3}), acceso remoto por \textbf{Tailscale} a la máquina virtual \texttt{vulnserver}, resolución de incidencias reales (\textbf{Fail2ban} y cambio inicial de clave \texttt{passwd}), comprobación de privilegios mínimos (\texttt{damteam}) y transferencia cifrada por \texttt{scp} del paquete demo preliminar \texttt{vulnfollowup-demo-dam.zip} (no definitivo para el viernes 11-12-2026).}
+    \end{minipage}
+
+    \vfill
+    {\large 10 de diciembre de 2026}
+    \vspace*{1.5cm}
+\end{titlepage}
+
+% --- ÍNDICE ---
+\newpage
+\ClearShipoutPicture
+\tableofcontents
+\newpage
+
+% --- CONTENIDO ---
+\setstretch{1.5}
+
+\section{Contexto y Objetivo de la Prueba (09-12-2026)}
+
+En el marco de la evaluación \textbf{«Conexión ASIR 09-12-2026»} (fecha límite: jueves 10 de diciembre de 2026 a las 08:30 CET), el equipo de 2º DAM de \textbf{VulnFollowUp} ejecutó el miércoles 9 de diciembre de 2026 la validación integral de conectividad y despliegue preliminar junto al equipo asignado de 2º ASIR.
+
+Los objetivos técnicos concretos de la sesión fueron:
+\begin{enumerate}
+    \item Formalizar la coordinación iniciada en persona y por correo electrónico dentro del canal corporativo habilitado por ASIR en \textbf{Slack} (workspace \texttt{Vulnserver}, canal \texttt{\#grupo-3}).
+    \item Incorporar el equipo de desarrollo a la red VPN privada \textbf{Tailscale} (\emph{tailnet}) propuesta por ASIR por correo y gestionada para acceder a la máquina virtual \texttt{vulnserver} (\texttt{100.75.19.101}, Ubuntu \texttt{26.04.1 LTS}) desde fuera de la red del Instituto Nebrija.
+    \item Validar la autenticación \textbf{SSH} (\texttt{22/TCP}), completar el cambio obligatorio de contraseña inicial, comprobar el principio de mínimo privilegio (\texttt{sudo} restringido) y verificar la pertenencia al grupo \texttt{damteam} con permisos de escritura en \nolinkurl{/opt/vulnserver/dam}.
+    \item Documentar de forma transparente las incidencias aparecidas durante la prueba (bloqueo en \textbf{Fail2ban} y error transitorio de \texttt{passwd}) junto con su resolución coordinada.
+    \item Empaquetar una versión demo limpia (libre de secretos) y confirmar su subida mediante \texttt{scp} al servidor remoto.
+\end{enumerate}
+
+\vspace{0.3cm}
+\noindent\fbox{\parbox{0.97\textwidth}{\singlespacing\textbf{Nota crítica de alcance:} el archivo \texttt{vulnfollowup-demo-dam.zip} (\texttt{48 KB}) transferido hoy 09-12-2026 a \nolinkurl{/opt/vulnserver/dam/} constituye únicamente una \textbf{versión demo preliminar de validación de conectividad, permisos y transferencia}. \textbf{No} corresponde a la versión definitiva ni completa del sistema (\texttt{backend/} JAR compilado y artefacto final de \texttt{desktop-client/}), cuya entrega oficial a ASIR permanece fijada para el \textbf{viernes 11 de diciembre de 2026 a las 10:00 h}.}}
+\vspace{0.3cm}
+
+\FloatBarrier
+
+\section{Canal Corporativo y Participantes DAM / ASIR}
+
+La colaboración entre \textbf{2º DAM} y \textbf{2º ASIR} siguió una secuencia progresiva en tres pasos: (1) primer encuentro \textbf{de forma presencial} en el centro acordando colaborar en el despliegue; (2) comunicación posterior por \textbf{correo electrónico} en la que ASIR propuso utilizar \textbf{Tailscale} y remitió el enlace de invitación a \textbf{Slack}; y (3) coordinación operativa diaria, soporte ante bloqueos y cierre de la demo preliminar dentro del canal \textbf{\texttt{\#grupo-3}} del workspace \textbf{\texttt{Vulnserver}} en \textbf{Slack}, complementado con GitHub para el control de versiones en \texttt{desarrollo}.
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Participantes y cuentas verificadas en Slack y en el servidor \texttt{vulnserver}}
+    \label{tab:participantes-act3}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=0.66\hsize\raggedright\arraybackslash}X >{\hsize=1.05\hsize\raggedright\arraybackslash}X >{\hsize=1.29\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Equipo} & \textbf{Rol / Canal} & \textbf{Integrantes confirmados} \\
+        \midrule
+        \textbf{2º DAM}\newline (VulnFollowUp) & Desarrollo y despliegue cliente (\texttt{mgarcia}, \texttt{isimosa}, \texttt{sbarahona}) & \textbf{Mateo García Carrasco}\newline \textbf{Ivanna Simosa Subero}\newline \textbf{Sergio Barahona Martín} \\
+        \addlinespace[6pt]
+        \textbf{2º ASIR}\newline (Grupo 1 en canal \texttt{\#grupo-3}) & Sistemas y administración \emph{tailnet} (\texttt{drodriguez}) & \textbf{Daniel Santos-Rivero Cubría}\newline \textbf{Daniel Rodríguez Valverde}\newline \textbf{Íñigo Martínez Conde}\newline \textbf{Miguel Castro Alonso} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+La Tabla~\ref{tab:parametros-act3} resume los parámetros técnicos reales verificados durante la sesión sobre \texttt{vulnserver} (omitidas las contraseñas por política de seguridad):
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Parámetros técnicos confirmados durante la prueba de conexión del 09-12-2026}
+    \label{tab:parametros-act3}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=0.60\hsize\raggedright\arraybackslash}X >{\hsize=1.40\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Parámetro} & \textbf{Valor real verificado en la prueba} \\
+        \midrule
+        Cronología de contacto & 1) Acuerdo \textbf{presencial}; 2) propuesta por \textbf{correo} (Tailscale + enlace Slack); 3) operativa en \textbf{Slack} (\texttt{\#grupo-3}, workspace \texttt{Vulnserver}). \\
+        \addlinespace[4pt]
+        Red VPN privada & \textbf{Tailscale} (\emph{tailnet} de ASIR; acceso activo mientras la VM está encendida). \\
+        \addlinespace[4pt]
+        Servidor y sistema operativo & Host \texttt{vulnserver} --- \textbf{Ubuntu 26.04.1 LTS} (\texttt{GNU/Linux 7.0.0-43-generic x86\_64}). \\
+        \addlinespace[4pt]
+        Dirección IP Tailscale VM & \texttt{100.75.19.101} (con puerto SSH/SCP \texttt{22/TCP} habilitado y protegido con \textbf{Fail2ban}). \\
+        \addlinespace[4pt]
+        Cuentas y grupos DAM & \texttt{mgarcia} (\texttt{uid=1016}), \texttt{isimosa} y \texttt{sbarahona}; grupos \texttt{2003(damteam)} y \texttt{2004(sshusers)}. \\
+        \addlinespace[4pt]
+        Directorio de despliegue & \nolinkurl{/opt/vulnserver/dam} (permisos \texttt{drwxrws---+ 2 root damteam}, herencia de grupo \texttt{SGID}). \\
+        \addlinespace[4pt]
+        Política de privilegios & \texttt{sudo} restringido (operaciones de administración del SO como \texttt{sudo apt update} denegadas). \\
+        \addlinespace[4pt]
+        Paquete demo preliminar & \texttt{vulnfollowup-demo-dam.zip} (\texttt{48 KB}) con guías, \texttt{compose.yaml}, \nolinkurl{infra-config/} y \texttt{database/}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Desarrollo Paso a Paso, Incidencias y Evidencias Gráficas}
+
+\subsection{Comunicación Inicial, Alta en Tailscale e Instrucciones de Acceso}
+
+Tras acordar la colaboración \textbf{de forma presencial} y recibir por \textbf{correo electrónico} la propuesta de usar \textbf{Tailscale} junto al enlace de invitación a \textbf{Slack}, la coordinación en vivo comenzó a las 13:34 h dentro del canal \texttt{\#grupo-3} (workspace \texttt{Vulnserver}). Allí, el equipo de DAM presentó la arquitectura de \textbf{VulnFollowUp} (Java 25 + Spring Boot 3.5.7 HTTPS \texttt{8443}, PostgreSQL \texttt{16.8} en Docker y cliente Angular/Ionic) y solicitó los datos técnicos de conexión. A las 15:42 h y 15:47 h, Daniel Santos-Rivero Cubría confirmó al equipo completo de ASIR, compartió la guía de instalación de \textbf{Tailscale} y remitió el enlace privado de acceso a la red (Figura~\ref{fig:act3-01}). Posteriormente (16:06 h y 16:53 h), facilitó un vídeo demostrativo junto al procedimiento de primer acceso SSH, cuentas asignadas y normas de rotación obligatoria de contraseña (Figura~\ref{fig:act3-02}; las credenciales temporales originales visibles en el terminal del administrador han sido censuradas antes de versionar la imagen).
+
+\evidenciafigura{01_slack_presentacion_dam_y_tailscale.png}{01\_slack\_presentacion\_dam\_y\_tailscale.png}{Comunicación inicial del equipo DAM en Slack (\texttt{\#grupo-3}), confirmación del equipo ASIR e invitación a la red Tailscale.}{fig:act3-01}
+
+\evidenciafigura{02_slack_guia_ssh_y_cuentas_dam.png}{02\_slack\_guia\_ssh\_y\_cuentas\_dam.png}{Instrucciones de acceso SSH al servidor \texttt{vulnserver} y cuentas asignadas (\texttt{mgarcia}, \texttt{isimosa}, \texttt{sbarahona}), con claves iniciales censuradas por seguridad.}{fig:act3-02}
+
+\FloatBarrier
+
+\subsection{Primera Conexión SSH e Incidencia de Bloqueo en Fail2ban}
+
+Al lanzar el primer intento desde Símbolo del sistema en Windows (\texttt{ssh mgarcia@100.75.19.101}), el cliente verificó correctamente la huella \texttt{ED25519} del servidor \texttt{vulnserver} (Figura~\ref{fig:act3-03}) y la registró en \texttt{known\_hosts} (Figura~\ref{fig:act3-04}).
+
+Sin embargo, al probar la autenticación se produjo la \textbf{primera incidencia}: tras varios intentos fallidos (\texttt{Permission denied, please try again}), el demonio SSH cerró la sesión con \texttt{Too many authentication failures} (Figura~\ref{fig:act3-05}) y la protección \textbf{Fail2ban} del servidor bloqueó automáticamente la IP origen de la \emph{tailnet} (\texttt{100.96.69.122}) al superar 4 fallos consecutivos. Se notificó de inmediato en \texttt{\#grupo-3} adjuntando captura del error; ASIR revisó los registros de \texttt{sshd} y desbloqueó la IP mediante \texttt{sudo fail2ban-client set sshd unbanip 100.96.69.122} (Figura~\ref{fig:act3-06}).
+
+\evidenciafigura{03_ssh_primera_conexion_huella_host.png}{03\_ssh\_primera\_conexion\_huella\_host.png}{Primera conexión SSH por Tailscale a \texttt{100.75.19.101} y aceptación de la huella criptográfica ED25519 del host.}{fig:act3-03}
+
+\evidenciafigura{04_ssh_known_hosts_peticion_clave.png}{04\_ssh\_known\_hosts\_peticion\_clave.png}{Registro permanente de \texttt{100.75.19.101} en \texttt{known\_hosts} y solicitud de contraseña para \texttt{mgarcia}.}{fig:act3-04}
+
+\evidenciafigura{05_incidencia_ssh_too_many_failures.png}{05\_incidencia\_ssh\_too\_many\_failures.png}{Incidencia 1: error \texttt{Permission denied} y cierre por \texttt{Too many authentication failures} en puerto 22.}{fig:act3-05}
+
+\evidenciafigura{06_slack_reporte_fail2ban_y_desbloqueo.png}{06\_slack\_reporte\_fail2ban\_y\_desbloqueo.png}{Reporte de la incidencia en \texttt{\#grupo-3} y resolución por parte de ASIR revisando logs y ejecutando \texttt{fail2ban-client unbanip}.}{fig:act3-06}
+
+\FloatBarrier
+
+\subsection{Cambio Obligatorio de Contraseña e Incidencia Transitoria en \texttt{passwd}}
+
+Tras el desbloqueo en Fail2ban, la cuenta \texttt{mgarcia} superó la autenticación inicial en Ubuntu \texttt{26.04.1 LTS}, disparándose la política de caducidad forzada (\texttt{WARNING: Your password has expired}). Durante la primera tentativa se registró la \textbf{segunda incidencia}: el sistema devolvió \texttt{passwd: Authentication token manipulation error} y cerró la sesión sin aplicar el cambio (Figura~\ref{fig:act3-07}).
+
+Al repetir la conexión SSH de inmediato, se completó el flujo completo de introducción de clave actual y confirmación de la nueva contraseña personal, obteniendo el mensaje \texttt{passwd: contraseña actualizada correctamente} (Figura~\ref{fig:act3-08}) y notificando ambos eventos en el hilo de Slack (Figura~\ref{fig:act3-09}).
+
+\evidenciafigura{07_incidencia_passwd_token_error.png}{07\_incidencia\_passwd\_token\_error.png}{Incidencia 2: fallo \texttt{Authentication token manipulation error} durante la rotación obligatoria inicial de clave.}{fig:act3-07}
+
+\evidenciafigura{08_ssh_cambio_clave_exitoso.png}{08\_ssh\_cambio\_clave\_exitoso.png}{Resolución del cambio obligatorio de contraseña (\texttt{contraseña actualizada correctamente}) sobre Ubuntu 26.04.1 LTS.}{fig:act3-08}
+
+\evidenciafigura{09_slack_seguimiento_cambio_clave.png}{09\_slack\_seguimiento\_cambio\_clave.png}{Seguimiento en Slack (\texttt{\#grupo-3}) documentando el error inicial de \texttt{passwd} y la confirmación posterior de acceso.}{fig:act3-09}
+
+\FloatBarrier
+
+\subsection{Verificación de Principio de Mínimo Privilegio, Grupos y Directorio DAM}
+
+Una vez iniciada la sesión interactiva en \texttt{mgarcia@vulnserver}, se verificaron tres requisitos de seguridad y permisos del lado servidor (Figura~\ref{fig:act3-10}):
+\begin{itemize}
+    \item \textbf{Restricción de privilegios:} al ejecutar \texttt{sudo apt update}, el sistema rechazó la elevación confirmando el aislamiento del usuario frente a tareas globales de sistema operativo.
+    \item \textbf{Identidad y grupos:} el comando \texttt{id} mostró \texttt{uid=1016(mgarcia)}, pertenencia a \texttt{2003(damteam)} y \texttt{2004(sshusers)}.
+    \item \textbf{Carpeta de trabajo compartida:} \texttt{ls -ld /opt/vulnserver/dam} confirmó propietario \texttt{root}, grupo \texttt{damteam} y permisos \texttt{drwxrws---+} (bit SGID para colaboración del equipo DAM sin acceso a otros grupos).
+\end{itemize}
+
+\evidenciafigura{10_ssh_permisos_sudo_id_y_directorio.png}{10\_ssh\_permisos\_sudo\_id\_y\_directorio.png}{Verificación en \texttt{vulnserver}: rechazo de \texttt{sudo apt update}, grupos \texttt{damteam}/\texttt{sshusers} y permisos de \nolinkurl{/opt/vulnserver/dam}.}{fig:act3-10}
+
+\FloatBarrier
+
+\subsection{Empaquetado Demo sin Secretos, Transferencia SCP y Confirmación Final}
+
+Siguiendo la guía sin secretos del repositorio, desde Windows PowerShell 5.1 se empaquetó la demo preliminar \texttt{vulnfollowup-demo-dam.zip} en \texttt{\$env:TEMP} incluyendo únicamente \texttt{README.md}, \texttt{compose.yaml}, \nolinkurl{infra-config/}, \texttt{database/} y \nolinkurl{docs/deployment/asir-demo-tailscale.md} (excluyendo cualquier \texttt{secrets/*.txt} o \texttt{keystore/*.p12}), y se transfirió al servidor mediante \texttt{scp} (\texttt{100\%}, \texttt{47KB}, Figura~\ref{fig:act3-11}).
+
+A continuación, dentro de la sesión SSH se validó mediante \texttt{ls -lh /opt/vulnserver/dam/} que el paquete \texttt{vulnfollowup-demo-dam.zip} (\texttt{48K}, propietario \texttt{mgarcia}, grupo \texttt{damteam}) había quedado depositado correctamente (Figura~\ref{fig:act3-12}). Finalmente, a las 19:23 h se dejó constancia en Slack (\texttt{\#grupo-3}) de todo lo validado y ASIR confirmó el cierre correcto y el apagado temporal de la VM (Figura~\ref{fig:act3-13}).
+
+\evidenciafigura{11_powershell_empaquetado_y_scp_demo.png}{11\_powershell\_empaquetado\_y\_scp\_demo.png}{Empaquetado limpio en PowerShell (\texttt{Compress-Archive}) y subida por \texttt{scp} hacia \nolinkurl{mgarcia@100.75.19.101:/opt/vulnserver/dam/}.}{fig:act3-11}
+
+\evidenciafigura{12_ssh_verificacion_remota_zip_demo.png}{12\_ssh\_verificacion\_remota\_zip\_demo.png}{Comprobación remota en \texttt{vulnserver} de la presencia y permisos de \texttt{vulnfollowup-demo-dam.zip} (\texttt{48K}).}{fig:act3-12}
+
+\evidenciafigura{13_slack_confirmacion_final_y_cierre_mv.png}{13\_slack\_confirmacion\_final\_y\_cierre\_mv.png}{Confirmación final en Slack (\texttt{\#grupo-3}) del éxito de conexión, permisos y subida demo, y confirmación de ASIR.}{fig:act3-13}
+
+\FloatBarrier
+
+\subsection{Síntesis de Incidencias Registradas y Resueltas}
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Resumen de incidencias aparecidas durante la prueba del 09-12-2026 y su resolución}
+    \label{tab:incidencias-act3}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=0.84\hsize\raggedright\arraybackslash}X >{\hsize=1.02\hsize\raggedright\arraybackslash}X >{\hsize=1.14\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Incidencia} & \textbf{Causa observada} & \textbf{Solución aplicada y verificación} \\
+        \midrule
+        Corte SSH (\texttt{Too many authentication failures}) y baneo en Fail2ban & Tras 4 intentos fallidos con la clave inicial, la regla \texttt{sshd} de Fail2ban bloqueó la IP Tailscale \texttt{100.96.69.122}. & Notificación inmediata en \texttt{\#grupo-3}; ASIR ejecutó \texttt{sudo fail2ban-client set sshd unbanip 100.96.69.122}, restableciendo el acceso. \\
+        \addlinespace[5pt]
+        Error en rotación inicial (\texttt{Authentication token manipulation error}) & Fallo puntual al confirmar la nueva contraseña dentro del plazo inicial de \texttt{passwd} tras expiración forzada. & Reintento inmediato en nueva sesión SSH completando la actualización correcta de contraseña para \texttt{mgarcia}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Conclusiones y Próximos Pasos hacia el Viernes 11-12-2026}
+
+Las pruebas realizadas el 9 de diciembre de 2026 permiten dar por \textbf{validado de forma íntegra el canal operativo DAM--ASIR}:
+\begin{itemize}
+    \item Comunicación en tiempo real y soporte técnico ágil verificados en \textbf{Slack (\texttt{\#grupo-3})}.
+    \item Conectividad remota cifrada operativa a través de \textbf{Tailscale} hasta \texttt{vulnserver} (\texttt{100.75.19.101}) y protocolo \textbf{SSH/SCP} funcional con protección \textbf{Fail2ban} y mínimo privilegio (\texttt{damteam}).
+    \item Verificación positiva de subida limpia sin secretos (\texttt{vulnfollowup-demo-dam.zip}) como paquete \textbf{demo preliminar}.
+\end{itemize}
+
+Como siguiente hito operativo antes del \textbf{viernes 11 de diciembre de 2026 a las 10:00 h}, el equipo de DAM integrará los últimos cambios en \texttt{desarrollo}, empaquetará la versión consolidada completa (incluyendo el JAR ejecutable \texttt{backend-1.0.0-SNAPSHOT.jar} compilado con Java 25 y el cliente compilado \texttt{desktop-client/dist/}) y sustituirá la demo preliminar actual en \nolinkurl{/opt/vulnserver/dam/} para proceder al despliegue final junto a ASIR.
+
+\FloatBarrier
+
+\end{document}

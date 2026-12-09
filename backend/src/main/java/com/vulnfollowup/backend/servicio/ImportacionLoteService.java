@@ -4,7 +4,9 @@ package com.vulnfollowup.backend.servicio;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vulnfollowup.backend.config.SecurityContextHelper;
 import com.vulnfollowup.backend.dao.ImportacionLoteDao;
+import com.vulnfollowup.backend.dao.UsuarioDao;
 import com.vulnfollowup.backend.dao.VulnerabilidadDao;
 import com.vulnfollowup.backend.dto.ImportacionLoteResponseDto;
 import com.vulnfollowup.backend.dto.VulnerabilidadImportItemDto;
@@ -32,20 +34,18 @@ import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
 
 /**
- * Servicio de importacion masiva JSON en segundo plano (concurrencia + transacciones JDBC)
- *
- *
-
- -Valida la sintaxis JSON antes de tocar la abse e de datos (400 bad request si esta corrupto)
- - Registra el lote como EN_PROCESO y ejecuta la carga e un hilo del pool 'importacionExecutor`
- -Aplica politica atomica (todo o nada) : setAutoCommit(false) -> commit () o rollback () total.
-
+ * Servicio de importación masiva JSON en segundo plano mediante concurrencia y transacciones JDBC.
+ * <ul>
+ *   <li>Valida la sintaxis JSON y el esquema antes de abrir conexión con PostgreSQL ({@code 400 Bad Request} si es inválido).</li>
+ *   <li>Registra el lote en estado {@code EN_PROCESO} identificando al usuario real vía {@link SecurityContextHelper}.</li>
+ *   <li>Aplica política atómica todo o nada ({@code setAutoCommit(false)} con {@code commit} o {@code rollback} completo) en {@code importacionExecutor}.</li>
+ * </ul>
  */
-
 @Service
 public class ImportacionLoteService {
 
     private static final Logger log = LoggerFactory.getLogger(ImportacionLoteService.class);
+    private final UsuarioDao usuarioDao;
 
     private static final Pattern PATRON_CVE = Pattern.compile("^(CVE-\\d{4}-\\d{4,}|VFU-[A-Z0-9-]+)$");
     private static final Pattern PATRON_VECTOR_CVSS = Pattern.compile("^CVSS:(3\\.1|4\\.0)(/[A-Z]{1,2}:[A-Z])+$");
@@ -58,12 +58,13 @@ public class ImportacionLoteService {
     private final Executor importacionExecutor;
 
     public ImportacionLoteService(
-            ImportacionLoteDao importacionLoteDao,
-            VulnerabilidadDao vulnerabilidadDao,
-            DataSource dataSource,
-            ObjectMapper objectMapper,
-            @Qualifier("importacionExecutor") Executor importacionExecutor
+        UsuarioDao usuarioDao, ImportacionLoteDao importacionLoteDao,
+        VulnerabilidadDao vulnerabilidadDao,
+        DataSource dataSource,
+        ObjectMapper objectMapper,
+        @Qualifier("importacionExecutor") Executor importacionExecutor
     ) {
+        this.usuarioDao = usuarioDao;
         this.importacionLoteDao = importacionLoteDao;
         this.vulnerabilidadDao = vulnerabilidadDao;
         this.dataSource = dataSource;
@@ -71,13 +72,25 @@ public class ImportacionLoteService {
         this.importacionExecutor = importacionExecutor;
     }
 
+    /**
+     * Valida el fichero JSON recibido, resuelve el usuario autenticado mediante {@link SecurityContextHelper},
+     * crea el registro de lote {@code EN_PROCESO} y encola la carga asíncrona.
+     *
+     * @param file archivo JSON multipart con el listado de vulnerabilidades a importar.
+     * @param ejecutadoPor identificador de respaldo empleado únicamente fuera de peticiones HTTP autenticadas.
+     * @return estado inicial del lote recién registrado ({@code EN_PROCESO}).
+     */
     public ImportacionLoteResponseDto iniciarImportacionVulnerabilidades(MultipartFile file, Long ejecutadoPor) {
         validarArchivoNoVacio(file);
         String nombreFichero = sanitizarNombreFichero(file.getOriginalFilename());
         List<VulnerabilidadImportItemDto> registros = parsearJsonVulnerabilidades(file);
 
-        // Creamos el registro inicial en BD (estado EN_PROCESO) y delegamos la carga al hilo
-        var lote = importacionLoteDao.crear(new ImportacionLote(nombreFichero, ejecutadoPor));
+
+        //Nos aseguramos que el ID es el mismo que se ha autenticado y que no ha sido manipulado por el usuario
+        Long ejecutadoPorReal = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, ejecutadoPor);
+
+        //Creamos el registro inicial en BD (estado EN_PROCESO) y delegamos la carga al hilo.
+        var lote = importacionLoteDao.crear(new ImportacionLote(nombreFichero, ejecutadoPorReal));
         log.info("Lote ID {} ('{}') aceptado con {} registros. Delegando a hilo en segundo plano...",
                 lote.getId(), nombreFichero, registros.size());
 
@@ -86,12 +99,23 @@ public class ImportacionLoteService {
         return ImportacionLoteResponseDto.desdeModelo(lote);
     }
 
+    /**
+     * Recupera el historial completo de lotes de importación ordenados de más reciente a más antiguo.
+     *
+     * @return listado de lotes de importación registrados.
+     */
     public List<ImportacionLoteResponseDto> listarTodos() {
         return importacionLoteDao.findAll().stream()
                 .map(ImportacionLoteResponseDto::desdeModelo)
                 .toList();
     }
 
+    /**
+     * Busca un lote de importación por su identificador primario.
+     *
+     * @param id identificador del lote en base de datos.
+     * @return {@link Optional} con el lote encontrado, o vacío si no existe.
+     */
     public Optional<ImportacionLoteResponseDto> buscarPorId(Long id) {
         return importacionLoteDao.findById(id)
                 .map(ImportacionLoteResponseDto::desdeModelo);

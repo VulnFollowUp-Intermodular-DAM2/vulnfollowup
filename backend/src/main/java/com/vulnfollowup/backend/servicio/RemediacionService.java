@@ -1,5 +1,6 @@
 package com.vulnfollowup.backend.servicio;
 
+import com.vulnfollowup.backend.config.SecurityContextHelper;
 import com.vulnfollowup.backend.dao.HallazgoDao;
 import com.vulnfollowup.backend.dao.RemediacionDao;
 import com.vulnfollowup.backend.dao.UsuarioDao;
@@ -21,9 +22,10 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Servicio de negocio para la gestion de planes de remediacion y doble verificacion.
- * Orquesta transacciones JDBC explicitas (setAutoCommit(false) / commit / rollback) para
- * mantener sincronizados los registros de 'remediaciones' y el estado de 'hallazgos'.
+ * Servicio de negocio para la gestión de planes de remediación y doble verificación.
+ * Orquesta transacciones JDBC explícitas ({@code setAutoCommit(false)} / {@code commit} / {@code rollback}) para
+ * mantener sincronizados los registros de {@code remediaciones} y el estado de {@code hallazgos},
+ * asegurando la identidad real del técnico y del verificador mediante {@link SecurityContextHelper}.
  */
 @Service
 public class RemediacionService {
@@ -52,20 +54,35 @@ public class RemediacionService {
         this.hallazgoService = hallazgoService;
     }
 
-    //Lista todas las remediaciones registradas enriquecidas con estado de hallazgo y nombres de usuario
+    /**
+     * Lista todas las remediaciones registradas enriquecidas con el estado del hallazgo y nombres de técnicos.
+     *
+     * @return lista completa de {@link RemediacionResponseDto}.
+     */
     public List<RemediacionResponseDto> findAll() {
         return remediacionDao.findAll().stream()
                 .map(this::enriquecerDto)
                 .toList();
     }
 
-    //Busca una remediacion por su identificador primario
+    /**
+     * Busca un plan de remediación por su identificador primario.
+     *
+     * @param id clave primaria de la remediación.
+     * @return {@link Optional} con el {@link RemediacionResponseDto} enriquecido, o vacío si no existe.
+     */
     public Optional<RemediacionResponseDto> findById(Long id) {
         return remediacionDao.findById(id)
                 .map(this::enriquecerDto);
     }
 
-    //Recupera las remediaciones asociadas a un hallazgo verificando su existencia previa
+    /**
+     * Recupera los planes de remediación de un hallazgo validando antes que el hallazgo exista.
+     *
+     * @param hallazgoId identificador del hallazgo consultado.
+     * @return lista de {@link RemediacionResponseDto} vinculados al hallazgo.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code hallazgoId} es nulo o {@code 404 Not Found} si el hallazgo no existe.
+     */
     public List<RemediacionResponseDto> findByHallazgoId(Long hallazgoId) {
         if (hallazgoId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del hallazgo no puede ser nulo.");
@@ -79,8 +96,13 @@ public class RemediacionService {
     }
 
     /**
-     * Registra un plan de remediacion y, si el hallazgo estaba en ABIERTO o EN_REVISION,
-     * lo transiciona atomicamente a EN_REMEDIACION en la misma transaccion JDBC.
+     * Registra un plan de remediación y, si el hallazgo estaba en {@code ABIERTO} o {@code EN_REVISION},
+     * lo transiciona atómicamente a {@code EN_REMEDIACION} en la misma transacción JDBC.
+     * Si existe sesión HTTP autenticada, {@link SecurityContextHelper} impone el usuario autenticado
+     * como técnico ejecutor de la remediación.
+     *
+     * @param requestDto datos del plan de acción, fecha límite e identificador del hallazgo.
+     * @return remediación persistida junto con el estado actualizado del hallazgo.
      */
     public RemediacionResponseDto crearRemediacion(RemediacionRequestDto requestDto) {
         if (requestDto == null) {
@@ -93,11 +115,13 @@ public class RemediacionService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El plan de accion es obligatorio.");
         }
 
+        Long remediadoPor = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, requestDto.remediadoPor());
+
         //Validar existencia del tecnico responsable si viene informado
-        if (requestDto.remediadoPor() != null) {
-            usuarioDao.findById(requestDto.remediadoPor()).orElseThrow(() ->
+        if (remediadoPor != null) {
+            usuarioDao.findById(remediadoPor).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "El usuario tecnico con ID " + requestDto.remediadoPor() + " no existe."));
+                            "El usuario tecnico con ID " + remediadoPor + " no existe."));
         }
 
         Remediacion remediacionGuardada;
@@ -120,7 +144,7 @@ public class RemediacionService {
                         requestDto.hallazgoId(),
                         requestDto.planAccion().trim(),
                         requestDto.fechaLimite(),
-                        requestDto.remediadoPor()
+                        remediadoPor
                 );
                 nueva.setAplicadaEn(requestDto.aplicadaEn());
 
@@ -159,22 +183,30 @@ public class RemediacionService {
     }
 
     /**
-     * Completa la doble verificacion de una remediacion por parte de un segundo analista o admin
-     * y transiciona atomicamente el hallazgo asociado a estado RESUELTO.
+     * Completa la doble verificación de una remediación por parte de un segundo analista o administrador
+     * y transiciona atómicamente el hallazgo asociado a estado {@code RESUELTO}.
+     * En peticiones HTTP autenticadas, {@link SecurityContextHelper} resuelve el verificador real
+     * desde la sesión para garantizar la segregación de funciones frente al técnico que aplicó el parche.
+     *
+     * @param remediacionId identificador de la remediación a verificar.
+     * @param verificadoPor identificador de respaldo empleado únicamente fuera de contexto HTTP autenticado.
+     * @return remediación verificada con fecha, verificador y estado final {@code RESUELTO}.
      */
     public RemediacionResponseDto verificarRemediacion(Long remediacionId, Long verificadoPor) {
         if (remediacionId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID de la remediacion es obligatorio.");
         }
+        verificadoPor = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, verificadoPor);
         if (verificadoPor == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Debe indicarse el identificador del usuario verificador ('verificadoPor').");
         }
 
         //Validar existencia, estado activo y rol autorizado del usuario verificador
-        Usuario verificador = usuarioDao.findById(verificadoPor).orElseThrow(() ->
+        Long verificadorId = verificadoPor;
+        Usuario verificador = usuarioDao.findById(verificadorId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El usuario verificador con ID " + verificadoPor + " no existe."));
+                        "El usuario verificador con ID " + verificadorId + " no existe."));
 
         if (!verificador.isActivo()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
@@ -204,7 +236,7 @@ public class RemediacionService {
                 }
 
                 //Principio de segregacion de funciones: el verificador no puede ser quien aplico la remediacion
-                if (remediacion.getRemediadoPor() != null && remediacion.getRemediadoPor().equals(verificadoPor)) {
+                if (remediacion.getRemediadoPor() != null && remediacion.getRemediadoPor().equals(verificadorId)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
                             "La doble verificacion requiere que un analista o administrador distinto al tecnico ejecutor confirme la solucion.");
                 }
@@ -214,7 +246,7 @@ public class RemediacionService {
                     remediacion.setAplicadaEn(ahora);
                 }
                 remediacion.setVerificado(true);
-                remediacion.setVerificadoPor(verificadoPor);
+                remediacion.setVerificadoPor(verificadorId);
                 remediacion.setVerificadoEn(ahora);
 
                 remediacionVerificada = remediacionDao.save(conn, remediacion);

@@ -16,6 +16,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación JDBC pura de {@link ImportacionLoteDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Registra lotes de importación masiva en {@code importaciones_lote} mediante {@link PreparedStatement}
+ * y actualiza sus contadores finales e incidencias con sobrecargas que permiten participar en
+ * conexiones transaccionales explícitas.
+ * </p>
+ */
 @Repository
 public class ImportacionLoteDaoJdbcImpl implements ImportacionLoteDao {
 

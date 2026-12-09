@@ -1,9 +1,5 @@
 package com.vulnfollowup.backend.dao;
 
-
-//Implementacion JDBC del patron DAO para la entidad usuario
-//Utiliza PreparedStatement  y ResultSet conectados al pool de HikariCP
-
 import com.vulnfollowup.backend.modelo.Usuario;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
@@ -17,7 +13,13 @@ import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 
-//@Repository permite que Spring Boot reconozca esta clase como componente de persistencia para inyeccion de dependencias
+/**
+ * Implementación JDBC pura de {@link UsuarioDao} conectada al pool HikariCP ({@code ADR-004}).
+ * <p>
+ * Consulta las tablas {@code usuarios}, {@code usuario_rol} y {@code roles} con
+ * {@link PreparedStatement} para autenticar cuentas y resolver su rol RBAC ({@code ADR-002}).
+ * </p>
+ */
 @Repository
 public class UsuarioDaoJdbcImpl implements UsuarioDao {
 

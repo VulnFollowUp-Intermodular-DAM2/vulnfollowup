@@ -1,5 +1,6 @@
 package com.vulnfollowup.backend.servicio;
 
+import com.vulnfollowup.backend.config.SecurityContextHelper;
 import com.vulnfollowup.backend.dao.ComentarioDao;
 import com.vulnfollowup.backend.dao.HallazgoDao;
 import com.vulnfollowup.backend.dao.UsuarioDao;
@@ -30,20 +31,35 @@ public class ComentarioService {
         this.usuarioDao = usuarioDao;
     }
 
-    //Lista todos los comentarios registrados enriquecidos con el nombre del autor
+    /**
+     * Lista todos los comentarios registrados enriquecidos con el nombre de usuario de cada autor.
+     *
+     * @return lista completa de {@link ComentarioDto}.
+     */
     public List<ComentarioDto> findAll() {
         return comentarioDao.findAll().stream()
                 .map(this::enriquecerDto)
                 .toList();
     }
 
-    //Busca un comentario por su ID
+    /**
+     * Busca un comentario concreto por su clave primaria enriqueciendo el nombre del autor.
+     *
+     * @param id identificador del comentario.
+     * @return {@link Optional} con el {@link ComentarioDto} encontrado, o vacío si no existe.
+     */
     public Optional<ComentarioDto> findById(Long id) {
         return comentarioDao.findById(id)
                 .map(this::enriquecerDto);
     }
 
-    //Recupera los comentarios de un hallazgo verificando primero que el hallazgo exista
+    /**
+     * Recupera los comentarios de un hallazgo ordenados cronológicamente, comprobando antes que el hallazgo exista.
+     *
+     * @param hallazgoId identificador del hallazgo consultado.
+     * @return lista de {@link ComentarioDto} asociados al hallazgo.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code hallazgoId} es nulo o {@code 404 Not Found} si el hallazgo no existe.
+     */
     public List<ComentarioDto> findByHallazgoId(Long hallazgoId) {
         if (hallazgoId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del hallazgo no puede ser nulo.");
@@ -56,7 +72,14 @@ public class ComentarioService {
                 .toList();
     }
 
-    //Registra un nuevo comentario tecnico validando hallazgo, autor opcional y contenido no vacio
+    /**
+     * Registra un nuevo comentario técnico validando el hallazgo asociado y contenido no vacío.
+     * En peticiones HTTP autenticadas, {@link SecurityContextHelper} impone el identificador real
+     * del usuario autenticado ignorando {@code dto.usuarioId()} para evitar suplantaciones.
+     *
+     * @param dto datos del comentario técnico a crear.
+     * @return comentario persistido y enriquecido con el nombre de usuario del autor.
+     */
     public ComentarioDto crearComentario(ComentarioDto dto) {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos del comentario son obligatorios.");
@@ -72,15 +95,16 @@ public class ComentarioService {
                 new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "El hallazgo con ID " + dto.hallazgoId() + " no existe."));
 
+        Long usuarioId = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, dto.usuarioId());
         String autorNombre = null;
-        if (dto.usuarioId() != null) {
-            Usuario usuario = usuarioDao.findById(dto.usuarioId()).orElseThrow(() ->
+        if (usuarioId != null) {
+            Usuario usuario = usuarioDao.findById(usuarioId).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "El usuario autor con ID " + dto.usuarioId() + " no existe."));
+                            "El usuario autor con ID " + usuarioId + " no existe."));
             autorNombre = usuario.getNombreUsuario();
         }
 
-        Comentario nuevo = new Comentario(dto.hallazgoId(), dto.usuarioId(), dto.contenido().trim());
+        Comentario nuevo = new Comentario(dto.hallazgoId(), usuarioId, dto.contenido().trim());
         Comentario guardado = comentarioDao.save(nuevo);
         return ComentarioDto.fromEntityEnriched(guardado, autorNombre);
     }

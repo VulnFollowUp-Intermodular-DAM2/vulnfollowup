@@ -1,0 +1,401 @@
+\documentclass[a4paper, 12pt]{article}
+
+% --- PAQUETES DE IDIOMA Y CODIFICACIÓN ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla, es-noshorthands]{babel}
+
+% --- FORMATO APA (GEOMETRÍA Y FUENTE) ---
+\usepackage[margin=2.54cm]{geometry} % Márgenes APA
+\usepackage{mathptmx}                % Fuente Times New Roman
+\usepackage{setspace}                % Para interlineado
+\usepackage{hanging}                 % Para sangría francesa
+
+% --- PAQUETES ADICIONALES ---
+\usepackage{graphicx}
+\graphicspath{{./}{capturas_demo/}}
+\usepackage{float}
+\usepackage{placeins}                % Para \FloatBarrier entre secciones
+\usepackage{needspace}               % Evitar cortes de listados/títulos al final de página
+\usepackage{microtype}               % Ajuste fino de espaciado y márgenes
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{url}
+\usepackage{hyperref}
+\urlstyle{tt}
+\usepackage{eso-pic}
+\usepackage{fancyhdr}
+\usepackage{tabularx}                % Para tablas auto-ajustables
+\usepackage{array}                   % Para anchos proporcionales >{\hsize=...}
+\usepackage{booktabs}                % Para líneas de tabla profesionales
+\usepackage{seqsplit}                % Para saltos limpios en identificadores largos
+\usepackage{xcolor}
+\usepackage{listings}
+
+% --- CONFIGURACIÓN DE BLOQUES DE CÓDIGO (LISTINGS UTF-8 ESPAÑOL) ---
+\lstdefinestyle{javaStyle}{
+    language=Java,
+    basicstyle=\ttfamily\scriptsize\linespread{1.05}\selectfont,
+    keywordstyle=\color{blue!75!black}\bfseries,
+    stringstyle=\color{green!45!black},
+    commentstyle=\color{gray!70!black}\itshape,
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    numbersep=7pt,
+    stepnumber=1,
+    frame=single,
+    rulecolor=\color{black!25},
+    backgroundcolor=\color{gray!5},
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b,
+    aboveskip=0.5em,
+    belowskip=0.5em,
+    xleftmargin=1.5em,
+    framexleftmargin=1.3em,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=
+        {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'\i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+        {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+        {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+        {¡}{{\textexclamdown}}1 {¿}{{\textquestiondown}}1
+        {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1
+}
+\lstset{style=javaStyle}
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% --- CONFIGURACIÓN DE HIPERENLACES ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,
+    urlcolor=blue,
+    citecolor=black
+}
+
+% --- CONFIGURACIÓN DE PIES DE FOTO ---
+\usepackage[
+   labelfont=bf,
+   font=it,
+   labelsep=newline,
+   justification=raggedright,
+   singlelinecheck=false
+]{caption}
+
+% --- CONFIGURACIÓN DE PÁRRAFOS Y TOLERANCIA DE CORTE ---
+\setlength{\parindent}{0.5cm}
+\setlength{\headheight}{45pt}
+\setlength{\emergencystretch}{2em}
+
+% --- CONFIGURACIÓN DE IMÁGENES DE FONDO Y ENCABEZADO ---
+\newcommand\BackgroundPic{
+    \put(0,0){
+        \parbox[b][\paperheight]{\paperwidth}{
+            \vfill
+            \centering
+            \IfFileExists{logonebrija.png}{%
+                \includegraphics[width=0.7\paperwidth,keepaspectratio]{logonebrija.png}%
+            }{}
+            \vfill
+        }
+    }
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\fancyhead[L]{%
+    \IfFileExists{logoencabezado.png}{%
+        \includegraphics[height=1.1cm]{logoencabezado.png}%
+    }{}%
+}
+\renewcommand{\headrulewidth}{0pt}
+
+% Macro auxiliar para figuras: busca en raíz (./) y en capturas_demo/
+\newcommand{\evidenciafigura}[4]{%
+    \begin{figure}[htbp]
+        \centering
+        \singlespacing
+        \IfFileExists{#1}{%
+            \includegraphics[width=0.92\textwidth, height=0.40\textheight, keepaspectratio]{#1}%
+        }{%
+            \IfFileExists{capturas_demo/#1}{%
+                \includegraphics[width=0.92\textwidth, height=0.40\textheight, keepaspectratio]{capturas_demo/#1}%
+            }{%
+                \fbox{\parbox{0.88\textwidth}{\centering\vspace{0.9cm}\textbf{[Captura pendiente de subir a \texttt{capturas\_demo/}: \texttt{#2}]}\vspace{0.9cm}}}%
+            }%
+        }%
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+% Macro para marcar datos externos pendientes de confirmar con equipo/ASIR
+\newcommand{\porconfirmar}[1]{\textcolor{red!70!black}{\textbf{[POR CONFIRMAR: #1]}}}
+
+%---------------------------------------------------------------------------
+\begin{document}
+
+\AddToShipoutPicture*{\BackgroundPic}
+
+% --- PORTADA ---
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+
+    {\Huge \textbf{Actividad 2 -- Hito de Seguimiento (60--70 \%)}}\\[0.5cm]
+    {\Large \textbf{Comunicación DAM/ASIR, Conexión al Servidor y Entrega del 11-12-2026 (10:00 h)}}\\[1.5cm]
+
+    {\large \textbf{Mateo García Carrasco}}\\
+    {\normalsize Equipo VulnFollowUp: Mateo García Carrasco, Ivanna Simosa Subero y Sergio Barahona Martín}\\[0.5cm]
+    {\large Ciclo Formativo de Grado Superior -- DAM (2º Curso, 2026--2027)}\\
+    {\large Módulo: Proyecto Intermodular -- Coordinación DAM / ASIR}\\[2cm]
+
+    \begin{minipage}{0.88\textwidth}
+        \centering
+        \textit{Documento de coordinación técnica entre DAM y ASIR para el proyecto \textbf{VulnFollowUp} (Instituto Nebrija): contexto del Hito de Seguimiento (60--70 \%) y organización interna del equipo (Mateo García Carrasco, Ivanna Simosa Subero y Sergio Barahona Martín), sistema de comunicación elegido con 2º ASIR (\textbf{Slack \#grupo-3}), protocolo de conexión con el servidor \texttt{vulnserver} (\textbf{Tailscale + SSH/SCP}) e inventario completo del material que se entregará el viernes 11 de diciembre de 2026 a las 10:00 h.}
+    \end{minipage}
+
+    \vfill
+    {\large 11 de diciembre de 2026}
+    \vspace*{1.5cm}
+\end{titlepage}
+
+% --- ÍNDICE ---
+\newpage
+\ClearShipoutPicture
+\tableofcontents
+\newpage
+
+% --- CONTENIDO ---
+\setstretch{1.5}
+
+\section{Contexto del Hito (60--70 \%) y Coordinación del Equipo DAM}
+
+\textbf{VulnFollowUp} alcanza el \textbf{Hito de Seguimiento (60--70 \%)} (entrega oficial el \textbf{viernes 11 de diciembre de 2026 a las 23:59 h}, precedida por la entrega de despliegue a ASIR el mismo viernes a las \textbf{10:00 h}) con el núcleo backend, la capa de persistencia y la base del cliente web/escritorio implementados y verificados en código:
+
+\begin{itemize}
+    \item \textbf{Backend Java 25 + Spring Boot 3.5.7 (\texttt{backend/}):} 12 controladores REST en arquitectura de \textbf{Capas Cerradas}, persistencia en \textbf{JDBC puro + Patrón DAO + HikariCP} sin JPA/Hibernate (\texttt{ADR-004}), autenticación \emph{stateless} con roles \texttt{ADMIN}, \texttt{ANALYST} y \texttt{VIEWER} (\texttt{ADR-002}), HTTPS obligatorio en puerto \texttt{8443}, importación masiva JSON transaccional con \emph{rollback} atómico y motor concurrente de informes PDF/CSV con notificaciones SSE (\texttt{ArrayBlockingQueue}, \texttt{ThreadPoolExecutor} y \texttt{SseEmitter}).
+    \item \textbf{Base de datos PostgreSQL 16.8 (\texttt{database/}):} esquema reproducible de 12 tablas y 18 relaciones mediante migraciones secuenciales (\texttt{V001}--\texttt{V004}), datos sintéticos idempotentes (\texttt{S001}--\texttt{S004} y \nolinkurl{database/seed.sql}), scripts de siembra para Windows y Linux (\nolinkurl{seed.ps1} / \nolinkurl{seed.sh}) y diagrama EER unificado (\nolinkurl{database/diagrama-eer.svg}).
+    \item \textbf{Cliente web/escritorio (\texttt{desktop-client/}):} aplicación Angular 22.1.8 + Ionic 9.0.15 + TypeScript 6.0.0 conectada exclusivamente a la API REST (\texttt{ADR-001}) con autenticación HTTP Basic, interceptor/guardas RBAC, gestión completa del inventario de activos y los 11 modelos y servicios HTTP/multipart/SSE/Blob implementados.
+\end{itemize}
+
+De acuerdo con la planificación de \nolinkurl{docs/planning/weekly-workflow.md} y la estrategia de ramas del repositorio, la coordinación del equipo de 2º DAM se estructura en tres áreas complementarias sin modificaciones directas sobre \texttt{desarrollo} ni \texttt{main} (toda integración se realiza mediante Pull Request):
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Coordinación de responsabilidades del equipo VulnFollowUp (DAM)}
+    \label{tab:equipo-dam}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.72\hsize\raggedright\arraybackslash}X >{\hsize=0.60\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Integrante} & \textbf{Rama} & \textbf{Responsabilidades principales para el cierre y entrega a ASIR} \\
+        \midrule
+        Mateo García Carrasco & \nolinkurl{trabajo/mateo} & Cliente \nolinkurl{desktop-client/} (Angular/Ionic), documentación de arquitectura y diagramas SVG (\nolinkurl{database/diagrama-eer.svg}, casos de uso y flujos), JavaDoc en backend, preparación del paquete de despliegue ASIR y coordinación técnica. \\
+        \addlinespace[4pt]
+        Ivanna Simosa Subero & \nolinkurl{trabajo/ivanna} & Núcleo de seguridad RBAC, lógica de importación JSON transaccional, concurrencia e informes, pruebas de integración frente a PostgreSQL en Docker (\texttt{19/19} tests) y apoyo en backend. \\
+        \addlinespace[4pt]
+        Sergio Barahona Martín & \nolinkurl{trabajo/sergio} & Datasets JSON válidos/inválidos (\nolinkurl{data/}), pruebas funcionales Postman, documentación técnica y entregables transversales (\nolinkurl{docs/sge/}, \nolinkurl{digitalizacion/}, \nolinkurl{sostenibilidad/}, \nolinkurl{ipe/}, \nolinkurl{english/}). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Sistema de Comunicación Elegido entre DAM y ASIR}
+
+La comunicación entre el equipo de \textbf{2º DAM} (\textbf{VulnFollowUp}) y el equipo asignado de \textbf{2º ASIR (Grupo 1, coordinado en el canal \texttt{\#grupo-3})} se articuló de forma escalonada en tres fases:
+\begin{enumerate}
+    \item \textbf{Primer contacto presencial:} encuentro inicial en persona en el centro donde ambos equipos acordaron colaborar y coordinar el despliegue del proyecto.
+    \item \textbf{Propuesta formal por correo electrónico:} envío posterior de ASIR por email proponiendo el uso de \textbf{Tailscale} como red VPN privada y facilitando el enlace de invitación para unirse al espacio de \textbf{Slack}.
+    \item \textbf{Operativa diaria en Slack (\texttt{\#grupo-3}, workspace \texttt{Vulnserver}):} coordinación síncrona, resolución de incidencias en vivo (\textbf{Fail2ban} y cambio inicial de contraseña) y validación de subida de la demo preliminar el 09-12-2026, junto a GitHub para el control de versiones.
+\end{enumerate}
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Canales y cronología de comunicación entre DAM y ASIR}
+    \label{tab:comunicacion-dam-asir}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=0.72\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\raggedright\arraybackslash}X >{\hsize=1.44\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Fase / Finalidad} & \textbf{Canal utilizado} & \textbf{Uso acordado y protocolo operativo} \\
+        \midrule
+        1. Primer contacto & Presencial (en persona) & Acuerdo inicial de colaboración entre 2º DAM y 2º ASIR y puesta en común de objetivos del despliegue. \\
+        \addlinespace[4pt]
+        2. Propuesta formal e invitaciones & Correo electrónico institucional & Envío formal por ASIR de la propuesta de usar \textbf{Tailscale} y remisión del enlace de acceso a \textbf{Slack}. \\
+        \addlinespace[4pt]
+        3. Canal operativo e incidencias & \textbf{Slack} (\texttt{\#grupo-3}, workspace \texttt{Vulnserver}) & Disponibilidad de la VM, resolución rápida de bloqueos en vivo (\textbf{Fail2ban}, claves iniciales) y seguimiento continuo. \\
+        \addlinespace[4pt]
+        4. Trazabilidad y entrega & GitHub (rama \texttt{desarrollo}) + \texttt{scp} por Tailscale & Control de versiones estable en GitHub y transferencia directa de empaquetados a \nolinkurl{/opt/vulnserver/dam/}. \\
+        \addlinespace[4pt]
+        5. Seguridad y secretos & SSH inicial + ficheros locales & Claves iniciales rotadas en el primer acceso SSH; \textbf{prohibido} subir \nolinkurl{secrets/*.txt} o \nolinkurl{keystore/*.p12} a Git o chats. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Conexión con el Servidor de Despliegue}
+
+El despliegue de \textbf{VulnFollowUp} requiere separar claramente el acceso administrativo de sistemas (realizado por \textbf{ASIR} hacia el servidor destino) de los puertos de servicio propios de la aplicación.
+
+\subsection{Parámetros de Acceso al Servidor ASIR}
+
+Por política de seguridad (\texttt{SECURITY.md} y \texttt{.gitignore}), el repositorio no almacena contraseñas de usuarios ni claves privadas. El equipo de \textbf{2º ASIR} ha habilitado el acceso remoto mediante \textbf{Tailscale} (\emph{tailnet} privada gratuita) hacia la máquina virtual \texttt{vulnserver} (\textbf{Ubuntu 26.04.1 LTS}, \texttt{100.75.19.101}), siempre que la VM esté encendida. Los parámetros reales verificados en las pruebas del \textbf{09-12-2026} figuran en la Tabla~\ref{tab:conexion-servidor}:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Parámetros de conexión confirmados al servidor destino (ASIR)}
+    \label{tab:conexion-servidor}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=0.62\hsize\raggedright\arraybackslash}X >{\hsize=1.38\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Parámetro de conexión} & \textbf{Valor confirmado con ASIR (09-12-2026)} \\
+        \midrule
+        Equipo ASIR asignado & \textbf{Grupo 1 de 2º ASIR} (canal \texttt{\#grupo-3} en Slack): Daniel Santos-Rivero Cubría, Daniel Rodríguez Valverde, Íñigo Martínez Conde y Miguel Castro Alonso. \\
+        \addlinespace[4pt]
+        Red VPN de acceso remoto & \textbf{Tailscale} (\emph{tailnet} privada propuesta por correo por ASIR para conectar fuera de la red de Nebrija mientras la VM esté encendida). \\
+        \addlinespace[4pt]
+        Servidor y sistema operativo & Host \texttt{vulnserver} --- \textbf{Ubuntu 26.04.1 LTS} (\texttt{GNU/Linux} \nolinkurl{7.0.0-43-generic} \texttt{x86\_64}), IP Tailscale \nolinkurl{100.75.19.101}. \\
+        \addlinespace[4pt]
+        Consola y transferencia & \textbf{SSH y SCP/SFTP (puerto \texttt{22/TCP})} sobre Tailscale, protegido con \textbf{Fail2ban} y cambio obligatorio de contraseña inicial. \\
+        \addlinespace[4pt]
+        Usuarios y mínimo privilegio & Cuentas individuales \texttt{mgarcia}, \texttt{isimosa} y \texttt{sbarahona} en grupos \texttt{damteam} (\texttt{2003}) y \texttt{sshusers} (\texttt{2004}); \texttt{sudo} restringido únicamente a la operación del servicio de aplicación. \\
+        \addlinespace[4pt]
+        Directorio de despliegue & \nolinkurl{/opt/vulnserver/dam} (\texttt{drwxrws---+} \texttt{2 root damteam}). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+El miércoles \textbf{09-12-2026} se completó satisfactoriamente una prueba preliminar de conexión, permisos y subida por \texttt{scp} con el paquete \texttt{vulnfollowup-demo-dam.zip} (\texttt{48 KB}) en \nolinkurl{/opt/vulnserver/dam/}; dicho archivo es una \textbf{demo preliminar de validación técnica} y será sustituido por la entrega definitiva del viernes \textbf{11-12-2026 a las 10:00 h}.
+
+\subsection{Puertos, Red y Configuración Externa de la Aplicación}
+
+Según la configuración verificada en \texttt{compose.yaml}, \texttt{infra-config/}\allowbreak\texttt{infraestructura.xml} y \texttt{desktop-client/}\allowbreak\texttt{README.md}, los servicios de \textbf{VulnFollowUp} utilizan la siguiente matriz de red y aislamiento:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Matriz de servicios, puertos y seguridad de red en VulnFollowUp}
+    \label{tab:puertos-servicios}
+    \small
+    \begin{tabularx}{\textwidth}{>{\hsize=1.14\hsize\raggedright\arraybackslash}X >{\hsize=0.86\hsize\raggedright\arraybackslash}X >{\hsize=0.68\hsize\raggedright\arraybackslash}X >{\hsize=1.32\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Componente} & \textbf{Puerto / Enlace} & \textbf{Protocolo} & \textbf{Requisitos de red y seguridad} \\
+        \midrule
+        \texttt{vulnfollowup-}\allowbreak\texttt{postgres} & \nolinkurl{127.0.0.1:5433}\newline $\rightarrow$ \texttt{5432/TCP} & PostgreSQL 16.8 & Expuesto solo en \emph{loopback} local (\texttt{ADR-003}); jamás accesible directamente desde clientes (\texttt{ADR-001}). \\
+        \addlinespace[4pt]
+        \texttt{vulnfollowup-}\allowbreak\texttt{backend} & \texttt{8443/TCP} & HTTPS / TLS\newline (PKCS\#12) & API REST Java 25 con certificado en \texttt{keystore/}\allowbreak\texttt{localhost.p12} (o certificado del servidor). \\
+        \addlinespace[4pt]
+        \texttt{desktop-}\allowbreak\texttt{client} & \texttt{4200/TCP} (dev)\newline \texttt{443/TCP} (prod) & HTTP(S)\newline estático & SPA Angular/Ionic; en producción se recomienda servir \texttt{dist/} tras proxy inverso HTTPS y ajustar \texttt{apiUrl}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\Needspace{15\baselineskip}
+En el Listado~\ref{lst:infraestructura-xml} se muestra la estructura real de \texttt{infra-config/}\allowbreak\texttt{infraestructura.xml}, validada en el arranque frente a \texttt{infra-config/}\allowbreak\texttt{infraestructura.xsd} (con protección anti-XXE), que ASIR adaptará en el servidor sin modificar código Java:
+
+\noindent\begin{minipage}{\linewidth}
+\singlespacing
+\begin{lstlisting}[style=javaStyle, language=XML, caption={Configuración externa validada por XSD en infra-config/infraestructura.xml}, label={lst:infraestructura-xml}]
+<?xml version="1.0" encoding="UTF-8"?>
+<infraestructura xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:noNamespaceSchemaLocation="infraestructura.xsd">
+    <aplicacion>
+        <nombre>vulnfollowup-backend</nombre>
+    </aplicacion>
+    <servidor>
+        <puerto>8443</puerto>
+        <ssl>
+            <enabled>true</enabled>
+            <key-store>keystore/localhost.p12</key-store>
+            <key-store-passwordFile>secrets/ssl_keystore_password.txt</key-store-passwordFile>
+            <key-store-type>PKCS12</key-store-type>
+            <key-alias>vulnfollowup</key-alias>
+            <protocol>TLS</protocol>
+        </ssl>
+    </servidor>
+    <baseDatos>
+        <motor>POSTGRESQL</motor>
+        <host>127.0.0.1</host>
+        <puerto>5433</puerto>
+        <nombre>vulnfollowup_dev</nombre>
+        <usuario>vulnfollowup_local_user</usuario>
+        <passwordFile>secrets/db_password.txt</passwordFile>
+        <ssl>false</ssl>
+    </baseDatos>
+</infraestructura>
+\end{lstlisting}
+\end{minipage}
+
+\FloatBarrier
+
+\section{Material a Entregar el Viernes 11-12-2026 a las 10:00 h a ASIR}
+
+El paquete de entrega que DAM facilitará a ASIR el \textbf{viernes 11 de diciembre de 2026 a las 10:00 h} reúne exclusivamente artefactos reproducibles, plantillas seguras y guías técnicas verificadas del repositorio (excluyendo de forma estricta secretos locales y dependencias compiladas):
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Inventario exacto de material entregable a ASIR el 11-12-2026 a las 10:00 h}
+    \label{tab:material-asir}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.86\hsize\raggedright\arraybackslash}X >{\hsize=1.32\hsize\raggedright\arraybackslash}X >{\hsize=0.82\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Ruta en repositorio} & \textbf{Contenido y propósito en el despliegue} & \textbf{Observaciones} \\
+        \midrule
+        \nolinkurl{backend/}\newline \nolinkurl{backend/README.md} & Código fuente Java 25 + \nolinkurl{pom.xml} para compilar con Maven (\texttt{mvn} \texttt{package} o \texttt{mvn} \nolinkurl{spring-boot:run}). & Excluye \nolinkurl{target/} de Git. \\
+        \addlinespace[4pt]
+        \nolinkurl{infra-config/} & \nolinkurl{infra-config/infraestructura.xml} y esquema \nolinkurl{infraestructura.xsd}. & Parametrizable por ASIR. \\
+        \addlinespace[4pt]
+        \nolinkurl{compose.yaml} & Definición de PostgreSQL \nolinkurl{16.8-bookworm} con \emph{healthcheck} y Docker Secret. & Puerto \nolinkurl{127.0.0.1:5433}. \\
+        \addlinespace[4pt]
+        \nolinkurl{database/} & Migraciones \texttt{V001}--\texttt{V004}, semillas \texttt{S001}--\texttt{S004}, \nolinkurl{seed.sql}, \mbox{\texttt{seed.ps1/.sh}} y \texttt{diagrama-}\allowbreak\texttt{eer.svg}. & Siembra idempotente. \\
+        \addlinespace[4pt]
+        \nolinkurl{secrets/*.example}\newline \nolinkurl{scripts/} & Plantillas \nolinkurl{db_password.txt.example} y \nolinkurl{ssl_keystore_password.txt.example}, más \nolinkurl{generar-certificado-dev.ps1} y \nolinkurl{.sh}. & Cero contraseñas reales. \\
+        \addlinespace[4pt]
+        \nolinkurl{desktop-client/} & Código Angular 22 + Ionic 9, \nolinkurl{package.json}, \nolinkurl{package-lock.json} y guía de compilación (\texttt{npm run build}). & \porconfirmar{URL HTTPS API en servidor ASIR} \\
+        \addlinespace[4pt]
+        \nolinkurl{data/}\newline \nolinkurl{docs/testing/postman/} & Lotes JSON \nolinkurl{valid/}/\nolinkurl{invalid/}, colección Postman, entorno, \nolinkurl{sample-evidence.txt} y \nolinkurl{scripts/run-postman-tests.ps1}. & Validación de API y RBAC. \\
+        \addlinespace[4pt]
+        \nolinkurl{README.md}, \nolinkurl{SECURITY.md}\newline \nolinkurl{docs/architecture/}\newline \nolinkurl{docs/deployment/asir-demo-tailscale.md} & Guía técnica general, políticas de seguridad, \nolinkurl{decisions.md}, \nolinkurl{use-cases-and-flows.md}, 4 diagramas \texttt{.svg} y guía de despliegue sobre Tailscale. & Referencia integral. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Exclusiones de Seguridad y Checklist Previo a las 10:00 h}
+
+Antes de remitir o habilitar el material a las \textbf{10:00 h}, el equipo de DAM aplicará las siguientes comprobaciones obligatorias:
+
+\begin{enumerate}
+    \item \textbf{Exclusión de secretos y binarios locales:} comprobar que en la entrega no viajan \texttt{secrets/}\allowbreak\texttt{db\_password.txt}, \texttt{secrets/}\allowbreak\texttt{ssl\_keystore\_}\allowbreak\texttt{password.txt}, \mbox{\texttt{keystore/*.p12}}, ficheros \mbox{\texttt{.env}}, \mbox{\texttt{target/}}, \mbox{\texttt{node\_modules/}} ni \mbox{\texttt{dist/}} dentro del control de versiones.
+    \item \textbf{Prueba de arranque en limpio:} validar \mbox{\texttt{docker compose up -d}}, ejecución de \texttt{database/}\allowbreak\texttt{seed.ps1} (o \mbox{\texttt{seed.sh}}), generación del keystore local con \mbox{\texttt{scripts/}}, arranque del backend sobre HTTPS \texttt{8443} y respuesta \mbox{\texttt{200 OK}} en \mbox{\texttt{GET /api/v1/health}}.
+    \item \textbf{Verificación del cliente DI:} comprobar \mbox{\texttt{npm run typecheck}} y \mbox{\texttt{npm run build}} en \mbox{\texttt{desktop-client/}}, y confirmar con ASIR si la SPA se servirá tras proxy inverso HTTPS o mediante servidor dedicado \porconfirmar{Confirmar estrategia de hosting de desktop-client/ en servidor ASIR}.
+\end{enumerate}
+
+\evidenciafigura{captura_entrega_asir.png}{captura\_entrega\_asir.png}{Comprobación del arranque limpio (PostgreSQL Docker, API REST HTTPS 8443 y salud del servicio) previa a la entrega a ASIR.}{fig:entrega-asir}
+
+\FloatBarrier
+
+\end{document}

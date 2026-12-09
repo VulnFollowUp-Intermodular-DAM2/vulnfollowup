@@ -12,14 +12,14 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 
-//Capa de logica de negocio para la gestion y autenticación de usuarios
-// El controller interactura con este Service usando DTOs, y el service delega la persistencia en UsuarioDAO
-
-
+/**
+ * Capa de lógica de negocio para la gestión, autenticación BCrypt y comprobación de roles RBAC ({@code ADR-002}).
+ * El controlador interactúa con este servicio mediante DTOs y el servicio delega la persistencia en {@link UsuarioDao}.
+ */
 @Service
 public class UsuarioService {
 
-   private static final Logger log = LoggerFactory.getLogger(UsuarioService.class);
+    private static final Logger log = LoggerFactory.getLogger(UsuarioService.class);
 
    //Inyectamos las interfaces (DAO de persistencia y PasswordEncoder de Spring Security)
     private final UsuarioDao usuarioDao;
@@ -34,13 +34,15 @@ public class UsuarioService {
     /**
      * Procesa la autenticación de un usuario a partir de las credenciales:
      * 1. Busca el usuario por email en PostgreSQL.
-     * 2. Verifica el hash BCrypt mediante PasswordEncoder de Spring Security.
-     * 3. Comprueba que la cuenta esté activa (Usuario::isActivo).
-     * 4. Transforma la entidad a UsuarioResponseDto (excluyendo el passwordHash).
+     * 2. Verifica el hash BCrypt mediante {@link PasswordEncoder} de Spring Security.
+     * 3. Comprueba que la cuenta esté activa ({@link Usuario#isActivo()}).
+     * 4. Transforma la entidad a {@link UsuarioResponseDto} excluyendo el hash de contraseña.
      * 5. Registra el evento de auditoría (exitoso o fallido) sin exponer contraseñas.
+     *
+     * @param loginDto credenciales recibidas en {@code POST /api/v1/auth/login}.
+     * @return {@link Optional} con el DTO del usuario autenticado, o vacío si las credenciales no son válidas.
      */
-
-    public Optional<UsuarioResponseDto> autenticar(LoginRequestDto loginDto){
+    public Optional<UsuarioResponseDto> autenticar(LoginRequestDto loginDto) {
         Optional<UsuarioResponseDto> resultado = usuarioDao.findByEmail(loginDto.email())
             .filter(usuario -> passwordEncoder.matches(loginDto.password(),
             usuario.getPasswordHash()))
@@ -60,25 +62,17 @@ public class UsuarioService {
 
 
     /**
-     * Valida si el usuario autenticado posee el rol requerido (ADMIN, ANALYST o VIEWER)
-     * en un único método funcional sin duplicar código.
+     * Valida si el usuario posee el rol requerido ({@code ADMIN}, {@code ANALYST} o {@code VIEWER})
+     * ignorando diferencias de mayúsculas y minúsculas.
+     *
+     * @param usuario DTO del usuario autenticado a evaluar.
+     * @param rolEsperado nombre del rol requerido.
+     * @return {@code true} si el usuario no es nulo y coincide con el rol esperado.
      */
-public boolean tieneRol(UsuarioResponseDto usuario, String rolEsperado){
-
-    return Optional.ofNullable(usuario)
-        .map(UsuarioResponseDto::rol)
-        .filter(rol->rol.equalsIgnoreCase(rolEsperado))
-        .isPresent();
-}
-
-
-
-
-
-
-
-
-
-
-
+    public boolean tieneRol(UsuarioResponseDto usuario, String rolEsperado) {
+        return Optional.ofNullable(usuario)
+                .map(UsuarioResponseDto::rol)
+                .filter(rol -> rol.equalsIgnoreCase(rolEsperado))
+                .isPresent();
+    }
 }

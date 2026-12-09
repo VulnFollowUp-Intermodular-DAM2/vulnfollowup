@@ -8,8 +8,18 @@ import jakarta.validation.constraints.Size;
 import java.time.OffsetDateTime;
 
 /**
- * Objeto de Transferencia de Datos (DTO) inmutable para la entidad Proveedor TIC.
- * Utilizado para recibir y responder peticiones de proveedores sin exponer detalles internos.
+ * Objeto de Transferencia de Datos (DTO) inmutable para la entidad {@link Proveedor}.
+ * Utilizado para recibir y responder peticiones de proveedores TIC sin exponer detalles internos.
+ *
+ * @param id               identificador único del proveedor TIC en PostgreSQL.
+ * @param nombre           razón social o denominación comercial única del proveedor.
+ * @param cifNif           identificador fiscal (CIF/NIF) único del proveedor normalizado en mayúsculas.
+ * @param emailContacto    correo electrónico de contacto del proveedor validado frente a formato estándar.
+ * @param telefonoContacto teléfono de contacto operativo o de incidencias del proveedor.
+ * @param criticidad       clasificación de riesgo DORA ({@code BAJA}, {@code MEDIA}, {@code ALTA}, {@code CRITICA}).
+ * @param activo           indica si el proveedor continúa activo ({@code true} por defecto).
+ * @param creadoEn         marca temporal UTC de alta del registro.
+ * @param actualizadoEn    marca temporal UTC de última modificación del registro.
  */
 public record ProveedorDto(
         Integer id,
@@ -35,14 +45,22 @@ public record ProveedorDto(
         OffsetDateTime actualizadoEn
 ) {
 
-    //Constructor compacto para asegurar el valor por defecto activo = true cuando no viene informado en JSON
+    /**
+     * Constructor compacto de normalización que asigna {@code true} a {@code activo}
+     * cuando el cliente omite este campo o lo envía como {@code null} en la petición JSON.
+     */
     public ProveedorDto {
         if (activo == null) {
             activo = true;
         }
     }
 
-    //Factoria para convertir una entidad de dominio Proveedor a su DTO correspondiente
+    /**
+     * Convierte una entidad de dominio {@link Proveedor} a su DTO correspondiente.
+     *
+     * @param p entidad {@link Proveedor} recuperada desde la capa DAO, o {@code null}.
+     * @return DTO equivalente para respuestas REST, o {@code null} si {@code p} es nulo.
+     */
     public static ProveedorDto fromEntity(Proveedor p) {
         if (p == null) {
             return null;
@@ -60,7 +78,11 @@ public record ProveedorDto(
         );
     }
 
-    //Transforma el DTO a la entidad de persistencia
+    /**
+     * Transforma este DTO en una entidad {@link Proveedor} lista para su persistencia en base de datos.
+     *
+     * @return entidad de dominio {@link Proveedor} con los campos mapeados desde este registro.
+     */
     public Proveedor toEntity() {
         Proveedor p = new Proveedor();
         p.setId(this.id);

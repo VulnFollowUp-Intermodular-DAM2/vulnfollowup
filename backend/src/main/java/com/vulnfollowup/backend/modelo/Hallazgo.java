@@ -4,13 +4,15 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 /**
- * Clase POJO (Plain Old Java Object) que representa la tabla 'hallazgos' de la BBDD.
+ * Clase POJO (Plain Old Java Object) que representa la tabla {@code hallazgos} de PostgreSQL.
  *
- * En el enfoque JDBC con patron DAO (sin JPA/Hibernate):
- * - Esta clase actua unicamente como contenedor de datos en memoria (sin anotaciones @Entity).
- * - Representa la materializacion concreta de una vulnerabilidad en un activo determinado.
- * - El DAO (HallazgoDaoJdbcImpl) lee las filas de PostgreSQL con un ResultSet y rellena
- *   objetos de esta clase para la capa de servicio.
+ * En el enfoque JDBC con patrón DAO (sin JPA/Hibernate) y Capas Cerradas:
+ * <ul>
+ *   <li>Actúa únicamente como contenedor interno de datos en memoria (sin anotaciones {@code @Entity}).</li>
+ *   <li>Representa la materialización concreta de una vulnerabilidad en un activo determinado.</li>
+ *   <li>El DAO ({@code HallazgoDaoJdbcImpl}) mapea las filas de {@code ResultSet} para que {@code HallazgoService}
+ *       aplique las reglas de ciclo de vida y devuelva {@code HallazgoResponseDto}.</li>
+ * </ul>
  */
 public class Hallazgo {
 
@@ -48,7 +50,18 @@ public class Hallazgo {
     public Hallazgo() {
     }
 
-    //Constructor con parametros, para registrar un nuevo hallazgo en Java antes de insertarlo en PostgreSQL
+    /**
+     * Crea una nueva instancia de dominio {@link Hallazgo} aplicando valores por defecto
+     * ({@code ABIERTO}, {@code MEDIA} y marca temporal actual) cuando no se informan.
+     *
+     * @param activoId         identificador del activo afectado.
+     * @param vulnerabilidadId identificador de la vulnerabilidad detectada.
+     * @param estado           estado inicial en el ciclo de vida; por defecto {@code "ABIERTO"}.
+     * @param prioridad        prioridad de atención; por defecto {@code "MEDIA"}.
+     * @param detectadoEn      instante de detección; por defecto la fecha y hora actuales.
+     * @param asignadoA        identificador del analista responsable asignado, si existe.
+     * @param fechaLimite      fecha límite objetivo para resolver el hallazgo.
+     */
     public Hallazgo(Long activoId, Long vulnerabilidadId, String estado, String prioridad,
                     OffsetDateTime detectadoEn, Long asignadoA, LocalDate fechaLimite) {
         this.activoId = activoId;

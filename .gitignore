@@ -17,6 +17,8 @@ db.local.properties
 # -----------------------------------------------------------------------------
 # 2. Credenciales, claves privadas, tokens y certificados
 # -----------------------------------------------------------------------------
+secrets/
+keystore/
 *.pem
 *.key
 *.p12
@@ -120,9 +122,10 @@ captures/
 *.sln.docstates
 
 # -----------------------------------------------------------------------------
-# 8. Logs, cachés y archivos temporales del sistema operativo
+# 8. Logs, archivos subidos locales, cachés y temporales del sistema operativo
 # -----------------------------------------------------------------------------
 logs/
+uploads/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -138,3 +141,15 @@ temp/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+
+# Secretos locales (solo se versionan README y plantillas .example)
+secrets/*.txt
+
+# Keystores y certificados TLS locales
+keystore/*.p12
+keystore/*.jks
+
+# Entornos locales de Postman con credenciales rellenadas
+backend/tests/*.local.postman_environment.json
+docs/testing/postman/*.local.postman_environment.json

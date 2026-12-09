@@ -1,0 +1,343 @@
+\documentclass[a4paper, 12pt]{article}
+
+% --- PAQUETES DE IDIOMA Y CODIFICACIÓN ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla, es-noshorthands]{babel}
+
+% --- FORMATO APA (GEOMETRÍA Y FUENTE) ---
+\usepackage[margin=2.54cm]{geometry} % Márgenes APA
+\usepackage{mathptmx}                % Fuente Times New Roman
+\usepackage{setspace}                % Para interlineado
+\usepackage{hanging}                 % Para sangría francesa
+
+% --- PAQUETES ADICIONALES ---
+\usepackage{graphicx}
+\graphicspath{{./}{capturas_demo/}}
+\usepackage{float}
+\usepackage{placeins}                % Para \FloatBarrier entre secciones
+\usepackage{microtype}               % Ajuste fino de espaciado y márgenes
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{eso-pic}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{tabularx}                % Para tablas auto-ajustables
+\usepackage{booktabs}                % Para líneas de tabla profesionales
+\usepackage{xcolor}
+\usepackage{listings}
+
+% --- CONFIGURACIÓN DE BLOQUES DE CÓDIGO (LISTINGS UTF-8 ESPAÑOL) ---
+\lstdefinestyle{javaStyle}{
+    language=Java,
+    basicstyle=\ttfamily\scriptsize\linespread{1.05}\selectfont,
+    keywordstyle=\color{blue!75!black}\bfseries,
+    stringstyle=\color{green!45!black},
+    commentstyle=\color{gray!70!black}\itshape,
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    numbersep=7pt,
+    stepnumber=1,
+    frame=single,
+    rulecolor=\color{black!25},
+    backgroundcolor=\color{gray!5},
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b,
+    aboveskip=0.5em,
+    belowskip=0.5em,
+    xleftmargin=1.5em,
+    framexleftmargin=1.3em,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=
+        {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'\i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+        {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+        {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+        {¡}{{\textexclamdown}}1 {¿}{{\textquestiondown}}1
+        {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1
+}
+\lstset{style=javaStyle}
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% --- CONFIGURACIÓN DE HIPERENLACES ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,
+    urlcolor=blue,
+    citecolor=black
+}
+
+% --- CONFIGURACIÓN DE PIES DE FOTO ---
+\usepackage[
+   labelfont=bf,
+   font=it,
+   labelsep=newline,
+   justification=raggedright,
+   singlelinecheck=false
+]{caption}
+
+% --- CONFIGURACIÓN DE PÁRRAFOS Y TOLERANCIA DE CORTE ---
+\setlength{\parindent}{0.5cm}
+\setlength{\headheight}{45pt}
+\setlength{\emergencystretch}{2em}
+
+% --- CONFIGURACIÓN DE IMÁGENES DE FONDO Y ENCABEZADO ---
+\newcommand\BackgroundPic{
+    \put(0,0){
+        \parbox[b][\paperheight]{\paperwidth}{
+            \vfill
+            \centering
+            \IfFileExists{logonebrija.png}{%
+                \includegraphics[width=0.7\paperwidth,keepaspectratio]{logonebrija.png}%
+            }{}
+            \vfill
+        }
+    }
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\fancyhead[L]{%
+    \IfFileExists{logoencabezado.png}{%
+        \includegraphics[height=1.1cm]{logoencabezado.png}%
+    }{}%
+}
+\renewcommand{\headrulewidth}{0pt}
+
+% Macro auxiliar para figuras: busca en raíz (./) y en capturas_demo/
+\newcommand{\evidenciafigura}[4]{%
+    \begin{figure}[htbp]
+        \centering
+        \singlespacing
+        \IfFileExists{#1}{%
+            \includegraphics[width=0.92\textwidth, height=0.40\textheight, keepaspectratio]{#1}%
+        }{%
+            \IfFileExists{capturas_demo/#1}{%
+                \includegraphics[width=0.92\textwidth, height=0.40\textheight, keepaspectratio]{capturas_demo/#1}%
+            }{%
+                \fbox{\parbox{0.88\textwidth}{\centering\vspace{0.9cm}\textbf{[Captura pendiente de subir a \texttt{capturas\_demo/}: \texttt{#2}]}\vspace{0.9cm}}}%
+            }%
+        }%
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+% Macro para marcar datos externos pendientes de confirmar con equipo/ASIR
+\newcommand{\porconfirmar}[1]{\textcolor{red!70!black}{\textbf{[POR CONFIRMAR: #1]}}}
+
+%---------------------------------------------------------------------------
+\begin{document}
+
+\AddToShipoutPicture*{\BackgroundPic}
+
+% --- PORTADA ---
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+
+    {\Huge \textbf{Actividad 1 -- Hito de Seguimiento (60--70 \%)}}\\[0.5cm]
+    {\Large \textbf{Despliegue ASIR, Avances en DI y Plan del 11-12-2026}}\\[1.5cm]
+
+    {\large \textbf{Mateo García}}\\
+    {\normalsize Equipo VulnFollowUp: Mateo García, Ivanna y Sergio}\\[0.5cm]
+    {\large Ciclo Formativo de Grado Superior -- DAM (2º Curso, 2026--2027)}\\
+    {\large Módulo: Desarrollo de Interfaces (DI) / Proyecto Intermodular}\\[2cm]
+
+    \begin{minipage}{0.88\textwidth}
+        \centering
+        \textit{Documento técnico de seguimiento del proyecto \textbf{VulnFollowUp} (Instituto Nebrija): identificación de la coordinación con 2º ASIR para el Despliegue 2, relación detallada de las funcionalidades de Desarrollo de Interfaces implementadas en \texttt{desktop-client/} (Angular 22, Ionic 9 y TypeScript 6), tareas pendientes para el Hito del 60--70 \% y planificación operativa del viernes 11 de diciembre de 2026.}
+    \end{minipage}
+
+    \vfill
+    {\large 11 de diciembre de 2026}
+    \vspace*{1.5cm}
+\end{titlepage}
+
+% --- ÍNDICE ---
+\newpage
+\ClearShipoutPicture
+\tableofcontents
+\newpage
+
+% --- CONTENIDO ---
+\setstretch{1.5}
+
+\section{Introducción y Estado General de VulnFollowUp}
+
+\textbf{VulnFollowUp} es la plataforma intermodular centralizada para el inventario de activos tecnológicos, catalogación de vulnerabilidades bajo estándares \textbf{CVSS} (v3.1 y v4.0), seguimiento de hallazgos, gestión de remediaciones con doble verificación cruzada, administración de proveedores TIC y control de contratos SLA conforme a la normativa \textbf{DORA}.
+
+El sistema responde a una arquitectura de \textbf{Capas Cerradas} (\texttt{@RestController} $\rightarrow$ \texttt{record} DTO $\rightarrow$ \texttt{@Service} $\rightarrow$ \texttt{@Repository} DAO $\rightarrow$ PostgreSQL) y se sustenta en cinco decisiones arquitectónicas registradas en \nolinkurl{docs/architecture/decisions.md}:
+
+\begin{itemize}
+    \item \textbf{Punto de entrada único (\texttt{ADR-001}):} tanto \texttt{desktop-client/} como la futura \texttt{android-app/} consumen exclusivamente la API REST Java sobre HTTPS obligatorio (puerto \texttt{8443}), sin acceso directo a la base de datos.
+    \item \textbf{Control de acceso RBAC en servidor (\texttt{ADR-002}):} autenticación sin estado (\emph{stateless}) con tres roles fijos (\texttt{ADMIN}, \texttt{ANALYST} y \texttt{VIEWER}) almacenados en \texttt{usuarios}, \texttt{roles} y \texttt{usuario\_rol}, aplicando las reglas de autorización en Spring Security.
+    \item \textbf{PostgreSQL reproducible en Docker (\texttt{ADR-003}):} motor \texttt{postgres:16.8-bookworm} ligado únicamente a \texttt{127.0.0.1:5433} con credenciales externalizadas mediante Docker Secrets (\nolinkurl{secrets/db_password.txt}) y esquema versionado en \nolinkurl{database/migrations/} (\texttt{V001}--\texttt{V004}, 12 tablas y 18 relaciones).
+    \item \textbf{Persistencia JDBC pura + DAO + HikariCP (\texttt{ADR-004}):} backend en Java 25 (\texttt{<release>25</release>}) y Spring Boot 3.5.7 sin JPA ni Hibernate, con transacciones manuales (\texttt{setAutoCommit(false)}, \texttt{commit}, \texttt{rollback}) para importación JSON masiva y cierre de remediaciones.
+    \item \textbf{Estrategia móvil pendiente (\texttt{ADR-005}):} elección entre reutilizar Angular/Ionic con Capacitor o implementar aplicación nativa en \texttt{android-app/} pendiente de confirmación con el profesorado de PMDM.
+\end{itemize}
+
+En el contexto del \textbf{Hito de Seguimiento (60--70 \%)}, el proyecto fija dos fechas críticas el \textbf{viernes 11 de diciembre de 2026}: la entrega de material técnico al grupo de \textbf{ASIR a las 10:00 h} para preparar el despliegue, y la entrega oficial del hito en el aula virtual antes de las \textbf{23:59 h}.
+
+\FloatBarrier
+
+\section{Grupo y Alumno/a de ASIR para la Gestión del Despliegue 2}
+
+Para coordinar el \textbf{Despliegue 2} de la plataforma \textbf{VulnFollowUp} en infraestructura administrada por sistemas, se recogen a continuación los datos de identificación y contacto del equipo receptor de \textbf{ASIR}. Los campos todavía no formalizados dentro del repositorio Git se dejan señalados explícitamente para su cierre antes del arranque del despliegue:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \caption{Identificación del grupo y contacto de ASIR asignado al Despliegue 2}
+    \label{tab:contacto-asir}
+    \begin{tabularx}{\textwidth}{l X}
+        \toprule
+        \textbf{Concepto de coordinación} & \textbf{Valor actual / Estado en repositorio} \\
+        \midrule
+        Grupo de 2º ASIR asignado & \porconfirmar{Indicar grupo/equipo de 2º ASIR asignado al proyecto} \\
+        Alumno/a interlocutor de ASIR & \porconfirmar{Nombre y apellidos del alumno/a responsable en ASIR} \\
+        Contacto institucional ASIR & \porconfirmar{Correo del centro / usuario de mensajería acordado} \\
+        Entorno destino (Despliegue 2) & \porconfirmar{Servidor físico/VM, IP o FQDN interno y sistema operativo} \\
+        Interlocutor DAM (Despliegue) & Mateo García (junto con Ivanna y Sergio, equipo DAM) \\
+        Rama de integración acordada & Rama \texttt{desarrollo} (integrada vía Pull Request desde ramas \texttt{trabajo/*}) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Desde el punto de vista técnico, los requisitos reales extraídos de \texttt{compose.yaml}, \nolinkurl{infra-config/infraestructura.xml}, \nolinkurl{backend/pom.xml} y \nolinkurl{desktop-client/package.json} que DAM traslada al alumno/a de ASIR para el Despliegue 2 son:
+
+\begin{enumerate}
+    \item \textbf{Base de datos:} contenedor o instancia \textbf{PostgreSQL 16.8} (\texttt{postgres:16.8-bookworm}) con inicialización idempotente mediante \texttt{V001}--\texttt{V004} y \nolinkurl{database/seed.sql} (contraseña leída desde fichero local protegido, nunca embebida en Git).
+    \item \textbf{Servidor de API REST Java:} entorno de ejecución \textbf{Java JDK 25} (y Maven 3.9+ si se compila en destino), configuración externa validada contra esquema XSD (\nolinkurl{infra-config/infraestructura.xsd}) con protección anti-XXE y almacén TLS \textbf{PKCS\#12} para exponer HTTPS en el puerto \texttt{8443}.
+    \item \textbf{Cliente web/escritorio (\texttt{desktop-client/}):} entorno \textbf{Node.js 24+} y \textbf{npm 11+} únicamente en compilación para generar el paquete estático de producción (\texttt{dist/}), o servidor web / proxy inverso que sirva la SPA sin acceso directo a PostgreSQL.
+\end{enumerate}
+
+\FloatBarrier
+
+\section{Funcionalidades de Desarrollo de Interfaces (DI) Desarrolladas}
+
+El cliente web y de escritorio de \textbf{VulnFollowUp} reside en el directorio \nolinkurl{desktop-client/} y ha sido construido con \textbf{Angular 22.1.8} (componentes \emph{standalone} y gestión reactiva mediante \emph{signals}), \textbf{Ionic 9.0.15}, \textbf{TypeScript 6.0.0}, \textbf{RxJS 7.8.2} e \textbf{Ionicons 8.1.1}. A continuación se detallan los módulos y funcionalidades implementados y verificados en código hasta la fecha.
+
+\subsection{Núcleo de Autenticación, Interceptor HTTP y Guardas de Ruta (\texttt{core/})}
+
+\begin{itemize}
+    \item \textbf{\texttt{AuthService} (\nolinkurl{core/services/auth.service.ts}):} autentica contra \texttt{POST https://localhost:8443/api/v1/auth/login}, almacena de forma efímera por pestaña en \texttt{sessionStorage} el usuario autenticado (\texttt{vfu\_auth\_user}) y la cabecera HTTP Basic (\texttt{vfu\_auth\_header}), construida de forma segura con \texttt{TextEncoder} para admitir UTF-8. Expone señales de solo lectura (\texttt{currentUser}, \texttt{isAuthenticated}, \texttt{userRole}, \texttt{isAdmin}, \texttt{isAnalyst}, \texttt{isViewer}, \texttt{canWrite}, \texttt{canManageActivos}, \texttt{canEditActivos}, \texttt{canImportarLotes}) alineadas con \texttt{SecurityConfig} del backend.
+    \item \textbf{\texttt{authInterceptor} (\nolinkurl{core/interceptors/auth.interceptor.ts}):} interceptor funcional que adjunta la cabecera \texttt{Authorization} a toda petición dirigida a \texttt{environment.apiUrl} (exceptuando \texttt{/auth/login} y \texttt{/health}) y ejecuta cierre de sesión automático con redirección a \texttt{/login} ante cualquier respuesta \texttt{401 Unauthorized}.
+    \item \textbf{Guardas funcionales (\nolinkurl{core/guards/auth.guard.ts}):} \texttt{authGuard} protege las rutas privadas autenticadas, \texttt{guestGuard} redirige a \texttt{/activos} si la sesión ya está activa, y la fábrica \texttt{roleGuard(rolesPermitidos)} restringe acceso en interfaz por rol (\texttt{ADMIN}, \texttt{ANALYST}, \texttt{VIEWER}). Toda validación de interfaz es meramente informativa; el control real de autorización se aplica siempre en el backend Java (\texttt{ADR-002}).
+\end{itemize}
+
+\subsection{Estructura Principal (\texttt{MainLayoutComponent}), Acceso (\texttt{LoginPage}) e Inventario (\texttt{ActivosPage})}
+
+\begin{itemize}
+    \item \textbf{Disposición responsiva y menú lateral (\texttt{MainLayoutComponent}):} implementa un \texttt{ion-split-pane} (\texttt{when="lg"}) con menú lateral corporativo (\texttt{ion-menu}), cabecera superior con insignia dinámica de usuario y rol (\texttt{ADMIN}, \texttt{ANALYST} o \texttt{VIEWER}), botón de cierre de sesión y visibilidad condicional por perfil: los apartados de \emph{Importación JSON} (\texttt{canImportarLotes()}) y \emph{Usuarios y Roles} (\texttt{isAdmin()}) solo se muestran a administradores, mientras las vistas aún pendientes de cierre en Figma aparecen deshabilitadas con etiqueta \emph{Próx.}.
+    \item \textbf{Inicio de sesión (\texttt{LoginPage}):} formulario reactivo validado (\texttt{email} y \texttt{password} obligatorios), botón integrado para mostrar/ocultar contraseña (\texttt{IonInputPasswordToggle}), indicador de carga y tratamiento diferenciado de errores HTTP: \texttt{401} (credenciales incorrectas o cuenta inactiva), \texttt{400} (formato inválido) y estado \texttt{0} (guía explícita al usuario para abrir \texttt{https://localhost:8443/api/v1/health} y aceptar el certificado TLS local autofirmado).
+    \item \textbf{Inventario de Activos Tecnológicos (\texttt{ActivosPage}):} vista funcional completa conectada de extremo a extremo a \texttt{/api/v1/activos}:
+    \begin{enumerate}
+        \item \emph{Tarjetas KPI computadas:} cálculo reactivo de total de activos, activos críticos, operativos y desactivados (\texttt{activo = false}).
+        \item \emph{Filtrado combinado:} filtro de criticidad ejecutado contra servidor (\texttt{GET /api/v1/activos?criticidad=...}), búsqueda instantánea en cliente por nombre, código de inventario, tipo, IP, FQDN o ubicación, y conmutador para ocultar o mostrar activos inactivos.
+        \item \emph{Modal de alta y edición con validación de dominio:} formulario reactivo tipado para los 7 tipos de activo (\texttt{SERVIDOR}, \texttt{ESTACION\_TRABAJO}, \texttt{DISPOSITIVO\_RED}, \texttt{BASE\_DATOS}, \texttt{APLICACION\_WEB}, \texttt{SERVICIO\_CLOUD}, \texttt{OTRO}), validación sintáctica IPv4/IPv6 (\texttt{validadorDireccionIp}) y carga paralela de catálogos auxiliares con \texttt{forkJoin} (\texttt{proveedores} y \texttt{contratos}), manteniendo automáticamente la coherencia Proveedor TIC $\leftrightarrow$ Contrato SLA exigida por el backend (\texttt{V002}).
+        \item \emph{Baja lógica y control visual RBAC:} botón de alta y baja lógica (\texttt{DELETE /api/v1/activos/\{id\}} $\rightarrow$ \texttt{204 No Content} con diálogo de confirmación \texttt{AlertController}) visible únicamente para \texttt{ADMIN}; botón de edición para \texttt{ADMIN} y \texttt{ANALYST}; modo estrictamente de consulta para \texttt{VIEWER}, acompañado de retroalimentación visual vía \texttt{ToastController}.
+    \end{enumerate}
+\end{itemize}
+
+\subsection{Capa de Modelos TypeScript y Servicios HTTP / Multipart / SSE / Blob}
+
+Además de las vistas operativas de \texttt{LoginPage} y \texttt{ActivosPage}, \nolinkurl{desktop-client/} incorpora ya las \textbf{11 interfaces de modelo} (\nolinkurl{src/app/models/}) alineadas campo a campo con los \texttt{record} DTO de Java 25, y los \textbf{11 servicios HTTP} (\nolinkurl{src/app/services/}) listos para conectar el resto de pantallas:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \caption{Cobertura de servicios y contratos DTO implementados en \texttt{desktop-client/}}
+    \label{tab:servicios-di}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Servicio Angular} & \textbf{Endpoint base (\texttt{/api/v1})} & \textbf{Capacidades técnicas implementadas} \\
+        \midrule
+        \texttt{ActivosService} & \nolinkurl{/activos} & CRUD completo, filtro por criticidad y baja lógica (\texttt{204}). \\
+        \texttt{VulnerabilidadesService} & \nolinkurl{/vulnerabilidades} & Alta/consulta de catálogo CVSS y severidades. \\
+        \texttt{HallazgosService} & \nolinkurl{/hallazgos} & Alta, consulta y transición de estados (\texttt{PATCH .../estado}). \\
+        \texttt{RemediacionesService} & \nolinkurl{/remediaciones} & Registro de plan y doble verificación cruzada (\texttt{PATCH .../verificar}). \\
+        \texttt{ComentariosService} & \nolinkurl{/comentarios} & Bitácora técnica y seguimiento por hallazgo. \\
+        \texttt{EvidenciasService} & \nolinkurl{/evidencias} & Subida JSON y \texttt{multipart/form-data} (\nolinkurl{/upload}) con huella SHA-256. \\
+        \texttt{ProveedoresService} & \nolinkurl{/proveedores} & Gestión de proveedores TIC externos y criticidad. \\
+        \texttt{ContratosService} & \nolinkurl{/contratos} & Contratos SLA y consulta de alertas DORA (\nolinkurl{/alertas-dora}). \\
+        \texttt{ImportacionesService} & \nolinkurl{/importaciones} & Subida multipart asíncrona (\texttt{202 Accepted}) y seguimiento por ID. \\
+        \texttt{InformesService} & \nolinkurl{/informes} & Solicitud (\texttt{202}), métricas, stream SSE autenticado (\texttt{informe-listo}) y descarga \texttt{Blob} PDF/CSV. \\
+        \texttt{UsuariosService} & \nolinkurl{/usuarios} & Consulta de catálogo de usuarios para asignación y trazabilidad. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{lstlisting}[style=javaStyle, language={}, caption={Comandos de verificación estricta de tipos y compilación en desktop-client/ (PowerShell)}]
+cd desktop-client
+npm run typecheck
+npm run build
+\end{lstlisting}
+
+\evidenciafigura{captura_login_vfu.png}{captura\_login\_vfu.png}{Pantalla de inicio de sesión (\texttt{LoginPage}) conectada a \texttt{POST /api/v1/auth/login} sobre HTTPS 8443.}{fig:di-login}
+
+\evidenciafigura{captura_activos_vfu.png}{captura\_activos\_vfu.png}{Vista de Inventario de Activos (\texttt{ActivosPage}) con tarjetas KPI, filtrado y acciones RBAC.}{fig:di-activos}
+
+\FloatBarrier
+
+\section{Tareas Pendientes para Entregar el Viernes 11-12-2026}
+
+Con el backend Java 25 (\texttt{12} controladores REST, JDBC/DAO, RBAC, concurrencia y JavaDoc al 100 \%), las migraciones PostgreSQL \texttt{V001}--\texttt{V004} y el núcleo de \nolinkurl{desktop-client/} ya consolidados en \texttt{trabajo/mateo}, la siguiente tabla resume los entregables pendientes para completar el \textbf{Hito de Seguimiento (60--70 \%)} el viernes 11 de diciembre de 2026:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \caption{Relación de tareas pendientes para el cierre del Hito (11-12-2026)}
+    \label{tab:pendientes-hito}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Bloque} & \textbf{Prioridad} & \textbf{Descripción de la tarea pendiente y criterio de cierre} \\
+        \midrule
+        Diseño UI / Figma & Alta & Cerrar bocetos de las pantallas restantes en Figma, exportar respaldo estático a \nolinkurl{docs/ui/} y añadir enlace público en \texttt{README.md}. \porconfirmar{Enlace de solo lectura de Figma} \\
+        Documentación raíz & Alta & Actualizar \texttt{README.md} para reflejar que \nolinkurl{desktop-client/} ya implementa Login, Layout y Activos, enlazar los diagramas \texttt{.svg} y añadir enlace Figma. \\
+        Vistas DI restantes & Media & Decidir alcance para el hito tras congelar Figma respecto a las vistas marcadas como \emph{Próx.} (Hallazgos, Vulnerabilidades CVSS, Proveedores TIC, Contratos SLA, Importación JSON e Informes/SSE). \porconfirmar{Alcance final de vistas DI antes del cierre} \\
+        Integración Git / PRs & Alta & Revisar y fusionar Pull Requests abiertos desde \texttt{trabajo/mateo}, \texttt{trabajo/ivanna} y \texttt{trabajo/sergio} hacia \texttt{desarrollo} sin conflictos. \\
+        Verificación E2E & Alta & Ejecutar \texttt{mvn -f backend\textbackslash{}pom.xml clean test} (\texttt{19/19} con Docker activo) y colección Postman (\nolinkurl{scripts/run-postman-tests.ps1}) tras la integración en \texttt{desarrollo}. \\
+        Entrega ASIR (10:00 h) & Crítica & Consolidar y remitir el paquete reproducible, guía de configuración sin secretos y puertos al interlocutor de ASIR. \\
+        Entregables aula (23:59 h) & Crítica & Finalizar la memoria PDF del Hito (60--70 \%) y generar el paquete \texttt{.zip} individual de entrega cumpliendo la rúbrica docente. \\
+        Decisión móvil (\texttt{ADR-005}) & Baja & Confirmar con el profesorado de PMDM el enfoque de \nolinkurl{android-app/} para la fase posterior al hito. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Tareas a Realizar el Viernes 11-12-2026}
+
+El plan operativo de la jornada del \textbf{viernes 11 de diciembre de 2026} queda organizado en cuatro bloques horarios para asegurar tanto la entrega puntual a ASIR a las \textbf{10:00 h} como el cierre del repositorio, pruebas y memoria antes de las \textbf{23:59 h}:
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \caption{Planificación de trabajo del viernes 11 de diciembre de 2026}
+    \label{tab:plan-viernes}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Franja horaria} & \textbf{Hito} & \textbf{Actividades concretas a ejecutar} \\
+        \midrule
+        08:30 -- 10:00 h & Preparación ASIR & Revisar limpieza de \texttt{desarrollo}, comprobar \texttt{compose.yaml}, \nolinkurl{infra-config/infraestructura.xml}, migraciones \texttt{V001}--\texttt{V004}, plantillas \texttt{secrets/*.example} y compilación de \texttt{backend/} y \texttt{desktop-client/}. \\
+        10:00 h (en punto) & Entrega a ASIR & Realizar la entrega formal del material del proyecto y documentación técnica de despliegue al grupo/alumno de ASIR. \porconfirmar{Confirmar aula o canal de entrega con ASIR} \\
+        10:15 -- 14:00 h & Despliegue 2 & Acompañar la configuración de PostgreSQL, certificado TLS PKCS\#12 y arranque de API REST/SPA en el servidor ASIR; resolver incidencias de puertos/CORS y verificar \texttt{GET /api/v1/health}. \porconfirmar{Franja exacta acordada con ASIR} \\
+        16:00 -- 20:00 h & Cierre DAM & Integrar últimos PRs en \texttt{desarrollo}, actualizar \texttt{README.md} con enlaces de Figma/UI y ejecutar pruebas completas (\texttt{mvn clean test}, \texttt{npm run typecheck}, \texttt{npm run build} y Postman) obteniendo capturas reales. \\
+        20:00 -- 23:30 h & Entrega final & Verificar ausencia total de secretos y artefactos prohibidos, compilar PDFs finales en Overleaf, preparar el archivo \texttt{.zip} individual y completar la entrega antes de las \textbf{23:59 h}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\end{document}

@@ -1,0 +1,115 @@
+// Variables de tema Ionic y tokens cromáticos VulnFollowUp (contraste WCAG 2.1 AA)
+:root {
+  // Paleta de marca y navegación
+  --ion-color-primary: #155e95;
+  --ion-color-primary-rgb: 21, 94, 149;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #125383;
+  --ion-color-primary-tint: #2c6ea0;
+
+  --ion-color-secondary: #0b1f3a;
+  --ion-color-secondary-rgb: 11, 31, 58;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #0a1b33;
+  --ion-color-secondary-tint: #23354e;
+
+  --ion-color-tertiary: #0d6e6e;
+  --ion-color-tertiary-rgb: 13, 110, 110;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #0b6161;
+  --ion-color-tertiary-tint: #257d7d;
+
+  // Estados semánticos del sistema
+  --ion-color-success: #166534;
+  --ion-color-success-rgb: 22, 101, 52;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #13592e;
+  --ion-color-success-tint: #2d7448;
+
+  --ion-color-warning: #b45309;
+  --ion-color-warning-rgb: 180, 83, 9;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #9e4908;
+  --ion-color-warning-tint: #bc6422;
+
+  --ion-color-danger: #b91c1c;
+  --ion-color-danger-rgb: 185, 28, 28;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a31919;
+  --ion-color-danger-tint: #c03333;
+
+  --ion-color-medium: #475569;
+  --ion-color-medium-rgb: 71, 85, 105;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #3e4b5c;
+  --ion-color-medium-tint: #596678;
+
+  --ion-color-light: #f1f5f9;
+  --ion-color-light-rgb: 241, 245, 249;
+  --ion-color-light-contrast: #0f172a;
+  --ion-color-light-contrast-rgb: 15, 23, 42;
+  --ion-color-light-shade: #d4d8db;
+  --ion-color-light-tint: #f2f6fa;
+
+  // Superficies y tipografía base (baja fatiga visual en sesiones largas)
+  --vfu-bg-canvas: #f1f5f9;
+  --vfu-surface: #ffffff;
+  --vfu-surface-subtle: #f8fafc;
+  --vfu-border: #cbd5e1;
+  --vfu-border-subtle: #e2e8f0;
+  --vfu-text-primary: #0f172a;
+  --vfu-text-secondary: #475569;
+  --vfu-text-inverse: #ffffff;
+
+  // Estados suaves para banners y alertas
+  --vfu-info-bg: #ecfeff;
+  --vfu-info-border: #a5f3fc;
+  --vfu-info-text: #155e75;
+  --vfu-info-accent: #0e7490;
+
+  --vfu-success-bg: #f0fdf4;
+  --vfu-success-border: #bbf7d0;
+  --vfu-success-text: #166534;
+
+  --vfu-warning-bg: #fffbeb;
+  --vfu-warning-border: #fde68a;
+  --vfu-warning-text: #92400e;
+
+  --vfu-danger-bg: #fef2f2;
+  --vfu-danger-border: #fecaca;
+  --vfu-danger-text: #991b1b;
+
+  // Escala CVSS v3.1 y criticidad (separada de los colores de operación y marca)
+  --vfu-sev-critica-bg: #fef2f2;
+  --vfu-sev-critica-text: #991b1b;
+  --vfu-sev-critica-border: #fecaca;
+
+  --vfu-sev-alta-bg: #fff7ed;
+  --vfu-sev-alta-text: #9a3412;
+  --vfu-sev-alta-border: #fed7aa;
+
+  --vfu-sev-media-bg: #fefce8;
+  --vfu-sev-media-text: #854d0e;
+  --vfu-sev-media-border: #fde68a;
+
+  --vfu-sev-baja-bg: #f0f9ff;
+  --vfu-sev-baja-text: #075985;
+  --vfu-sev-baja-border: #bae6fd;
+
+  --vfu-sev-info-bg: #f1f5f9;
+  --vfu-sev-info-text: #334155;
+  --vfu-sev-info-border: #cbd5e1;
+
+  --ion-background-color: var(--vfu-bg-canvas);
+  --ion-text-color: var(--vfu-text-primary);
+  --ion-toolbar-background: #0b1f3a;
+  --ion-toolbar-color: #ffffff;
+  --ion-font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}

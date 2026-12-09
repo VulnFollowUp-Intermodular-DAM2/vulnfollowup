@@ -1,5 +1,6 @@
 package com.vulnfollowup.backend.servicio;
 
+import com.vulnfollowup.backend.config.SecurityContextHelper;
 import com.vulnfollowup.backend.dao.EvidenciaDao;
 import com.vulnfollowup.backend.dao.HallazgoDao;
 import com.vulnfollowup.backend.dao.RemediacionDao;
@@ -30,8 +31,8 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Servicio de negocio para el registro, almacenamiento seguro y trazabilidad criptografica de evidencias.
- * Calcula la huella SHA-256 (64 caracteres hexadecimales) cumpliendo la restriccion 'chk_evidencias_sha256'
+ * Servicio de negocio para el registro, almacenamiento seguro y trazabilidad criptográfica de evidencias.
+ * Calcula la huella SHA-256 (64 caracteres hexadecimales) cumpliendo la restricción {@code chk_evidencias_sha256}
  * de PostgreSQL y evitando vulnerabilidades de Path Traversal en nombres de fichero.
  */
 @Service
@@ -55,20 +56,35 @@ public class EvidenciaService {
         this.usuarioDao = usuarioDao;
     }
 
-    //Lista todas las evidencias registradas enriquecidas con el nombre del usuario que las subio
+    /**
+     * Lista todas las evidencias registradas enriquecidas con el nombre del usuario que las subió.
+     *
+     * @return lista completa de {@link EvidenciaResponseDto}.
+     */
     public List<EvidenciaResponseDto> findAll() {
         return evidenciaDao.findAll().stream()
                 .map(this::enriquecerDto)
                 .toList();
     }
 
-    //Busca una evidencia por su ID
+    /**
+     * Busca una evidencia concreta por su identificador primario.
+     *
+     * @param id clave primaria de la evidencia.
+     * @return {@link Optional} con la {@link EvidenciaResponseDto} encontrada, o vacío si no existe.
+     */
     public Optional<EvidenciaResponseDto> findById(Long id) {
         return evidenciaDao.findById(id)
                 .map(this::enriquecerDto);
     }
 
-    //Obtiene todas las evidencias asociadas a un hallazgo verificando su existencia
+    /**
+     * Obtiene las evidencias vinculadas a un hallazgo validando primero su existencia.
+     *
+     * @param hallazgoId identificador del hallazgo consultado.
+     * @return lista de {@link EvidenciaResponseDto} asociadas al hallazgo.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code hallazgoId} es nulo o {@code 404 Not Found} si no existe.
+     */
     public List<EvidenciaResponseDto> findByHallazgoId(Long hallazgoId) {
         if (hallazgoId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del hallazgo no puede ser nulo.");
@@ -81,7 +97,13 @@ public class EvidenciaService {
                 .toList();
     }
 
-    //Obtiene todas las evidencias vinculadas a una remediacion verificando su existencia
+    /**
+     * Obtiene las evidencias asociadas a un plan de remediación validando primero su existencia.
+     *
+     * @param remediacionId identificador de la remediación consultada.
+     * @return lista de {@link EvidenciaResponseDto} asociadas a la remediación.
+     * @throws ResponseStatusException {@code 400 Bad Request} si {@code remediacionId} es nulo o {@code 404 Not Found} si no existe.
+     */
     public List<EvidenciaResponseDto> findByRemediacionId(Long remediacionId) {
         if (remediacionId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID de la remediacion no puede ser nulo.");
@@ -95,15 +117,21 @@ public class EvidenciaService {
     }
 
     /**
-     * Registra una evidencia a partir de una peticion JSON (POST /api/v1/evidencias),
-     * calculando el hash SHA-256 real sobre contenidoBase64, contenidoTexto o metadatos canonicos.
+     * Registra una evidencia a partir de una petición JSON ({@code POST /api/v1/evidencias}),
+     * calculando el resumen SHA-256 real sobre {@code contenidoBase64}, {@code contenidoTexto} o metadatos canónicos.
+     * En peticiones HTTP autenticadas, ignora {@code dto.subidoPor()} y asigna el usuario real
+     * mediante {@link SecurityContextHelper#resolveAuthenticatedUserId(UsuarioDao, Long)}.
+     *
+     * @param dto metadatos y contenido de la evidencia a registrar.
+     * @return evidencia persistida con su huella SHA-256 y el nombre de usuario autor.
      */
     public EvidenciaResponseDto registrarEvidencia(EvidenciaRequestDto dto) {
         if (dto == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los datos de la evidencia son obligatorios.");
         }
 
-        validarIntegridadReferencial(dto.hallazgoId(), dto.remediacionId(), dto.subidoPor());
+        Long subidoPor = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, dto.subidoPor());
+        validarIntegridadReferencial(dto.hallazgoId(), dto.remediacionId(), subidoPor);
 
         String nombreLimpio = sanearNombreFichero(dto.nombreFichero());
         String tipoMime = (dto.tipoMime() != null && !dto.tipoMime().isBlank())
@@ -153,7 +181,7 @@ public class EvidenciaService {
                 tipoMime,
                 ruta,
                 tamanoCalculado,
-                dto.subidoPor()
+                subidoPor
         );
 
         Evidencia guardada = evidenciaDao.save(nueva);
@@ -161,8 +189,15 @@ public class EvidenciaService {
     }
 
     /**
-     * Recibe un archivo binario real via multipart/form-data, calcula su SHA-256 real sobre los bytes,
+     * Recibe un archivo binario real vía {@code multipart/form-data}, calcula su SHA-256 real sobre los bytes,
      * lo persiste en disco evitando Path Traversal y guarda sus metadatos en PostgreSQL.
+     * En peticiones HTTP autenticadas, resuelve el autor real con {@link SecurityContextHelper}.
+     *
+     * @param archivo fichero adjunto recibido en la petición multipart.
+     * @param hallazgoId identificador del hallazgo al que se vincula la evidencia.
+     * @param remediacionId identificador opcional de la remediación asociada.
+     * @param subidoPor identificador de respaldo utilizado únicamente si no hay sesión HTTP autenticada.
+     * @return evidencia registrada con su ruta saneada y huella SHA-256.
      */
     public EvidenciaResponseDto subirEvidenciaMultipart(MultipartFile archivo,
                                                         Long hallazgoId,
@@ -172,6 +207,7 @@ public class EvidenciaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe adjuntar un archivo no vacio.");
         }
 
+        subidoPor = SecurityContextHelper.resolveAuthenticatedUserId(usuarioDao, subidoPor);
         validarIntegridadReferencial(hallazgoId, remediacionId, subidoPor);
 
         String nombreLimpio = sanearNombreFichero(archivo.getOriginalFilename());
@@ -214,8 +250,11 @@ public class EvidenciaService {
     }
 
     /**
-     * Calcula el resumen criptografico SHA-256 de un arreglo de bytes
-     * devolviendo exactamente 64 caracteres hexadecimales en minuscula.
+     * Calcula el resumen criptográfico SHA-256 de un arreglo de bytes
+     * devolviendo exactamente 64 caracteres hexadecimales en minúscula.
+     *
+     * @param datos arreglo de bytes sobre el que calcular la huella.
+     * @return cadena hexadecimal SHA-256 de 64 caracteres.
      */
     public String calcularSha256(byte[] datos) {
         if (datos == null) {

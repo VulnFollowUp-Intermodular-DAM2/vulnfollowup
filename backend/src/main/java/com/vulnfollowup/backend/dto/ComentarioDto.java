@@ -7,8 +7,15 @@ import jakarta.validation.constraints.NotNull;
 import java.time.OffsetDateTime;
 
 /**
- * Objeto de Transferencia de Datos (DTO) inmutable para la entidad Comentario.
- * Utilizado tanto en creacion (POST /api/v1/comentarios) como en respuesta de consultas (GET).
+ * Objeto de Transferencia de Datos (DTO) inmutable para la entidad {@link Comentario}.
+ * Utilizado tanto en creación ({@code POST /api/v1/comentarios}) como en respuesta de consultas ({@code GET}).
+ *
+ * @param id          identificador único del comentario en PostgreSQL.
+ * @param hallazgoId  identificador obligatorio del hallazgo al que pertenece la nota técnica.
+ * @param usuarioId   identificador del usuario autor (impuesto por {@code SecurityContextHelper} en HTTP).
+ * @param autorNombre nombre legible del autor resuelto en la capa de servicio.
+ * @param contenido   texto de la nota técnica o comentario registrado sobre el hallazgo.
+ * @param creadoEn    marca temporal UTC de creación del comentario.
  */
 public record ComentarioDto(
         Long id,
@@ -25,12 +32,23 @@ public record ComentarioDto(
         OffsetDateTime creadoEn
 ) {
 
-    //Factoria basica entidad -> DTO
+    /**
+     * Convierte una entidad {@link Comentario} a su DTO de salida sin nombre de autor resuelto.
+     *
+     * @param c entidad {@link Comentario} recuperada desde base de datos.
+     * @return DTO equivalente con {@code autorNombre} a {@code null}, o {@code null} si {@code c} es nulo.
+     */
     public static ComentarioDto fromEntity(Comentario c) {
         return fromEntityEnriched(c, null);
     }
 
-    //Factoria enriquecida con el nombre de usuario del autor del comentario
+    /**
+     * Convierte una entidad {@link Comentario} a su DTO de salida enriquecido con el nombre del autor.
+     *
+     * @param c entidad {@link Comentario} recuperada desde base de datos.
+     * @param autorNombre nombre legible del usuario autor resuelto en la capa de servicio.
+     * @return DTO enriquecido para la API REST, o {@code null} si {@code c} es nulo.
+     */
     public static ComentarioDto fromEntityEnriched(Comentario c, String autorNombre) {
         if (c == null) {
             return null;
@@ -45,7 +63,11 @@ public record ComentarioDto(
         );
     }
 
-    //Convierte este DTO en la entidad POJO de persistencia
+    /**
+     * Convierte este DTO en la entidad {@link Comentario} para su persistencia en la capa DAO.
+     *
+     * @return entidad de dominio {@link Comentario} con los datos del comentario.
+     */
     public Comentario toEntity() {
         Comentario c = new Comentario();
         c.setId(this.id);

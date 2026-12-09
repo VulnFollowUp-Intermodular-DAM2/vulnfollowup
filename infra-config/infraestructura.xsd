@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+    <xs:simpleType name="textoNoVacio">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:pattern value=".*\S.*"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="puertoRed">
+        <xs:restriction base="xs:integer">
+            <xs:minInclusive value="1"/>
+            <xs:maxInclusive value="65535"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="motorBd">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="POSTGRESQL"/>
+            <xs:enumeration value="MYSQL"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="tipoKeystore">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="PKCS12"/>
+            <xs:enumeration value="JKS"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:element name="infraestructura">
+        <xs:complexType>
+            <xs:sequence>
+
+                <xs:element name="aplicacion">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="nombre" type="textoNoVacio"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+
+                <xs:element name="servidor">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="puerto" type="puertoRed"/>
+                            <xs:element name="ssl">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="enabled" type="xs:boolean"/>
+                                        <xs:element name="key-store" type="textoNoVacio"/>
+                                        <xs:element name="key-store-passwordFile" type="textoNoVacio"/>
+                                        <xs:element name="key-store-type" type="tipoKeystore"/>
+                                        <xs:element name="key-alias" type="textoNoVacio"/>
+                                        <xs:element name="protocol" type="textoNoVacio"/>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+
+                <xs:element name="baseDatos">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="motor" type="motorBd"/>
+                            <xs:element name="host" type="textoNoVacio"/>
+                            <xs:element name="puerto" type="puertoRed"/>
+                            <xs:element name="nombre" type="textoNoVacio"/>
+                            <xs:element name="usuario" type="textoNoVacio"/>
+                            <xs:element name="passwordFile" type="textoNoVacio"/>
+                            <xs:element name="ssl" type="xs:boolean"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
