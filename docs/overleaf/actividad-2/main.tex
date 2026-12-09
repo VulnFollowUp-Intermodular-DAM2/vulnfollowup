@@ -295,15 +295,15 @@ Según la configuración verificada en \texttt{compose.yaml}, \nolinkurl{infra-c
     \caption{Matriz de servicios, puertos y seguridad de red en VulnFollowUp}
     \label{tab:puertos-servicios}
     \footnotesize
-    \begin{tabularx}{\textwidth}{>{\hsize=1.06\hsize\raggedright\arraybackslash}X >{\hsize=0.86\hsize\raggedright\arraybackslash}X >{\hsize=0.68\hsize\raggedright\arraybackslash}X >{\hsize=1.40\hsize\raggedright\arraybackslash}X}
+    \begin{tabularx}{\textwidth}{>{\hsize=1.12\hsize\raggedright\arraybackslash}X >{\hsize=0.86\hsize\raggedright\arraybackslash}X >{\hsize=0.68\hsize\raggedright\arraybackslash}X >{\hsize=1.34\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Componente} & \textbf{Puerto / Enlace} & \textbf{Protocolo} & \textbf{Requisitos de red y seguridad} \\
         \midrule
-        \nolinkurl{vulnfollowup-postgres} & \nolinkurl{127.0.0.1:5433}\newline $\rightarrow$ \texttt{5432/TCP} & PostgreSQL 16.8 & Expuesto solo en \emph{loopback} local (\texttt{ADR-003}); jamás accesible directamente desde clientes (\texttt{ADR-001}). \\
+        \texttt{vulnfollowup-}\allowbreak\texttt{postgres} & \nolinkurl{127.0.0.1:5433}\newline $\rightarrow$ \texttt{5432/TCP} & PostgreSQL 16.8 & Expuesto solo en \emph{loopback} local (\texttt{ADR-003}); jamás accesible directamente desde clientes (\texttt{ADR-001}). \\
         \addlinespace[4pt]
-        \nolinkurl{vulnfollowup-backend} & \texttt{8443/TCP} & HTTPS / TLS\newline (PKCS\#12) & API REST Java 25 con certificado en \nolinkurl{keystore/localhost.p12} (o certificado del servidor). \\
+        \texttt{vulnfollowup-}\allowbreak\texttt{backend} & \texttt{8443/TCP} & HTTPS / TLS\newline (PKCS\#12) & API REST Java 25 con certificado en \nolinkurl{keystore/localhost.p12} (o certificado del servidor). \\
         \addlinespace[4pt]
-        \nolinkurl{desktop-client} & \texttt{4200/TCP} (dev)\newline \texttt{443/TCP} (prod) & HTTP(S)\newline estático & SPA Angular/Ionic; en producción se recomienda servir \texttt{dist/} tras proxy inverso HTTPS y ajustar \texttt{apiUrl}. \\
+        \texttt{desktop-}\allowbreak\texttt{client} & \texttt{4200/TCP} (dev)\newline \texttt{443/TCP} (prod) & HTTP(S)\newline estático & SPA Angular/Ionic; en producción se recomienda servir \texttt{dist/} tras proxy inverso HTTPS y ajustar \texttt{apiUrl}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -364,7 +364,7 @@ El paquete de entrega que DAM facilitará a ASIR el \textbf{viernes 11 de diciem
         \addlinespace[4pt]
         \nolinkurl{compose.yaml} & Definición de PostgreSQL \nolinkurl{16.8-bookworm} con \emph{healthcheck} y Docker Secret. & Puerto \nolinkurl{127.0.0.1:5433}. \\
         \addlinespace[4pt]
-        \nolinkurl{database/} & Migraciones \texttt{V001}--\texttt{V004}, semillas \texttt{S001}--\texttt{S004}, \nolinkurl{seed.sql}, \nolinkurl{seed.ps1}/\nolinkurl{.sh} y \nolinkurl{diagrama-eer.svg}. & Siembra idempotente. \\
+        \nolinkurl{database/} & Migraciones \texttt{V001}--\texttt{V004}, semillas \texttt{S001}--\texttt{S004}, \nolinkurl{seed.sql}, \mbox{\texttt{seed.ps1/.sh}} y \texttt{diagrama-}\allowbreak\texttt{eer.svg}. & Siembra idempotente. \\
         \addlinespace[4pt]
         \nolinkurl{secrets/*.example}\newline \nolinkurl{scripts/} & Plantillas \nolinkurl{db_password.txt.example} y \nolinkurl{ssl_keystore_password.txt.example}, más \nolinkurl{generar-certificado-dev.ps1} y \nolinkurl{.sh}. & Cero contraseñas reales. \\
         \addlinespace[4pt]
@@ -382,9 +382,9 @@ El paquete de entrega que DAM facilitará a ASIR el \textbf{viernes 11 de diciem
 Antes de remitir o habilitar el material a las \textbf{10:00 h}, el equipo de DAM aplicará las siguientes comprobaciones obligatorias:
 
 \begin{enumerate}
-    \item \textbf{Exclusión de secretos y binarios locales:} comprobar que en la entrega no viajan \nolinkurl{secrets/db_password.txt}, \nolinkurl{secrets/ssl_keystore_password.txt}, \nolinkurl{keystore/*.p12}, ficheros \texttt{.env}, \texttt{target/}, \texttt{node\_modules/} ni \texttt{dist/} dentro del control de versiones.
-    \item \textbf{Prueba de arranque en limpio:} validar \texttt{docker compose up -d}, ejecución de \nolinkurl{database/seed.ps1} (o \nolinkurl{seed.sh}), generación del keystore local con \texttt{scripts/}, arranque del backend sobre HTTPS \texttt{8443} y respuesta \texttt{200 OK} en \texttt{GET /api/v1/health}.
-    \item \textbf{Verificación del cliente DI:} comprobar \texttt{npm run typecheck} y \texttt{npm run build} en \nolinkurl{desktop-client/}, y confirmar con ASIR si la SPA se servirá tras proxy inverso HTTPS o mediante servidor dedicado \porconfirmar{Confirmar estrategia de hosting de desktop-client/ en servidor ASIR}.
+    \item \textbf{Exclusión de secretos y binarios locales:} comprobar que en la entrega no viajan \texttt{secrets/}\allowbreak\texttt{db\_password.txt}, \texttt{secrets/}\allowbreak\texttt{ssl\_keystore\_}\allowbreak\texttt{password.txt}, \mbox{\texttt{keystore/*.p12}}, ficheros \mbox{\texttt{.env}}, \mbox{\texttt{target/}}, \mbox{\texttt{node\_modules/}} ni \mbox{\texttt{dist/}} dentro del control de versiones.
+    \item \textbf{Prueba de arranque en limpio:} validar \mbox{\texttt{docker compose up -d}}, ejecución de \texttt{database/}\allowbreak\texttt{seed.ps1} (o \mbox{\texttt{seed.sh}}), generación del keystore local con \mbox{\texttt{scripts/}}, arranque del backend sobre HTTPS \texttt{8443} y respuesta \mbox{\texttt{200 OK}} en \mbox{\texttt{GET /api/v1/health}}.
+    \item \textbf{Verificación del cliente DI:} comprobar \mbox{\texttt{npm run typecheck}} y \mbox{\texttt{npm run build}} en \mbox{\texttt{desktop-client/}}, y confirmar con ASIR si la SPA se servirá tras proxy inverso HTTPS o mediante servidor dedicado \porconfirmar{Confirmar estrategia de hosting de desktop-client/ en servidor ASIR}.
 \end{enumerate}
 
 \evidenciafigura{captura_entrega_asir.png}{captura\_entrega\_asir.png}{Comprobación del arranque limpio (PostgreSQL Docker, API REST HTTPS 8443 y salud del servicio) previa a la entrega a ASIR.}{fig:entrega-asir}
