@@ -17,12 +17,14 @@
 \usepackage{float}
 \usepackage{placeins}
 \usepackage{booktabs}
+\usepackage{seqsplit}
 \usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{amsfonts}
 \usepackage{amssymb}
 \usepackage{hyperref}
 \usepackage{xurl}
+\urlstyle{tt}
 \usepackage{eso-pic}
 \usepackage{fancyhdr}
 \usepackage{url}
@@ -263,7 +265,7 @@
 
     \begin{flushleft}
         \normalsize
-        \textbf{Autores del equipo:} Mateo García Carrasco, Ivanna \porconfirmar{Apellidos de Ivanna} y Sergio \porconfirmar{Apellidos de Sergio}\\
+        \textbf{Autores del equipo:} Mateo García Carrasco, Ivanna Simosa Subero y Sergio Barahona Martín\\
         \textbf{Ciclo y grupo:} Ciclo Formativo de Grado Superior --- Desarrollo de Aplicaciones Multiplataforma (DAM 2)\\
         \textbf{Curso académico:} 2026/2027\\
         \textbf{Fecha de entrega:} 11 de diciembre de 2026 (23:59 h)\\
@@ -323,18 +325,27 @@ En el momento de redactar esta memoria (\textbf{60--70 \% de avance integrado en
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Objetivos específicos del proyecto y estado de cumplimiento en el Hito 60--70 \%}
     \label{tab:objetivos-especificos}
-    \begin{tabularx}{\textwidth}{l X p{3.2cm}}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.30\hsize\raggedright\arraybackslash}X >{\hsize=1.86\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{ID} & \textbf{Objetivo específico} & \textbf{Estado en el corte} \\
         \midrule
         OE-1 & Modelar en PostgreSQL 16.8 el esquema normalizado de 12 tablas (\texttt{V001}--\texttt{V004}) y carga sintética idempotente (\texttt{S001}--\texttt{S004}) sobre Docker aislado. & \textbf{Cumplido en este corte} \\
+        \addlinespace[3pt]
         OE-2 & Construir una API REST por Capas Cerradas con DTOs \texttt{record} (Java 25), capa DAO en JDBC puro + HikariCP y control transaccional manual (\texttt{commit}/\texttt{rollback}). & \textbf{Cumplido en este corte} \\
+        \addlinespace[3pt]
         OE-3 & Aplicar seguridad por diseño desde el arranque hasta el dato: XML/XSD \emph{fail-fast} anti-XXE, secretos externos, TLS 8443, BCrypt, RBAC, anti-autoverificación, SHA-256 y anti-CSV Injection. & \textbf{Cumplido en este corte} \\
+        \addlinespace[3pt]
         OE-4 & Integrar concurrencia acotada, contrapresión (\texttt{CallerRunsPolicy}, \texttt{429}) y notificaciones SSE en importación JSON y generación PDF/CSV. & \textbf{Cumplido en este corte} \\
-        OE-5 & Dar soporte al gobierno de terceros TIC (SGE / DORA) con cálculo de alertas \texttt{VENCIDO} y \texttt{PROXIMO\_A\_VENCER}. & \textbf{Cumplido en backend}; UI dedicada pendiente \\
+        \addlinespace[3pt]
+        OE-5 & Dar soporte al gobierno de terceros TIC (SGE / DORA) con cálculo de alertas \texttt{VENCIDO} y \nolinkurl{PROXIMO_A_VENCER}. & \textbf{Cumplido en backend}; UI dedicada pendiente \\
+        \addlinespace[3pt]
         OE-6 & Implantar verificación multinivel (Postman, \texttt{curl}, 19 escenarios JUnit 5) y disciplina DevSecOps en GitHub Actions (\nolinkurl{repo-hygiene.yml}) manteniendo \texttt{main} congelada. & \textbf{Cumplido en este corte} \\
+        \addlinespace[3pt]
         OE-7 & Desplegar clientes en fases progresivas: base web/escritorio Angular/Ionic integrada y cierre de vistas restantes + Android (\texttt{ADR-005}) + despliegue ASIR en fase final. & \textbf{En curso} (cierre en fase 70--100 \%) \\
         \bottomrule
     \end{tabularx}
@@ -354,17 +365,25 @@ La Tabla~\ref{tab:stack-tecnologico} consolida las herramientas y versiones exac
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Stack tecnológico, versiones exactas y arquitectura de VulnFollowUp}
     \label{tab:stack-tecnologico}
-    \begin{tabularx}{\textwidth}{p{3.0cm} p{4.2cm} X}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.58\hsize\raggedright\arraybackslash}X >{\hsize=0.90\hsize\raggedright\arraybackslash}X >{\hsize=1.52\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Capa / Área} & \textbf{Tecnología y versión} & \textbf{Uso real en VulnFollowUp y exclusiones explícitas} \\
         \midrule
-        Lenguaje y Runtime & \textbf{Java 25 LTS} (\texttt{25.0.4}, \texttt{<release>25</release>}) y \textbf{Apache Maven 3.9.16} & Compilación y ejecución del backend aprovechando \texttt{record} inmutables, \emph{pattern matching} y \texttt{InetAddress.ofLiteral()}. \\
-        Framework y librerías backend & \textbf{Spring Boot 3.5.7} (\texttt{web}, \texttt{security}, \texttt{validation}, \texttt{test}, SLF4J/Logback) + \textbf{OpenPDF 2.0.3} & Tomcat embebido HTTPS/SSE, RBAC \emph{stateless} HTTP Basic + \texttt{BCryptPasswordEncoder(12)}, Bean Validation e informes PDF. \textbf{Sin Spring Data JPA ni JWT.} \\
+        Lenguaje y Runtime & \textbf{Java 25 LTS} (\texttt{25.0.4}, \texttt{<release>25</release>}) y \textbf{Apache Maven 3.9.16} & Compilación y ejecución del backend aprovechando \texttt{record} inmutables, \emph{pattern matching} y \nolinkurl{InetAddress.ofLiteral()}. \\
+        \addlinespace[3pt]
+        Framework y librerías backend & \textbf{Spring Boot 3.5.7} (\texttt{web}, \texttt{security}, \texttt{validation}, \texttt{test}, SLF4J/Logback) + \textbf{OpenPDF 2.0.3} & Tomcat embebido HTTPS/SSE, RBAC \emph{stateless} HTTP Basic + \texttt{\seqsplit{BCryptPasswordEncoder}(12)}, Bean Validation e informes PDF. \textbf{Sin Spring Data JPA ni JWT.} \\
+        \addlinespace[3pt]
         Persistencia y Base de Datos & \textbf{PostgreSQL 16.8-bookworm}, driver JDBC \texttt{42.7.14} y \textbf{HikariCP} (\texttt{maxPoolSize=10}) & \textbf{JDBC puro + Patrón DAO} (10 interfaces / 10 impl.), \texttt{V001}--\texttt{V004} y semillas \texttt{S001}--\texttt{S004}. \textbf{No se emplea XAMPP ni MySQL/MariaDB.} \\
-        Infraestructura y Despliegue & \textbf{Docker Compose} (\nolinkurl{compose.yaml}), XML/XSD anti-XXE, \textbf{Tomcat HTTPS 8443} (\texttt{PKCS\#12}), \textbf{Tailscale} & PostgreSQL ligado a \texttt{127.0.0.1:5433} $\rightarrow$ \texttt{5432} con volumen \texttt{vulnfollowup\_pgdata} y Docker Secret (\nolinkurl{secrets/db_password.txt}); almacén generado con \texttt{keytool}; VM de pruebas ASIR accesible vía VPN \textbf{Tailscale}. \\
+        \addlinespace[3pt]
+        Infraestructura y Despliegue & \textbf{Docker Compose} (\nolinkurl{compose.yaml}), XML/XSD anti-XXE, \textbf{Tomcat HTTPS 8443} (\texttt{PKCS\#12}), \textbf{Tailscale} & PostgreSQL ligado a \nolinkurl{127.0.0.1:5433} $\rightarrow$ \texttt{5432} con volumen \nolinkurl{vulnfollowup_pgdata} y Docker Secret (\nolinkurl{secrets/db_password.txt}); almacén generado con \texttt{keytool}; VM de pruebas ASIR accesible vía VPN \textbf{Tailscale}. \\
+        \addlinespace[3pt]
         Clientes y API & \textbf{Angular 22.1.8}, \textbf{Ionic 9.0.15}, \textbf{TypeScript \textasciitilde{}6.0.0}, \textbf{RxJS \textasciitilde{}7.8.2}, \textbf{Ionicons 8.1.1} & \nolinkurl{desktop-client/} operativo (login, layout por roles, CRUD activos, 11 modelos y 11 servicios); \nolinkurl{android-app/} pendiente de confirmación PMDM (\texttt{ADR-005}). \\
+        \addlinespace[3pt]
         Pruebas y CI/CD & \textbf{Postman}, \texttt{curl.exe}, \textbf{JUnit 5 + Mockito + MockMvc} (5 suites / 19 escenarios), \textbf{GitHub Actions} & Batería manual (52 peticiones / 55 aserciones HTTPS 8443), pruebas automáticas (\texttt{mvn test}) y flujo CI \nolinkurl{repo-hygiene.yml} (\texttt{contents: read}). \\
         \bottomrule
     \end{tabularx}
@@ -418,16 +437,23 @@ El diseño técnico de \textbf{VulnFollowUp} distingue con rigor entre \textbf{a
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Resumen de Decisiones de Arquitectura (ADR-001 a ADR-005)}
     \label{tab:adrs}
-    \begin{tabularx}{\textwidth}{l p{3.8cm} X p{2.7cm}}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.48\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\raggedright\arraybackslash}X >{\hsize=1.84\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{ADR} & \textbf{Decisión tomada} & \textbf{Justificación técnica y contrapartida (\emph{trade-off})} & \textbf{Estado actual} \\
         \midrule
         \texttt{ADR-001} & Punto de entrada único vía API REST HTTPS (8443) & Aísla la BD evitando exponer credenciales o el puerto 5433 a los clientes; centraliza validaciones de negocio y RBAC. & Implementada \\
-        \texttt{ADR-002} & RBAC en servidor sin tablas de permisos granulares & Los 3 roles fijos (\texttt{ADMIN}, \texttt{ANALYST}, \texttt{VIEWER}) residen en \texttt{usuarios}/\texttt{roles}/\texttt{usuario\_rol}; autorización en \texttt{SecurityConfig}. Sacrifica roles dinámicos en caliente a cambio de claridad y auditoría directa. & Implementada \\
-        \texttt{ADR-003} & PostgreSQL 16.8 en Docker en \texttt{127.0.0.1:5433} & Entornos equivalentes entre integrantes con volumen persistente \texttt{vulnfollowup\_pgdata} y \texttt{secrets/db\_password.txt} sin exponer puertos al exterior. & Implementada \\
+        \addlinespace[3pt]
+        \texttt{ADR-002} & RBAC en servidor sin tablas de permisos granulares & Los 3 roles fijos (\texttt{ADMIN}, \texttt{ANALYST}, \texttt{VIEWER}) residen en \texttt{usuarios}/\texttt{roles}/\nolinkurl{usuario_rol}; autorización en \texttt{SecurityConfig}. Sacrifica roles dinámicos en caliente a cambio de claridad y auditoría directa. & Implementada \\
+        \addlinespace[3pt]
+        \texttt{ADR-003} & PostgreSQL 16.8 en Docker en \nolinkurl{127.0.0.1:5433} & Entornos equivalentes entre integrantes con volumen persistente \nolinkurl{vulnfollowup_pgdata} y \nolinkurl{secrets/db_password.txt} sin exponer puertos al exterior. & Implementada \\
+        \addlinespace[3pt]
         \texttt{ADR-004} & JDBC puro + HikariCP + Patrón DAO (sin JPA/Hibernate) & Control SQL literal (\texttt{PreparedStatement}), tipos nativos (\texttt{INET}, \texttt{RETURNING}, \texttt{ON CONFLICT}) y transacciones multi-DAO explícitas (\texttt{setAutoCommit(false)}). Asume mayor código DAO frente a un ORM. & Implementada \\
+        \addlinespace[3pt]
         \texttt{ADR-005} & Estrategia de \nolinkurl{android-app/} abierta (Capacitor vs. nativo) & No condiciona la API REST ni la BD al cumplirse \texttt{ADR-001}; evita duplicar esfuerzos hasta confirmar criterio con PMDM. & Pendiente de confirmación PMDM \\
         \bottomrule
     \end{tabularx}
@@ -455,7 +481,7 @@ Para impedir el acoplamiento entre transporte HTTP, reglas de negocio y persiste
 
 La base de datos PostgreSQL 16.8 se construye mediante cuatro migraciones secuenciales inmutables (\nolinkurl{database/migrations/V001} a \texttt{V004}) y cuatro bloques funcionales: identidad y perfiles (\texttt{roles}, \texttt{usuarios}, \texttt{usuario\_rol} en \texttt{V001}), terceros y activos (\texttt{proveedores}, \texttt{contratos}, \texttt{activos} en \texttt{V002}), catálogo CVSS y detecciones (\texttt{vulnerabilidades}, \texttt{hallazgos} en \texttt{V003} con unicidad \texttt{uq\_hallazgo\_activo\_vulnerabilidad} sobre \texttt{(activo\_id, vulnerabilidad\_id)}) e ingesta/resolución (\texttt{remediaciones}, \texttt{comentarios}, \texttt{evidencias}, \texttt{importaciones\_lote} en \texttt{V004}).
 
-El modelo completo contiene \textbf{12 tablas y 18 relaciones} documentadas vectorialmente en \nolinkurl{database/diagrama-eer.svg} (sin patas de gallo, diferenciando \textbf{8 relaciones de origen obligatorio \texttt{1:N}} con clave foránea \texttt{NOT NULL} y \textbf{10 relaciones de origen opcional \texttt{0..1:N}} con clave foránea anulable y política \texttt{ON DELETE SET NULL} para preservar el historial de activos sin proveedor/contrato externo, hallazgos aún sin analista asignado, remediaciones pendientes de segundo verificador, evidencias vinculadas a hallazgo antes de abrir remediación o registros históricos ante desvinculación de usuario). Asimismo, se aplica defensa en profundidad mediante restricciones \texttt{CHECK} (rango CVSS $[0.0, 10.0]$, patrón hexadecimal \texttt{SHA-256} de 64 caracteres, coherencia \texttt{fecha\_fin >= fecha\_inicio}), tipo nativo \texttt{INET}, \textbf{baja lógica} (\texttt{activo = FALSE} en \texttt{DELETE} sobre activos, proveedores y contratos) y evaluación dinámica DORA en \texttt{ContratoService} (\texttt{VIGENTE}, \texttt{PROXIMO\_A\_VENCER}, \texttt{VENCIDO}, \texttt{INACTIVO}) expuesta en \nolinkurl{GET /api/v1/contratos/alertas-dora}.
+El modelo completo contiene \textbf{12 tablas y 18 relaciones} documentadas vectorialmente en \nolinkurl{database/diagrama-eer.svg} (sin patas de gallo, diferenciando \textbf{8 relaciones de origen obligatorio \texttt{1:N}} con clave foránea \texttt{NOT NULL} y \textbf{10 relaciones de origen opcional \texttt{0..1:N}} con clave foránea anulable y política \texttt{ON DELETE SET NULL} para preservar el historial de activos sin proveedor/contrato externo, hallazgos aún sin analista asignado, remediaciones pendientes de segundo verificador, evidencias vinculadas a hallazgo antes de abrir remediación o registros históricos ante desvinculación de usuario). Asimismo, se aplica defensa en profundidad mediante restricciones \texttt{CHECK} (rango CVSS $[0.0, 10.0]$, patrón hexadecimal \texttt{SHA-256} de 64 caracteres, coherencia \texttt{fecha\_fin >= fecha\_inicio}), tipo nativo \texttt{INET}, \textbf{baja lógica} (\texttt{activo = FALSE} en \texttt{DELETE} sobre activos, proveedores y contratos) y evaluación dinámica DORA en \texttt{ContratoService} (\texttt{VIGENTE}, \texttt{PROXIMO\_A\_VENCER}, \texttt{VENCIDO}, \texttt{INACTIVO}) expuesta en \texttt{GET} \nolinkurl{/api/v1/contratos/alertas-dora}.
 
 \evidenciafigura{diagrama_eer.png}{diagrama\_eer.png (exportado desde database/diagrama-eer.svg)}{Diagrama Entidad-Relación Extendido (EER) completo de VulnFollowUp: 12 tablas y 18 relaciones con verbos y cardinalidades 1:N / 0..1:N.}{fig:diagrama-eer}
 
@@ -484,16 +510,22 @@ Para evitar el bloqueo de los hilos HTTP de Tomcat durante operaciones pesadas, 
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Comparativa de los motores concurrentes en AsyncConfig e InformeService}
     \label{tab:motores-concurrencia}
-    \begin{tabularx}{\textwidth}{p{3.4cm} X X}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.66\hsize\raggedright\arraybackslash}X >{\hsize=1.12\hsize\raggedright\arraybackslash}X >{\hsize=1.22\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Característica} & \textbf{Importación JSON (\texttt{AsyncConfig})} & \textbf{Informes PDF/CSV (\texttt{InformeService})} \\
         \midrule
-        Ejecutor y colas & \texttt{importacionExecutor} (\texttt{ThreadPoolTaskExecutor}): \texttt{core=2}, \texttt{max=4}, \texttt{queue=50}. & \texttt{ArrayBlockingQueue(5)} $\rightarrow$ \texttt{Hilo-Despachador} (\texttt{take()}) $\rightarrow$ \texttt{ThreadPoolExecutor(2)} (\texttt{LinkedBlockingQueue(2)}, \texttt{CallerRunsPolicy}). \\
-        Respuesta y rechazo & Devuelve \texttt{202 Accepted} tras registrar \texttt{EN\_PROCESO}; consulta posterior en \nolinkurl{GET /api/v1/importaciones/{id}}. & \texttt{202 Accepted} si entra en cola; rechazo inmediato \textbf{\texttt{429 Too Many Requests}} si \texttt{offer()} falla (cola llena). \\
-        Sincronización sin bloqueos globales & Aislamiento transaccional JDBC por lote (\emph{Connection} dedicada). & \texttt{RegistroInforme} inmutable en \texttt{ConcurrentHashMap.compute}, 4 contadores \texttt{AtomicInteger} y caché RAM acotada a 50 con \texttt{ConcurrentLinkedDeque}. \\
-        Notificación y cierre & Apagado ordenado (\texttt{waitForTasksToCompleteOnShutdown=true}, 30 s). & Canal \texttt{SseEmitter} (\nolinkurl{/api/v1/informes/{id}/eventos}, evento \texttt{informe-listo}, 120 s) y parada limpia con \texttt{@PreDestroy}. \\
+        Ejecutor y colas & \texttt{importacionExecutor} (\texttt{\seqsplit{ThreadPoolTaskExecutor}}): \texttt{core=2}, \texttt{max=4}, \texttt{queue=50}. & \texttt{\seqsplit{ArrayBlockingQueue}}(5) $\rightarrow$ \texttt{Hilo-Despachador} (\texttt{take()}) $\rightarrow$ \texttt{\seqsplit{ThreadPoolExecutor}}(2) (\texttt{\seqsplit{LinkedBlockingQueue}}(2), \texttt{\seqsplit{CallerRunsPolicy}}). \\
+        \addlinespace[3pt]
+        Respuesta y rechazo & Devuelve \texttt{202 Accepted} tras registrar \nolinkurl{EN_PROCESO}; consulta posterior en \texttt{GET} \nolinkurl{/api/v1/importaciones/}\texttt{\{id\}}. & \texttt{202 Accepted} si entra en cola; rechazo inmediato \textbf{\texttt{429 Too Many Requests}} si \texttt{offer()} falla (cola llena). \\
+        \addlinespace[3pt]
+        Sincronización sin bloqueos globales & Aislamiento transaccional JDBC por lote (\emph{Connection} dedicada). & \texttt{\seqsplit{RegistroInforme}} inmutable en \texttt{\seqsplit{ConcurrentHashMap}}.compute, 4 contadores \texttt{\seqsplit{AtomicInteger}} y caché RAM acotada a 50 con \texttt{\seqsplit{ConcurrentLinkedDeque}}. \\
+        \addlinespace[3pt]
+        Notificación y cierre & Apagado ordenado (\texttt{\seqsplit{waitForTasksToCompleteOnShutdown}}=true, 30 s). & Canal \texttt{SseEmitter} (\nolinkurl{/api/v1/informes/}\texttt{\{id\}}\nolinkurl{/eventos}, evento \texttt{informe-listo}, 120 s) y parada limpia con \texttt{@PreDestroy}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -505,17 +537,24 @@ Toda la seguridad de acceso se gobierna en \texttt{SecurityConfig.java} mediante
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Matriz de autorización RBAC implementada en SecurityConfig.java}
     \label{tab:matriz-rbac}
-    \begin{tabularx}{\textwidth}{p{3.2cm} X}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.46\hsize\raggedright\arraybackslash}X >{\hsize=1.54\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Perfil / Nivel} & \textbf{Rutas y verbos HTTP autorizados en servidor (\texttt{/api/v1})} \\
         \midrule
-        Público (sin auth) & \texttt{GET /api/v1/health}, \texttt{POST /api/v1/auth/login} y \texttt{/error}. \\
-        \texttt{VIEWER} & Únicamente lectura (\texttt{GET /api/v1/**}): activos, vulnerabilidades, hallazgos, remediaciones, evidencias, comentarios, proveedores, contratos, alertas DORA, lotes e informes/SSE/descarga. \\
-        \texttt{ANALYST} & Lectura completa (\texttt{GET}) + \texttt{PUT /activos/**}, \texttt{POST} sobre \texttt{/hallazgos/**}, \texttt{/remediaciones/**}, \texttt{/comentarios/**}, \texttt{/evidencias/**}, \texttt{/informes/**} y \texttt{PATCH} sobre \texttt{/hallazgos/**} y \texttt{/remediaciones/**}. \\
-        \texttt{ADMIN} & Todos los permisos anteriores más \texttt{POST} sobre \texttt{/proveedores/**}, \texttt{/contratos/**}, \texttt{/activos/**}, \texttt{/vulnerabilidades/**}, \texttt{/importaciones/**}; \texttt{PUT} sobre \texttt{/proveedores/**}, \texttt{/contratos/**}; y \texttt{DELETE} sobre \texttt{/proveedores/**}, \texttt{/contratos/**}, \texttt{/activos/**}. \\
-        Resto de peticiones & Bloqueo automático con \texttt{401 Unauthorized} (anónimos), \texttt{403 Forbidden} (rol insuficiente) o \texttt{anyRequest().denyAll()}. \\
+        Público (sin auth) & \texttt{GET} \nolinkurl{/api/v1/health}, \texttt{POST} \nolinkurl{/api/v1/auth/login} y \nolinkurl{/error}. \\
+        \addlinespace[3pt]
+        \texttt{VIEWER} & Únicamente lectura (\texttt{GET} \nolinkurl{/api/v1/**}): activos, vulnerabilidades, hallazgos, remediaciones, evidencias, comentarios, proveedores, contratos, alertas DORA, lotes e informes/SSE/descarga. \\
+        \addlinespace[3pt]
+        \texttt{ANALYST} & Lectura completa (\texttt{GET}) + \texttt{PUT} \nolinkurl{/activos/**}, \texttt{POST} sobre \nolinkurl{/hallazgos/**}, \nolinkurl{/remediaciones/**}, \nolinkurl{/comentarios/**}, \nolinkurl{/evidencias/**}, \nolinkurl{/informes/**} y \texttt{PATCH} sobre \nolinkurl{/hallazgos/**} y \nolinkurl{/remediaciones/**}. \\
+        \addlinespace[3pt]
+        \texttt{ADMIN} & Todos los permisos anteriores más \texttt{POST} sobre \nolinkurl{/proveedores/**}, \nolinkurl{/contratos/**}, \nolinkurl{/activos/**}, \nolinkurl{/vulnerabilidades/**}, \nolinkurl{/importaciones/**}; \texttt{PUT} sobre \nolinkurl{/proveedores/**}, \nolinkurl{/contratos/**}; y \texttt{DELETE} sobre \nolinkurl{/proveedores/**}, \nolinkurl{/contratos/**}, \nolinkurl{/activos/**}. \\
+        \addlinespace[3pt]
+        Resto de peticiones & Bloqueo automático con \texttt{401 Unauthorized} (anónimos), \texttt{403 Forbidden} (rol insuficiente) o \nolinkurl{anyRequest().denyAll()}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -523,17 +562,24 @@ Toda la seguridad de acceso se gobierna en \texttt{SecurityConfig.java} mediante
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Controles de seguridad OWASP y prevención de fugas en VulnFollowUp}
     \label{tab:controles-owasp}
-    \begin{tabularx}{\textwidth}{p{3.6cm} X}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.56\hsize\raggedright\arraybackslash}X >{\hsize=1.44\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Amenaza / Principio} & \textbf{Mitigación implementada y archivo responsable} \\
         \midrule
-        Inyección SQL y XXE & Consultas parametrizadas (\texttt{PreparedStatement}) en los 10 DAOs y parsers XML bloqueando DOCTYPE y entidades externas en \texttt{XMLConfigurationLoader}. \\
-        Identidad real y segregación & \texttt{SecurityContextHelper} impone el usuario autenticado en creación/verificación, bloqueando autoverificación (\texttt{409 Conflict}) en \texttt{RemediacionService}. \\
-        Evidencias y \emph{Path Traversal} & Cálculo criptográfico real \texttt{SHA-256} (64 hex), validación de tipo/tamaño (10 MB) y saneamiento de ruta (\texttt{Path.normalize()}) en \texttt{EvidenciaService}. \\
+        Inyección SQL y XXE & Consultas parametrizadas (\texttt{PreparedStatement}) en los 10 DAOs y parsers XML bloqueando DOCTYPE y entidades externas en \texttt{\seqsplit{XMLConfigurationLoader}}. \\
+        \addlinespace[3pt]
+        Identidad real y segregación & \texttt{\seqsplit{SecurityContextHelper}} impone el usuario autenticado en creación/verificación, bloqueando autoverificación (\texttt{409 Conflict}) en \texttt{RemediacionService}. \\
+        \addlinespace[3pt]
+        Evidencias y \emph{Path Traversal} & Cálculo criptográfico real \texttt{SHA-256} (64 hex), validación de tipo/tamaño (10 MB) y saneamiento de ruta (\nolinkurl{Path.normalize()}) en \texttt{EvidenciaService}. \\
+        \addlinespace[3pt]
         Inyección CSV (\texttt{CWE-1236}) & Neutralización de celdas con prefijo peligroso (\texttt{=}, \texttt{+}, \texttt{-}, \texttt{@}, tabulador) al exportar informes CSV en \texttt{InformeService}. \\
-        Cifrado, CORS y secretos & TLS 8443 (\texttt{PKCS\#12}), CORS parametrizado sin comodín inseguro \texttt{*}, exclusiones estrictas en \texttt{.gitignore} y vigilancia automática en \nolinkurl{repo-hygiene.yml}. \\
+        \addlinespace[3pt]
+        Cifrado, CORS y secretos & TLS 8443 (\texttt{PKCS\#12}), CORS parametrizado sin comodín inseguro \texttt{*}, exclusiones estrictas en \nolinkurl{.gitignore} y vigilancia automática en \nolinkurl{repo-hygiene.yml}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -552,32 +598,43 @@ La especificación funcional de \nolinkurl{docs/architecture/use-cases-and-flows
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Resumen de Casos de Uso (CU-01 a CU-09) y actores autorizados}
     \label{tab:casos-uso}
-    \begin{tabularx}{\textwidth}{l p{3.6cm} X}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.36\hsize\raggedright\arraybackslash}X >{\hsize=0.78\hsize\raggedright\arraybackslash}X >{\hsize=1.86\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Código} & \textbf{Actores} & \textbf{Caso de uso y comportamiento principal / errores controlados} \\
         \midrule
         \texttt{CU-01} & \texttt{ADMIN}, \texttt{ANALYST}, \texttt{VIEWER} & Autenticación contra \nolinkurl{/auth/login} (BCrypt coste 12) y aplicación de matriz RBAC (\texttt{400}/\texttt{401}/\texttt{403}). \\
+        \addlinespace[3pt]
         \texttt{CU-02} & Todos autenticados & Consulta de listados, detalles de activos, catálogos y alertas DORA (\nolinkurl{/contratos/alertas-dora}). \\
+        \addlinespace[3pt]
         \texttt{CU-03} & \texttt{ADMIN} & Alta, edición y baja lógica (\texttt{204}) de proveedores TIC, contratos SLA y altas/bajas de activos (\texttt{400}/\texttt{404}/\texttt{409}). \\
+        \addlinespace[3pt]
         \texttt{CU-04} & \texttt{ADMIN}, \texttt{ANALYST} & Actualización de activos (IP literal) y alta de vulnerabilidades CVSS v3.1/v4.0 en catálogo (\texttt{ADMIN}). \\
-        \texttt{CU-05} & \texttt{ADMIN}, \texttt{importacionExecutor} & Importación masiva JSON \emph{multipart} (\texttt{202}), \texttt{upsert} transaccional y \emph{rollback} atómico ante error (\texttt{FALLIDO}). \\
+        \addlinespace[3pt]
+        \texttt{CU-05} & \texttt{ADMIN}, \texttt{\seqsplit{importacionExecutor}} & Importación masiva JSON \emph{multipart} (\texttt{202}), \texttt{upsert} transaccional y \emph{rollback} atómico ante error (\texttt{FALLIDO}). \\
+        \addlinespace[3pt]
         \texttt{CU-06} & \texttt{ADMIN}, \texttt{ANALYST} & Alta de hallazgos (par único activo--vulnerabilidad), transiciones de estado y plan de remediación. \\
+        \addlinespace[3pt]
         \texttt{CU-07} & \texttt{ADMIN}, \texttt{ANALYST} & Registro de comentarios técnicos y subida de evidencias con firma \texttt{SHA-256} y anti-\emph{Path Traversal}. \\
+        \addlinespace[3pt]
         \texttt{CU-08} & \texttt{ADMIN}, \texttt{ANALYST} & Doble verificación cruzada de remediación (\texttt{verificado = true} + cierre atómico a \texttt{RESUELTO}, bloqueo \texttt{409} si autoverifica). \\
+        \addlinespace[3pt]
         \texttt{CU-09} & Todos + \texttt{Hilo-Despachador} & Solicitud (\texttt{ADMIN}/\texttt{ANALYST} $\rightarrow$ \texttt{202}/\texttt{429}), consulta, suscripción SSE (\texttt{informe-listo}) y descarga PDF/CSV. \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-\evidenciafigura{diagrama_casos_de_uso.png}{diagrama-casos-de-uso.png (exportado desde docs/architecture/diagrams/diagrama-casos-de-uso.svg)}{Diagrama general de Casos de Uso de VulnFollowUp (CU-01 a CU-09) y actores RBAC/asíncronos.}{fig:casos-uso}
+\evidenciafigura{diagrama_casos_de_uso.png}{diagrama\_casos\_de\_uso.png (exportado desde docs/architecture/diagrams/diagrama-casos-de-uso.svg)}{Diagrama general de Casos de Uso de VulnFollowUp (CU-01 a CU-09) y actores RBAC/asíncronos.}{fig:casos-uso}
 
-\evidenciafigura{flujo_importacion_json.png}{flujo-importacion-json.png (exportado desde docs/architecture/diagrams/flujo-importacion-json.svg)}{Flujo de Importación Masiva JSON Transaccional con validación RFC 8259 y rollback completo.}{fig:flujo-importacion}
+\evidenciafigura{flujo_importacion_json.png}{flujo\_importacion\_json.png (exportado desde docs/architecture/diagrams/flujo-importacion-json.svg)}{Flujo de Importación Masiva JSON Transaccional con validación RFC 8259 y rollback completo.}{fig:flujo-importacion}
 
-\evidenciafigura{flujo_hallazgos_remediacion.png}{flujo-hallazgos-remediacion.png (exportado desde docs/architecture/diagrams/flujo-hallazgos-remediacion.svg)}{Flujo de ciclo de vida de vulnerabilidades, hallazgos, CVSS y remediación con doble verificación cruzada.}{fig:flujo-remediacion}
+\evidenciafigura{flujo_hallazgos_remediacion.png}{flujo\_hallazgos\_remediacion.png (exportado desde docs/architecture/diagrams/flujo-hallazgos-remediacion.svg)}{Flujo de ciclo de vida de vulnerabilidades, hallazgos, CVSS y remediación con doble verificación cruzada.}{fig:flujo-remediacion}
 
-\evidenciafigura{secuencia_informes_concurrentes.png}{secuencia-informes-concurrentes.png (exportado desde docs/architecture/diagrams/secuencia-informes-concurrentes.svg)}{Secuencia concurrente de generación de informes ejecutivos PDF/CSV (\texttt{ArrayBlockingQueue(5)}, \texttt{CallerRunsPolicy} y notificaciones SSE).}{fig:secuencia-informes}
+\evidenciafigura{secuencia_informes_concurrentes.png}{secuencia\_informes\_concurrentes.png (exportado desde docs/architecture/diagrams/secuencia-informes-concurrentes.svg)}{Secuencia concurrente de generación de informes ejecutivos PDF/CSV (\texttt{ArrayBlockingQueue(5)}, \texttt{CallerRunsPolicy} y notificaciones SSE).}{fig:secuencia-informes}
 
 \FloatBarrier
 
@@ -590,15 +647,20 @@ El flujo de versiones (\texttt{CONTRIBUTING.md}) emplea las ramas permanentes \t
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Alineación de aportaciones y Pull Requests integradas hasta el Hito 60--70 \%}
     \label{tab:reparto-prs}
-    \begin{tabularx}{\textwidth}{l p{3.0cm} X}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.58\hsize\raggedright\arraybackslash}X >{\hsize=0.76\hsize\raggedright\arraybackslash}X >{\hsize=1.66\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Integrante} & \textbf{Ramas / PRs} & \textbf{Entregables integrados en \texttt{desarrollo} y en curso en rama personal} \\
         \midrule
-        \textbf{Ivanna} & \texttt{trabajo/ivanna}, \texttt{refactor/datasource-bean} (\texttt{PR \#1, \#3, \#7, \#8, \#9, \#12, \#14}) & Arranque del repo, Docker Compose, CI y \texttt{CODEOWNERS}; migraciones \texttt{V001}--\texttt{V004}; Maven Java 25 + HikariCP + \texttt{UsuarioDao}; primera capa BCrypt/RBAC; \texttt{DbProperties}/\texttt{DataSourceConfig}; ingesta JSON con rollback; bootstrap XML/XSD anti-XXE, TLS 8443, RBAC \emph{stateless}, motor concurrente PDF/CSV con SSE y pruebas JUnit. \\
-        \textbf{Mateo García} & \texttt{trabajo/mateo}, \texttt{feature/database-seeding-cu1} (\texttt{PR \#2, \#4, \#6, \#10, \#13}) & Semillas sintéticas \texttt{S001}--\texttt{S004} y limpieza Docker; módulos JDBC de activos, proveedores, vulnerabilidades, hallazgos, remediaciones, comentarios, evidencias \texttt{SHA-256} y contratos DORA; DTOs \texttt{record} Java 25 y tests; cliente \nolinkurl{desktop-client/} en Angular 22 + Ionic 9; JavaDoc 100 \% del backend, diagramas vectoriales \texttt{.svg} y coordinación ASIR. \\
-        \textbf{Sergio} & \texttt{trabajo/sergio} (\texttt{PR \#5} e integraciones doc.) & Especificación JSON (\nolinkurl{docs/api/json-import-format.md}), modelo documental de roles (\nolinkurl{user-role-model.md}), plan de pruebas manuales HTTPS 8443 (\nolinkurl{test-plan-core.md}), datasets sintéticos \texttt{data/} y documentación transversal (\nolinkurl{docs/sge/}, \texttt{digitalizacion/}, \texttt{sostenibilidad/}). \\
+        \textbf{Ivanna Simosa Subero} & \nolinkurl{trabajo/ivanna}, \nolinkurl{refactor/datasource-bean} (\texttt{PR \#1, \#3, \#7, \#8, \#9, \#12, \#14}) & Arranque del repo, Docker Compose, CI y \texttt{CODEOWNERS}; migraciones \texttt{V001}--\texttt{V004}; Maven Java 25 + HikariCP + \texttt{UsuarioDao}; primera capa BCrypt/RBAC; \texttt{DbProperties}/\texttt{DataSourceConfig}; ingesta JSON con rollback; bootstrap XML/XSD anti-XXE, TLS 8443, RBAC \emph{stateless}, motor concurrente PDF/CSV con SSE y pruebas JUnit. \\
+        \addlinespace[3pt]
+        \textbf{Mateo García Carrasco} & \nolinkurl{trabajo/mateo}, \nolinkurl{feature/database-seeding-cu1} (\texttt{PR \#2, \#4, \#6, \#10, \#13}) & Semillas sintéticas \texttt{S001}--\texttt{S004} y limpieza Docker; módulos JDBC de activos, proveedores, vulnerabilidades, hallazgos, remediaciones, comentarios, evidencias \texttt{SHA-256} y contratos DORA; DTOs \texttt{record} Java 25 y tests; cliente \nolinkurl{desktop-client/} en Angular 22 + Ionic 9; JavaDoc 100 \% del backend, diagramas vectoriales \texttt{.svg} y coordinación ASIR. \\
+        \addlinespace[3pt]
+        \textbf{Sergio Barahona Martín} & \nolinkurl{trabajo/sergio} (\texttt{PR \#5} e integraciones doc.) & Especificación JSON (\nolinkurl{docs/api/json-import-format.md}), modelo documental de roles (\nolinkurl{user-role-model.md}), plan de pruebas manuales HTTPS 8443 (\nolinkurl{test-plan-core.md}), datasets sintéticos \texttt{data/} y documentación transversal (\nolinkurl{docs/sge/}, \texttt{digitalizacion/}, \texttt{sostenibilidad/}). \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -612,23 +674,37 @@ La Tabla~\ref{tab:controladores-api} inventaría los \textbf{12 controladores RE
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Inventario de controladores de la API REST v1 sobre HTTPS (8443)}
     \label{tab:controladores-api}
-    \begin{tabularx}{\textwidth}{l p{3.5cm} X}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.86\hsize\raggedright\arraybackslash}X >{\hsize=0.62\hsize\raggedright\arraybackslash}X >{\hsize=1.52\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Controlador} & \textbf{Ruta base (\texttt{/api/v1})} & \textbf{Responsabilidad funcional y nivel RBAC} \\
         \midrule
         \texttt{HealthController} & \nolinkurl{/health} & Estado de BD vía \texttt{DataSource} (\texttt{UP}/\texttt{DEGRADED}), acceso público. \\
-        \texttt{AuthController} & \nolinkurl{/auth} & Autenticación \texttt{POST /login} devolviendo \texttt{UsuarioResponseDto} sin hash. \\
+        \addlinespace[2pt]
+        \texttt{AuthController} & \nolinkurl{/auth} & Autenticación \texttt{POST /login} devolviendo \texttt{\seqsplit{UsuarioResponseDto}} sin hash. \\
+        \addlinespace[2pt]
         \texttt{ActivoController} & \nolinkurl{/activos} & CRUD de activos, baja lógica (\texttt{ADMIN}) y edición (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
         \texttt{ProveedorController} & \nolinkurl{/proveedores} & Catálogo de proveedores TIC y criticidad (\texttt{ADMIN} en escritura). \\
+        \addlinespace[2pt]
         \texttt{ContratoController} & \nolinkurl{/contratos} & Contratos SLA y cálculo DORA \nolinkurl{/alertas-dora} (\texttt{ADMIN} en escritura). \\
-        \texttt{VulnerabilidadController} & \nolinkurl{/vulnerabilidades} & Catálogo CVE/CVSS v3.1 y v4.0 (\texttt{ADMIN} en alta, lectura todos). \\
+        \addlinespace[2pt]
+        \texttt{\seqsplit{VulnerabilidadController}} & \nolinkurl{/vulnerabilidades} & Catálogo CVE/CVSS v3.1 y v4.0 (\texttt{ADMIN} en alta, lectura todos). \\
+        \addlinespace[2pt]
         \texttt{HallazgoController} & \nolinkurl{/hallazgos} & Vinculación activo--vulnerabilidad y transiciones de estado (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
         \texttt{RemediacionController} & \nolinkurl{/remediaciones} & Plan de remediación y doble verificación cruzada (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
         \texttt{ComentarioController} & \nolinkurl{/comentarios} & Bitácora técnica asociada a hallazgos (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
         \texttt{EvidenciaController} & \nolinkurl{/evidencias} & Registro JSON y subida \emph{multipart} con \texttt{SHA-256} (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[2pt]
         \texttt{ImportacionController} & \nolinkurl{/importaciones} & Carga JSON masiva \emph{multipart} asíncrona (\texttt{ADMIN}) y consulta por lote. \\
+        \addlinespace[2pt]
         \texttt{InformeController} & \nolinkurl{/informes} & Solicitud (\texttt{ADMIN}/\texttt{ANALYST}), métricas, stream SSE y descarga PDF/CSV. \\
         \bottomrule
     \end{tabularx}
@@ -665,17 +741,24 @@ Las pruebas unitarias, de seguridad web y de integración real en PostgreSQL sum
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Suites JUnit 5 implementadas en backend/ (19 escenarios en total)}
     \label{tab:suites-junit}
-    \begin{tabularx}{\textwidth}{p{4.8cm} c X p{2.8cm}}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=1.12\hsize\raggedright\arraybackslash}X >{\hsize=0.30\hsize\centering\arraybackslash}X >{\hsize=1.76\hsize\raggedright\arraybackslash}X >{\hsize=0.82\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Suite de pruebas} & \textbf{Tests} & \textbf{Reglas y componentes verificados} & \textbf{Resultado real} \\
         \midrule
-        \texttt{SecurityRbacMockMvcTest} & 6 & Matriz RBAC (\texttt{VIEWER}/\texttt{ANALYST}/\texttt{ADMIN}), \texttt{401}, \texttt{403}, \texttt{denyAll} y CORS (\texttt{@WebMvcTest} + MockMvc). & 6/6 en verde \\
-        \texttt{RemediacionYEvidenciaServiceTest} & 5 & Doble verificación cruzada, bloqueo autoverificación, rollback ante estado inválido y \texttt{SHA-256} / anti-Path-Traversal (Mockito). & 5/5 en verde \\
-        \texttt{InformeServiceConcurrencyTest} & 3 & Saturación determinista con \texttt{CountDownLatch}, cola \texttt{ArrayBlockingQueue(5)}, \texttt{429}, contadores atómicos, PDF/CSV y anti-CSV Injection. & 3/3 en verde \\
-        \texttt{TransaccionRollbackJdbcTest} & 2 & Rollback atómico real en PostgreSQL (via \texttt{PostgresTestSupport} y \texttt{Assumptions}) en lotes JSON e importación. & 2/2 en verde (Docker activo) \\
-        \texttt{ContratoActivoProveedorIntegrationTest} & 3 & Integración DAO/Servicio real frente a PostgreSQL 16.8: proveedores, contratos DORA, activos e IP nativa \texttt{INET}. & 3/3 en verde (Docker activo) \\
+        \texttt{\seqsplit{SecurityRbacMockMvcTest}} & 6 & Matriz RBAC (\texttt{VIEWER}/\texttt{ANALYST}/\texttt{ADMIN}), \texttt{401}, \texttt{403}, \texttt{denyAll} y CORS (\texttt{@WebMvcTest} + MockMvc). & 6/6 en verde \\
+        \addlinespace[3pt]
+        \texttt{\seqsplit{RemediacionYEvidenciaServiceTest}} & 5 & Doble verificación cruzada, bloqueo autoverificación, rollback ante estado inválido y \texttt{SHA-256} / anti-Path-Traversal (Mockito). & 5/5 en verde \\
+        \addlinespace[3pt]
+        \texttt{\seqsplit{InformeServiceConcurrencyTest}} & 3 & Saturación determinista con \texttt{\seqsplit{CountDownLatch}}, cola \texttt{\seqsplit{ArrayBlockingQueue}}(5), \texttt{429}, contadores atómicos, PDF/CSV y anti-CSV Injection. & 3/3 en verde \\
+        \addlinespace[3pt]
+        \texttt{\seqsplit{TransaccionRollbackJdbcTest}} & 2 & Rollback atómico real en PostgreSQL (via \texttt{\seqsplit{PostgresTestSupport}} y \texttt{Assumptions}) en lotes JSON e importación. & 2/2 en verde (Docker activo) \\
+        \addlinespace[3pt]
+        \texttt{\seqsplit{ContratoActivoProveedorIntegrationTest}} & 3 & Integración DAO/Servicio real frente a PostgreSQL 16.8: proveedores, contratos DORA, activos e IP nativa \texttt{INET}. & 3/3 en verde (Docker activo) \\
         \midrule
         \textbf{Total batería (\texttt{mvn clean test})} & \textbf{19} & Ejecución íntegra con PostgreSQL en Docker levantado y sembrado. & \textbf{19/19 (\porconfirmar{Tiempo s})} \\
         \bottomrule
@@ -696,7 +779,7 @@ Las pruebas unitarias, de seguridad web y de integración real en PostgreSQL sum
 Implementado con \textbf{Angular 22.1.8} (\emph{standalone components} + \emph{signals}), \textbf{Ionic 9.0.15}, \textbf{TypeScript 6.0.0} y \textbf{RxJS 7.8.2}, el cliente \nolinkurl{desktop-client/} se comunica exclusivamente con \texttt{https://localhost:8443/api/v1} (\texttt{ADR-001}) y verifica estrictamente tipos (\texttt{npm run typecheck}) y empaquetado de producción (\texttt{npm run build}):
 
 \begin{itemize}
-    \item \textbf{Autenticación e interceptor (\texttt{core/}):} \texttt{AuthService} autentica contra \nolinkurl{POST /api/v1/auth/login}, guarda perfil y cabecera HTTP Basic UTF-8 en \texttt{sessionStorage} (efímero por pestaña) y expone señales reactivas alineadas con \texttt{SecurityConfig}; \texttt{authInterceptor} adjunta \texttt{Authorization} y cierra sesión ante \texttt{401}; \texttt{authGuard}, \texttt{guestGuard} y \texttt{roleGuard} gobiernan las transiciones de ruta.
+    \item \textbf{Autenticación e interceptor (\texttt{core/}):} \texttt{AuthService} autentica contra \texttt{POST} \nolinkurl{/api/v1/auth/login}, guarda perfil y cabecera HTTP Basic UTF-8 en \texttt{sessionStorage} (efímero por pestaña) y expone señales reactivas alineadas con \texttt{SecurityConfig}; \texttt{authInterceptor} adjunta \texttt{Authorization} y cierra sesión ante \texttt{401}; \texttt{authGuard}, \texttt{guestGuard} y \texttt{roleGuard} gobiernan las transiciones de ruta.
     \item \textbf{Navegación y control visual por rol (\texttt{MainLayoutComponent}):} \texttt{ion-split-pane} responsivo con menú lateral corporativo, insignia de rol en cabecera y visibilidad condicionada (\texttt{ADMIN} visualiza \emph{Importación JSON} y \emph{Usuarios y Roles}; las pantallas en diseño aparecen señalizadas como \emph{Próx.}).
     \item \textbf{Pantalla de acceso (\texttt{LoginPage}) e Inventario (\texttt{ActivosPage}):} \texttt{LoginPage} incorpora validación reactiva y aviso específico de error TLS \texttt{0} para aceptar el certificado autofirmado local en \nolinkurl{https://localhost:8443/api/v1/health}. \texttt{ActivosPage} ofrece 4 tarjetas KPI computadas, filtrado combinado (criticidad en servidor, buscador textual e inactivos), modal reactivo de alta/edición con validación IPv4/IPv6 (\texttt{validadorDireccionIp}) y carga paralela \texttt{forkJoin} garantizando coherencia Proveedor TIC $\leftrightarrow$ Contrato SLA (\texttt{V002}), baja lógica con confirmación (\texttt{204}) y botones adaptados a \texttt{ADMIN}, \texttt{ANALYST} y \texttt{VIEWER}.
     \item \textbf{Modelos y servicios listos:} el cliente dispone ya de las \textbf{11 interfaces TypeScript} alineadas con los \texttt{record} DTO del backend y los \textbf{11 servicios HTTP}, incluyendo cargas \texttt{multipart/form-data} (\texttt{ImportacionesService}, \texttt{EvidenciasService}), streaming autenticado \textbf{SSE} (\texttt{InformesService.suscribirEventos()} con \texttt{fetch} y \texttt{EventSource}) y descarga binaria \texttt{Blob} PDF/CSV.
@@ -722,17 +805,24 @@ La Tabla~\ref{tab:modulos-transversales} resume el estado de avance y la documen
 \begin{table}[htbp]
     \centering
     \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
     \caption{Avance de los módulos transversales vinculados a VulnFollowUp}
     \label{tab:modulos-transversales}
-    \begin{tabularx}{\textwidth}{p{3.4cm} p{3.0cm} X}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.72\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\raggedright\arraybackslash}X >{\hsize=1.56\hsize\raggedright\arraybackslash}X}
         \toprule
         \textbf{Módulo transversal} & \textbf{Ubicación en repo} & \textbf{Estado en el corte 60--70 \% y aportación al proyecto} \\
         \midrule
-        Sistemas de Gestión Empresarial (SGE) & \nolinkurl{docs/sge/README.md} & Entregable redactado e integrado por Sergio: conexión del inventario de activos con proveedores TIC, criticidad empresarial, contratos SLA y alertas DORA (\nolinkurl{/contratos/alertas-dora}). \\
+        Sistemas de Gestión Empresarial (SGE) & \nolinkurl{docs/sge/README.md} & Entregable redactado e integrado por Sergio Barahona Martín: conexión del inventario de activos con proveedores TIC, criticidad empresarial, contratos SLA y alertas DORA (\nolinkurl{/contratos/alertas-dora}). \\
+        \addlinespace[3pt]
         Digitalización Aplicada & \nolinkurl{docs/digitalizacion/README.md} & Documentado e integrado: justificación de la digitalización y automatización de vulnerabilidades, evidencias SHA-256 y trazabilidad frente a hojas de cálculo manuales. \\
+        \addlinespace[3pt]
         Sostenibilidad Aplicada & \nolinkurl{docs/sostenibilidad/README.md} & Documentado e integrado: eficiencia del código Java 25, contención de recursos con colas acotadas y Docker, y extensión de la vida útil segura de activos TIC mediante remediación temprana. \\
-        Inglés Profesional y Ampliación de Inglés & \nolinkurl{docs/english/README.md} y \texttt{README.md} & \texttt{README.md} técnico completo en inglés y espacio \nolinkurl{docs/english/} preparado; glosario CVSS/DORA y guion de presentación planificados para cierre. \\
-        Itinerario Personal para la Empleabilidad II (IPE II) & \nolinkurl{docs/ipe/README.md} & Espacio preparado en \texttt{docs/ipe/}; desarrollo del análisis de perfiles de ciberseguridad/desarrollo, prevención TIC y trabajo en equipo asignado en fase final. \\
+        \addlinespace[3pt]
+        Inglés Profesional y Ampliación de Inglés & \nolinkurl{docs/english/README.md} y \nolinkurl{README.md} & \nolinkurl{README.md} técnico completo en inglés y espacio \nolinkurl{docs/english/} preparado; glosario CVSS/DORA y guion de presentación planificados para cierre. \\
+        \addlinespace[3pt]
+        Itinerario Personal para la Empleabilidad II (IPE II) & \nolinkurl{docs/ipe/README.md} & Espacio preparado en \nolinkurl{docs/ipe/}; desarrollo del análisis de perfiles de ciberseguridad/desarrollo, prevención TIC y trabajo en equipo asignado en fase final. \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -750,7 +840,7 @@ En cumplimiento estricto de las normas acordadas en \nolinkurl{docs/planning/ai-
 \FloatBarrier
 
 % ------------------------------------------------------------------------------
-% 8. CONCLUSIONES Y TRABAJO FUTURO (FASE 70–100 %)
+% 8. CONCLUSIONES Y TRABAJO FUTURO (FASE 70--100 %)
 % ------------------------------------------------------------------------------
 \section{Conclusiones y Trabajo Futuro (Fase 70--100 \%)}
 
@@ -772,7 +862,7 @@ Para culminar el proyecto en el tramo final (70--100 \%) se planifican las sigui
 \begin{itemize}
     \item \textbf{Cierre de interfaces UI/UX y cliente web (\nolinkurl{desktop-client/}):} congelar los bocetos de Figma con respaldo estático en \nolinkurl{docs/ui/}, actualizar \texttt{README.md} con el estado actual y completar las vistas conectadas restantes aprovechando los 11 servicios Angular ya desarrollados (Hallazgos, Vulnerabilidades CVSS, Proveedores TIC, Contratos DORA, Importación JSON e Informes/SSE).
     \item \textbf{Cliente móvil Android (\texttt{ADR-005}) y procesos complementarios:} cerrar con PMDM la estrategia de \nolinkurl{android-app/} y valorar la ampliación de historial persistente de informes y auditoría estructurada si el alcance final lo requiere.
-    \item \textbf{Despliegue conjunto con 2º ASIR y pruebas E2E:} completar el Despliegue 2 con ASIR utilizando la red VPN \textbf{Tailscale}, ejecutando la colección Postman y la aplicación cliente completa contra el servidor desplegado.
+    \item \textbf{Despliegue conjunto con 2º ASIR y pruebas E2E:} completar el Despliegue 2 con el Grupo 1 de 2º ASIR (canal Slack \texttt{\#grupo-3}) utilizando la red VPN \textbf{Tailscale} hacia \texttt{vulnserver} (\nolinkurl{100.75.19.101}, tras validar la demo preliminar del 09-12-2026), ejecutando la colección Postman y la aplicación cliente completa contra el servidor desplegado.
     \item \textbf{CI ampliado y promoción controlada a \texttt{main}:} incorporar ejecución automatizada de compilación/pruebas Maven en GitHub Actions, completar \nolinkurl{docs/ipe/} y \nolinkurl{docs/english/} y realizar el \emph{Pull Request} final desde \texttt{desarrollo} hacia \texttt{main} con etiquetado de versión estable \texttt{v1.0.0}.
 \end{itemize}
 
