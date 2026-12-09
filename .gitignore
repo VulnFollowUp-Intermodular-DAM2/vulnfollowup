@@ -151,4 +151,5 @@ keystore/*.p12
 keystore/*.jks
 
 # Entornos locales de Postman con credenciales rellenadas
+backend/tests/*.local.postman_environment.json
 docs/testing/postman/*.local.postman_environment.json

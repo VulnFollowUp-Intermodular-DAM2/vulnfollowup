@@ -4,7 +4,7 @@
 # ==============================================================================
 # Uso:      .\scripts\run-postman-tests.ps1  (desde la raíz del repositorio)
 # Qué hace: Comprueba que la API esté activa en https://127.0.0.1:8443/api/v1/health
-#           y ejecuta la colección completa de docs/testing/postman/ con Newman.
+#           y ejecuta la colección completa de backend/tests/ con Newman.
 # ==============================================================================
 
 [CmdletBinding()]
@@ -17,9 +17,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$collectionPath = "docs\testing\postman\VulnFollowUp.postman_collection.json"
-$localEnvPath = "docs\testing\postman\VulnFollowUp-Local.local.postman_environment.json"
-$templateEnvPath = "docs\testing\postman\VulnFollowUp-Local.postman_environment.example.json"
+$collectionPath = "backend\tests\VulnFollowUp.postman_collection.json"
+$localEnvPath = "backend\tests\VulnFollowUp-Local.local.postman_environment.json"
+$templateEnvPath = "backend\tests\VulnFollowUp-Local.postman_environment.example.json"
 
 if (-not (Test-Path $collectionPath)) {
     Write-Error "No se encuentra $collectionPath. Ejecuta este script desde la raíz del repositorio."
@@ -31,7 +31,7 @@ if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
-# 1. Verificar que el backend responde antes de lanzar las 52 pruebas
+# 1. Verificar que el backend responde antes de lanzar las 53 pruebas
 Write-Host "Comprobando disponibilidad de $BaseUrl/health..." -ForegroundColor Cyan
 $healthCode = & curl.exe -k -s -o NUL -w "%{http_code}" "$BaseUrl/health"
 if ($healthCode -ne "200") {

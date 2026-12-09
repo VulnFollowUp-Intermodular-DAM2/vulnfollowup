@@ -173,6 +173,61 @@
           ]
         },
         {
+          "name": "POST Login Válido - VIEWER",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{viewerEmail}}\",\n  \"password\": \"{{viewerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Rol VIEWER, activo y sin hash de contraseña', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.rol).to.eql('VIEWER');",
+                  "    pm.expect(json.activo).to.eql(true);",
+                  "    pm.expect(json).to.not.have.property('passwordHash');",
+                  "    pm.expect(json).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "POST Login Contraseña Errónea -> 401 (CP-AUTH-02)",
           "request": {
             "method": "POST",
@@ -2333,7 +2388,7 @@
                 {
                   "key": "archivo",
                   "type": "file",
-                  "src": "docs/testing/postman/sample-evidence.txt"
+                  "src": "backend/tests/sample-evidence.txt"
                 },
                 {
                   "key": "hallazgoId",
