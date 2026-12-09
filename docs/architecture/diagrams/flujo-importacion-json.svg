@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 953.6934166666666 2614.472" width="953.6934166666666" height="2614.472" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="I" data-to="R" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="339.6257499999999,76.9 339.6257499999999,124.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="R" data-to="E403" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="317.02508333333327,237.90333333333334 317.02508333333327,707.435 177.312,707.435 177.31199999999998,787.7349999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="R" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Si" points="362.22641666666664,237.9033333333333 362.22641666666664,272.504 501.93949999999995,272.504 501.93949999999995,352.804" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="F" data-to="E400" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="448.83433333333335,618.3298333333333 448.83433333333335,792.3349999999999 363.03925,792.3349999999999 363.03925,872.6349999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="F" data-to="U" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Si" points="555.0446666666667,618.3298333333332 555.0446666666667,707.435 640.83975,707.435 640.83975,787.7349999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="U" data-to="L" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="640.83975,824.6349999999999 640.83975,872.6349999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="L" data-to="Q" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="640.83975,909.5349999999999 640.8397499999999,957.5349999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Q" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="640.8397499999999,994.4349999999998 640.83975,1042.435" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="640.83975,1079.3349999999998 640.83975,1127.3349999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B" data-to="V" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="612.1120833333333,1164.235 612.1120833333333,1200.235 517.9861666666666,1200.235 517.9861666666666,1212.2350000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="V" data-to="RB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="449.4435,1554.948333333333 449.4435,2202.5719999999997 428.7949166666666,2202.5719999999997 428.7949166666666,2270.872 437.74325,2270.872 437.74325,2282.872" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="V" data-to="UP" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Si" points="586.5288333333333,1554.948333333333 586.5288333333333,1659.4909999999998 607.1774166666667,1659.4909999999998 607.1774166666667,1739.7909999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="UP" data-to="OK" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="607.1774166666667,1776.6909999999998 607.1774166666667,1824.6909999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="OK" data-to="RB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="581.48925,1953.1318333333331 581.48925,2202.5719999999997 544.9175833333333,2202.5719999999997 544.9175833333333,2270.872 499.39758333333333,2270.872 499.39758333333333,2282.872" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="OK" data-to="M" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Si" points="632.8655833333332,1953.1318333333331 632.8655833333332,2014.82 673.5967499999999,2014.82 673.5967499999999,2083.12 723.27625,2083.12 723.27625,2121.1786666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="M" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Si" points="775.3935833333333,2121.1786666666667 775.3935833333333,2083.12 784.3419166666665,2083.12 784.3419166666665,1200.235 669.5674166666666,1200.235 669.5674166666666,1164.235" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="M" data-to="CM" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="749.3349166666667,2251.4719999999998 749.3349166666667,2367.772" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CM" data-to="FIN1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="749.3349166666667,2404.672 749.3349166666667,2452.672" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RB" data-to="FIN2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="468.5704166666667,2319.772 468.5704166666667,2367.772" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FIN1" data-to="END" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="749.3349166666666,2489.572 749.3349166666666,2513.572 608.9526666666666,2513.572 608.9526666666666,2537.572" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FIN2" data-to="END" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="468.5704166666667,2404.672 468.5704166666667,2513.572 608.9526666666666,2513.572 608.9526666666666,2537.572" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="R" data-to="E403" data-label="No">
+  <rect x="161.812" y="714.435" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="177.17100000000002" y="729.5849999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="R" data-to="F" data-label="Si">
+  <rect x="487.93949999999995" y="279.504" width="27.154000000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="501.51649999999995" y="294.654" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Si</text>
+</g>
+<g class="edge-label" data-from="F" data-to="E400" data-label="No">
+  <rect x="347.53925" y="799.3349999999999" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="362.89824999999996" y="814.4849999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="F" data-to="U" data-label="Si">
+  <rect x="626.83975" y="714.435" width="27.154000000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="640.41675" y="729.5849999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Si</text>
+</g>
+<g class="edge-label" data-from="V" data-to="RB" data-label="No">
+  <rect x="413.2949166666666" y="2209.5719999999997" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="428.6539166666666" y="2224.7219999999998" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="V" data-to="UP" data-label="Si">
+  <rect x="593.1774166666667" y="1666.4909999999998" width="27.154000000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="606.7544166666667" y="1681.6409999999998" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Si</text>
+</g>
+<g class="edge-label" data-from="OK" data-to="RB" data-label="No">
+  <rect x="529.4175833333333" y="2209.5719999999997" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="544.7765833333333" y="2224.7219999999998" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="OK" data-to="M" data-label="Si">
+  <rect x="659.5967499999999" y="2021.82" width="27.154000000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="673.1737499999999" y="2036.97" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Si</text>
+</g>
+<g class="edge-label" data-from="M" data-to="B" data-label="Si">
+  <rect x="770.3419166666665" y="2021.82" width="27.154000000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="783.9189166666665" y="2036.97" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Si</text>
+</g>
+<g class="edge-label" data-from="M" data-to="CM" data-label="No">
+  <rect x="733.8349166666667" y="2294.4719999999998" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="749.1939166666667" y="2309.622" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="node" data-id="I" data-label="Inicio: POST /api/v1/importaciones/vulnerabilidades" data-shape="stadium">
+  <rect x="168.96875" y="40" width="341.3139999999999" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="339.6257499999999" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Inicio: POST /api/v1/importaciones/vulnerabilidades</text>
+</g>
+<g class="node" data-id="R" data-label="Rol ADMIN?" data-shape="diamond">
+  <polygon points="339.6257499999999,124.9 407.42774999999995,192.702 339.6257499999999,260.504 271.8237499999999,192.702" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="339.6257499999999" y="192.702" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Rol ADMIN?</text>
+</g>
+<g class="node" data-id="E403" data-label="HTTP 403 Forbidden / 401 Unauthorized" data-shape="rectangle">
+  <rect x="40" y="787.7349999999999" width="274.62399999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="177.31199999999998" y="806.185" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">HTTP 403 Forbidden / 401 Unauthorized</text>
+</g>
+<g class="node" data-id="F" data-label="Archivo no vacio y JSON RFC 8259 valido?" data-shape="diamond">
+  <polygon points="501.93949999999995,352.80400000000003 661.2549999999999,512.1195 501.93949999999995,671.435 342.62399999999997,512.1195" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="501.93949999999995" y="512.1195" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Archivo no vacio y JSON RFC 8259 valido?</text>
+</g>
+<g class="node" data-id="E400" data-label="HTTP 400 Bad Request" data-shape="rectangle">
+  <rect x="273.52175" y="872.6349999999999" width="179.03499999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="363.03925" y="891.0849999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">HTTP 400 Bad Request</text>
+</g>
+<g class="node" data-id="U" data-label="SecurityContextHelper resuelve ejecutado_por" data-shape="rectangle">
+  <rect x="480.55674999999997" y="787.7349999999999" width="320.5659999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="640.8397499999999" y="806.185" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">SecurityContextHelper resuelve ejecutado_por</text>
+</g>
+<g class="node" data-id="L" data-label="ImportacionLoteDao.crear(): EN_PROCESO" data-shape="rectangle">
+  <rect x="492.04224999999997" y="872.6349999999999" width="297.59499999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="640.83975" y="891.0849999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">ImportacionLoteDao.crear(): EN_PROCESO</text>
+</g>
+<g class="node" data-id="Q" data-label="Delegar a importacionExecutor y responder HTTP 202" data-shape="rectangle">
+  <rect x="459.8087499999999" y="957.5349999999999" width="362.06199999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="640.8397499999999" y="975.9849999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Delegar a importacionExecutor y responder HTTP 202</text>
+</g>
+<g class="node" data-id="C" data-label="Abrir Connection HikariCP: setAutoCommit(false)" data-shape="rectangle">
+  <rect x="479.44525" y="1042.435" width="322.7889999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="640.8397499999999" y="1060.885" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Abrir Connection HikariCP: setAutoCommit(false)</text>
+</g>
+<g class="node" data-id="B" data-label="Iterar registro i de 1 a N" data-shape="rectangle">
+  <rect x="554.65675" y="1127.3349999999998" width="172.366" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="640.83975" y="1145.7849999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Iterar registro i de 1 a N</text>
+</g>
+<g class="node" data-id="V" data-label="Validos CVE, CVSS 3.1/4.0, vector, puntuacion y severidad?" data-shape="diamond">
+  <polygon points="517.9861666666667,1212.235 723.6141666666666,1417.8629999999998 517.9861666666667,1623.4909999999998 312.35816666666676,1417.8629999999998" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="517.9861666666667" y="1417.8629999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Validos CVE, CVSS 3.1/4.0, vector, puntuacion y severidad?</text>
+</g>
+<g class="node" data-id="RB" data-label="conn.rollback() completo" data-shape="rectangle">
+  <rect x="376.0889166666667" y="2282.872" width="184.96299999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="468.5704166666667" y="2301.3219999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">conn.rollback() completo</text>
+</g>
+<g class="node" data-id="UP" data-label="VulnerabilidadDao.upsert(entidad, conn)" data-shape="rectangle">
+  <rect x="468.0129166666666" y="1739.7909999999997" width="278.32899999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="607.1774166666667" y="1758.2409999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">VulnerabilidadDao.upsert(entidad, conn)</text>
+</g>
+<g class="node" data-id="OK" data-label="SQL correcto?" data-shape="diamond">
+  <polygon points="607.1774166666667,1824.6909999999998 684.2419166666666,1901.7554999999998 607.1774166666667,1978.8199999999997 530.1129166666667,1901.7554999999998" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="607.1774166666667" y="1901.7554999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">SQL correcto?</text>
+</g>
+<g class="node" data-id="M" data-label="Mas registros?" data-shape="diamond">
+  <polygon points="749.3349166666667,2095.12 827.5109166666667,2173.296 749.3349166666667,2251.4719999999998 671.1589166666666,2173.296" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="749.3349166666667" y="2173.296" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Mas registros?</text>
+</g>
+<g class="node" data-id="CM" data-label="conn.commit()" data-shape="rectangle">
+  <rect x="689.0869166666666" y="2367.772" width="120.49600000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="749.3349166666667" y="2386.2219999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">conn.commit()</text>
+</g>
+<g class="node" data-id="FIN1" data-label="Actualizar lote: COMPLETADO (exito=N, error=0)" data-shape="rectangle">
+  <rect x="584.9764166666666" y="2452.672" width="328.71699999999987" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="749.3349166666666" y="2471.122" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Actualizar lote: COMPLETADO (exito=N, error=0)</text>
+</g>
+<g class="node" data-id="FIN2" data-label="Actualizar lote: FALLIDO (exito=0, error=N, detalles_error)" data-shape="rectangle">
+  <rect x="276.05391666666674" y="2367.772" width="385.03299999999984" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="468.5704166666667" y="2386.2219999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Actualizar lote: FALLIDO (exito=0, error=N, detalles_error)</text>
+</g>
+<g class="node" data-id="END" data-label="Consulta GET /api/v1/importaciones/{id}" data-shape="stadium">
+  <rect x="474.6046666666667" y="2537.572" width="268.6959999999999" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="608.9526666666666" y="2556.022" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Consulta GET /api/v1/importaciones/{id}</text>
+</g>
+</svg>
