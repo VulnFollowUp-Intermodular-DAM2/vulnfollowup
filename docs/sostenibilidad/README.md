@@ -49,7 +49,7 @@ Abrir y cerrar una conexión física contra PostgreSQL en cada petición HTTP ge
 
 ### 2.2. Implementación de HikariCP en VulnFollowUp (`DataSourceConfig.java` + `DbProperties.java` + Carga Externa XML/XSD)
 Siguiendo la decisión de arquitectura **ADR-004**, VulnFollowUp gestiona el pool **HikariCP** mediante un bean Spring desacoplado (`DataSourceConfig.java`) alimentado por propiedades tipadas (`DbProperties.java`) y una carga temprana de configuración externa validada por esquema (`XMLConfigurationLoader` + `XMLEnvironmentPostProcessor`):
-1. **Validación temprana *fail-fast* con XML/XSD**: Antes de arrancar el pool ni consumir recursos innecesarios en tiempo de ejecución, `XMLConfigurationLoader` valida `config/infraestructura.xml` frente a `src/main/resources/config/infraestructura.xsd` mediante `SchemaFactory` y lee de forma segura los secretos locales en `secrets/` sin exponer credenciales en logs ni en `application.properties`.
+1. **Validación temprana *fail-fast* con XML/XSD**: Antes de arrancar el pool ni consumir recursos innecesarios en tiempo de ejecución, `XMLConfigurationLoader` valida `infra-config/infraestructura.xml` frente a su esquema `.xsd` mediante `SchemaFactory` y lee de forma segura los secretos locales en `secrets/` sin exponer credenciales en logs ni en `application.properties`.
 2. **Bean `DataSourceConfig.java` + `DbProperties.java`**: Inyecta los parámetros validados del entorno sobre `HikariConfig` / `HikariDataSource`, acotando el tamaño del pool y reutilizando conexiones físicas persistentes contra PostgreSQL.
 ```text
 config/infraestructura.xml + infraestructura.xsd + secrets/
@@ -104,7 +104,7 @@ Históricamente, los procesos de auditoría regulatoria en el sector financiero 
 
 ### 4.1. La Alternativa Digital Sostenible de VulnFollowUp
 VulnFollowUp digitaliza íntegramente la trazabilidad y la cadena de evidencias:
-1. **Auditoría en Ficheros JSON Lines (`logs/audit.jsonl`)**: Los eventos de inicio de sesión, importación de lotes e intervenciones de seguridad se registran en un formato de texto estructurado de una sola línea por evento, ocupando una fracción mínima de almacenamiento y siendo fácilmente indexable sin necesidad de impresión física.
+1. **Auditoría Digital y Hoja de Ruta (`logs/audit.jsonl`)**: Actualmente los eventos de inicio de sesión, lotes en `importaciones_lote` e incidencias quedan registrados digitalmente mediante SLF4J/Logback y en PostgreSQL sin necesidad de imprimir actas en papel. Como evolución planificada en la hoja de ruta (alcance futuro post-hito actual), se contempla el volcado adicional a ficheros JSON Lines (`logs/audit.jsonl`), manteniendo intacto el enfoque *paperless*.
 2. **Perfil de Auditoría de Solo Lectura (`VIEWER`)**: Los inspectores de cumplimiento DORA y auditores externos disponen de un acceso interactivo a la plataforma para auditar en tiempo real el inventario y los estados de remediación en pantalla, erradicando la necesidad de emitir memorias impresas en papel.
 3. **Custodia Criptográfica Inmutable (SHA-256)**: Las pruebas de remediación (capturas, trazas y parches) se almacenan digitalmente garantizando su autenticidad mediante funciones hash, proporcionando mayor valor probatorio que cualquier documento en papel firmado a bolígrafo.
 

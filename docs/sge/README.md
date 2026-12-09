@@ -22,13 +22,13 @@ plataformas cloud, centros de datos externos, pasarelas de pago y proveedores de
 |                             GOBERNANZA SGE / ERP                                  |
 |-----------------------------------------------------------------------------------|
 |                                                                                   |
-|  [ PROVEEDORES TIC ] ──(1:N)──> [ CONTRATOS & SLAs ] ──(1:N)──> [ ACTIVOS TIC ]   |
+|  [ PROVEEDORES TIC ] --(1:N)--> [ CONTRATOS & SLAs ] --(1:N)--> [ ACTIVOS TIC ]   |
 |   - CIF / Razón Social          - Fechas vigencia               - IP / Servidores |
 |   - Criticidad DORA             - Tiempo respuesta crítico      - Bases de datos  |
 |   - Contactos 24x7              - Nivel disponibilidad %        - Pasarelas pago  |
-|            │                                                           │          |
-|            └─────────────────────┬─────────────────────────────────────┘          |
-|                                  ▼                                                |
+|            |                                                           |          |
+|            |-----------------------------------------------------------|          |
+|                                  V                                                |
 |                   [ IMPACTO DE VULNERABILIDADES & DORA ]                          |
 |                   - CVEs asociados al proveedor                                   |
 |                   - Incumplimiento de SLAs de parcheo                             |
@@ -103,7 +103,7 @@ Cada activo tecnológico a proteger en VulnFollowUp contiene claves foráneas ha
 
 
 ## 4. Control de SLAs y Tiempos Críticos de Respuesta
-En los sistemas de gestión empresarial orientados a ciberseguridad, el parámetro clave de control operativo es el **tiempo de respuesta ante incidentes críticos** (`tiempo_respuesta_critico_horas`). VulnFollowUp categoriza los acuerdos de servicio según el impacto en el negocio bancario:
+En los sistemas de gestión empresarial orientados a ciberseguridad, el parámetro clave de control operativo es el **tiempo de respuesta ante incidentes críticos** (referido funcionalmente como `tiempo_respuesta_critico_horas`; en la migración `V002` de PostgreSQL este compromiso no constituye una columna SQL separada, sino que forma parte del texto descriptivo almacenado en `contratos.nivel_sla`). VulnFollowUp categoriza los acuerdos de servicio según el impacto en el negocio bancario:
 
 | Proveedor TIC | CIF/NIF | Criticidad DORA | Contrato de Referencia | Nivel de SLA y Compromiso Temporal | Tiempo Máximo Respuesta Crítica | Impacto en la Cadena de Valor |
 | :--- | :---: | :---: | :---: | :--- | :---: | :--- |
@@ -136,26 +136,31 @@ sequenceDiagram
     actor Analista as Analista Seguridad (ANALYST)
     actor Auditor as Auditor DORA (VIEWER)
     participant ERP as Backend VulnFollowUp (API REST)
-    participant BD as PostgreSQL 16 (DORA Tables)
+    participant BD as PostgreSQL 16 (Tablas DORA V002-V004)
     participant Prov as Proveedor TIC Externo
-    Note over Admin,BD: 1. Homologación y Alta Contractual
+
+    Note over Admin,BD: 1. Homologación y Alta Contractual (Exclusivo ADMIN)
     Admin->>ERP: POST /api/v1/proveedores (Datos empresa, CIF, Criticidad)
     ERP->>BD: INSERT INTO proveedores
-    Admin->>ERP: POST /api/v1/contratos (SLA, Tiempos respuesta, Fechas)
+    Admin->>ERP: POST /api/v1/contratos (SLA en nivel_sla, Fechas)
     ERP->>BD: INSERT INTO contratos
+
     Note over Analista,BD: 2. Detección de Vulnerabilidad e Impacto
     Analista->>ERP: POST /api/v1/hallazgos (Activo afectado + CVE)
-    ERP->>BD: Query vinculada (Activo -> Contrato -> Proveedor)
+    ERP->>BD: INSERT INTO hallazgos (estado = ABIERTO)
     ERP-->>Analista: Alerta: El activo pertenece a Proveedor Crítico (SLA < 15 min)
-    Note over Analista,Prov: 3. Exigencia de Remediación y SLA
+
+    Note over Admin,Prov: 3. Plan de Remediación, Evidencia SHA-256 y Doble Verificación
     Analista->>Prov: Notificación de parcheo con requerimiento de SLA contractual
     Prov-->>Analista: Parche aplicado y evidencia remitida
-    Analista->>ERP: POST /api/v1/evidencias (Hash SHA-256 + Parche)
-    Analista->>ERP: PATCH /api/v1/hallazgos/{id}/estado (MITIGADO)
-    Note over Auditor,BD: 4. Supervisión y Auditoría de Cumplimiento
-    Auditor->>ERP: GET /api/v1/proveedores (Informe de Riesgo y Cumplimiento)
-    ERP->>BD: SELECT proveedores, contratos, COUNT(hallazgos)
-    ERP-->>Auditor: Dashboard de Cumplimiento DORA (Solo Lectura)
+    Analista->>ERP: POST /api/v1/remediaciones (Plan de acción -> Hallazgo pasa a EN_REMEDIACION)
+    Analista->>ERP: POST /api/v1/evidencias/upload (Fichero -> Hash SHA-256)
+    Admin->>ERP: PATCH /api/v1/remediaciones/{id}/verificar (Segundo usuario autorizado -> Estado RESUELTO)
+
+    Note over Auditor,BD: 4. Supervisión y Auditoría de Cumplimiento (Solo Lectura)
+    Auditor->>ERP: GET /api/v1/contratos/alertas-dora?dias=30
+    ERP->>BD: SELECT proveedores, contratos (VENCIDO / PROXIMO_A_VENCER)
+    ERP-->>Auditor: Informe de Cumplimiento DORA (Solo Lectura)
 ```
 ---
 

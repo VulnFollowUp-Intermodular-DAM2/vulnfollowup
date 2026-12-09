@@ -1,30 +1,41 @@
 ## 1. Entorno y Precondiciones
 
-1. **Base de Datos**: PostgreSQL 16 en contenedor Docker (`vulnfollowup-postgres`) en estado *healthy*.
-   ```bash
+1. **Base de Datos**: PostgreSQL 16.8 en contenedor Docker (`vulnfollowup-postgres`) en estado *healthy* (`127.0.0.1:5433`), poblado con las migraciones `V001`–`V004` y `.\database\seed.ps1`:
+   ```powershell
    docker compose up -d
+   .\database\seed.ps1
    ```
-2. **Datos Semilla y Secretos Locales**:
-  - Migraciones `V001`–`V004` y semillas `S001`–`S004` cargadas.
-  - Ficheros locales de secretos en `secrets/` (`db_password.txt`, `ssl_keystore_password.txt`) y certificado PKCS#12 (`keystore/localhost.p12`) generados mediante `scripts/generar-certificado-dev.ps1`.
-3. **Usuarios y Credenciales Reales del Sistema (Semilla `S001`)**:
+2. **Configuración XML/XSD, Secretos y Certificado TLS Local (PR #12)**:
+  - Validación automática de `infra-config/infraestructura.xml` contra su esquema XSD en el arranque.
+  - Ficheros locales creados sin BOM (`UTF-8 without BOM`) desde sus plantillas: `secrets/db_password.txt` y `secrets/ssl_keystore_password.txt`.
+  - Certificado PKCS#12 (`keystore/localhost.p12`) generado desde la raíz del repo con `.\scripts\generar-certificado-dev.ps1`.
+3. **Usuarios y Credenciales Reales del Sistema (`database/seed.sql` / `S001`)**:
   - Administrador: `admin@vulnfollowup.local` · Clave: `Admin#Vuln2026!` (Rol `ADMIN`)
   - Analista: `analyst@vulnfollowup.local` · Clave: `Analyst#Vuln2026!` (Rol `ANALYST`)
   - Auditor/Observador DORA: `viewer@vulnfollowup.local` · Clave: `Viewer#Vuln2026!` (Rol `VIEWER`)
-4. **Backend en Ejecución**: API REST segura activa en **`https://localhost:8443`** (URL base de la API: `https://localhost:8443/api/v1`).
-   > **Nota TLS local**: Al tratarse de un certificado autofirmado de desarrollo, en llamadas por consola con `curl.exe` se utiliza la bandera `-k` (`--insecure`).
+   > *Nota*: `CustomUserDetailsService` autentica HTTP Basic mediante el **correo electrónico**, no el `nombre_usuario`.
+4. **Backend en Ejecución**: API REST segura activa en **`https://localhost:8443`** (en pruebas con `curl.exe` usar `-k` por el certificado local autofirmado).
 
 ---
+
+
+
+
+
+
+
+
 
 ## 2. Matriz de Casos de Prueba
 
 ---
-
-### CP-AUTH-01: Autenticación Exitosa (Login Correcto con Datos Reales S001)
-- **Objetivo**: Verificar que un usuario con credenciales correctas inicia sesión satisfactoriamente y recibe el DTO de respuesta seguro sin hash de contraseña.
-- **Método y URL**: `POST https://localhost:8443/api/v1/auth/login`
+### CP-AUTH-01: Autenticación Exitosa y Salud del Servicio (`S001`)
+- **Objetivo**: Verificar que el endpoint `/health` está operativo y que un usuario válido inicia sesión recibiendo `UsuarioResponseDto` sin `passwordHash`.
+- **Método y URL**:
+  - `GET https://localhost:8443/api/v1/health`
+  - `POST https://localhost:8443/api/v1/auth/login`
 - **Headers**: `Content-Type: application/json`
-- **Cuerpo de Petición (Request Body)**:
+- **Cuerpo de Petición**:
   ```json
   {
     "email": "analyst@vulnfollowup.local",
@@ -32,159 +43,26 @@
   }
   ```
 - **Resultado Esperado**:
-  - Código HTTP: `200 OK`
-  - Cuerpo de Respuesta:
-    ```json
-    {
-      "id": 2,
-      "nombreUsuario": "analyst_sec",
-      "email": "analyst@vulnfollowup.local",
-      "activo": true,
-      "rol": "ANALYST"
-    }
-    ```
-- **Criterio de Aceptación**: Se recibe `200 OK`, el campo `rol` es `ANALYST` y se garantiza que `passwordHash` **nunca** aparece en la respuesta JSON.
-
+  - `/health`: **`200 OK`** (`"status": "UP"`).
+  - `/auth/login`: **`200 OK`** con `"rol": "ANALYST"` y ausencia total de `passwordHash`.
 ---
 
 
 
 
-
-### CP-AUTH-02: Autenticación Fallida por Contraseña Errónea
-- **Objetivo**: Comprobar que el sistema rechaza el intento de acceso con contraseña inválida y no expone detalles internos.
+### CP-AUTH-02: Autenticación Fallida por Contraseña Errónea o Usuario Inexistente
+- **Objetivo**: Comprobar el rechazo con `401 Unauthorized` sin revelar si el email existe en PostgreSQL.
 - **Método y URL**: `POST https://localhost:8443/api/v1/auth/login`
-- **Headers**: `Content-Type: application/json`
-- **Cuerpo de Petición (Request Body)**:
-  ```json
-  {
-    "email": "analyst@vulnfollowup.local",
-    "password": "PasswordTotalmenteErronea999!"
-  }
-  ```
-- **Resultado Esperado**:
-  - Código HTTP: `401 Unauthorized`
-  - Cuerpo de Respuesta: Mensaje genérico de credenciales inválidas.
-- **Criterio de Aceptación**: El acceso es denegado con código `401` y queda registrado en los logs de auditoría del servidor.
-
+- **Resultado Esperado**: **`401 Unauthorized`** con mensaje genérico y registro `LOGIN_FALLIDO` en el log de auditoría del servidor.
 ---
 
 
 
 
-### CP-AUTH-03: Autenticación Fallida por Usuario Inexistente
-- **Objetivo**: Comprobar el comportamiento cuando el email no existe en la base de datos.
-- **Método y URL**: `POST https://localhost:8443/api/v1/auth/login`
-- **Headers**: `Content-Type: application/json`
-- **Cuerpo de Petición (Request Body)**:
-  ```json
-  {
-    "email": "no_existo@vulnfollowup.local",
-    "password": "CualquierPassword123!"
-  }
-  ```
-- **Resultado Esperado**:
-  - Código HTTP: `401 Unauthorized`
-- **Criterio de Aceptación**: Devuelve `401 Unauthorized` con el mismo mensaje genérico para evitar la enumeración de usuarios.
-
----
-
-
-
-
-
-### CP-AUTH-04: Validación de Formato (@Valid y Bean Validation)
-- **Objetivo**: Verificar que el backend valida la presencia y formato de los campos obligatorios antes de consultar PostgreSQL.
-- **Método y URL**: `POST https://localhost:8443/api/v1/auth/login`
-- **Headers**: `Content-Type: application/json`
-- **Cuerpo de Petición (Request Body con campos vacíos)**:
-  ```json
-  {
-    "email": "",
-    "password": ""
-  }
-  ```
-- **Resultado Esperado**:
-  - Código HTTP: `400 Bad Request`
-  - Cuerpo de Respuesta: Detalle de errores de validación de campos (`@NotBlank`, `@Email`).
-- **Criterio de Aceptación**: La petición es rechazada en la capa de controlador antes de invocar al servicio.
-
----
-
-
-
-
-
-### CP-ACT-01: Consulta del Catálogo Completo de Activos
-- **Objetivo**: Verificar que el endpoint de inventario devuelve los activos registrados mediante la arquitectura de capas cerradas.
-- **Método y URL**: `GET https://localhost:8443/api/v1/activos`
-- **Headers**: Autenticación HTTP Basic (`-u analyst@vulnfollowup.local:Analyst#Vuln2026!`) y `Accept: application/json`
-- **Resultado Esperado**:
-  - Código HTTP: `200 OK`
-  - Cuerpo de Respuesta: Arreglo JSON con los 10 activos cargados (`nombre`, `codigoInventario`, `tipoActivo`, `direccionIp`, `criticidad`, etc.).
-- **Criterio de Aceptación**: Lista con los 10 registros de la base de datos.
-
----
-
-
-
-
-
-### CP-ACT-02: Filtrado de Activos por Criticidad
-- **Objetivo**: Verificar que el parámetro de consulta `criticidad` filtra correctamente en PostgreSQL.
-- **Método y URL**: `GET https://localhost:8443/api/v1/activos?criticidad=CRITICA`
-- **Headers**: Autenticado (`ADMIN`, `ANALYST` o `VIEWER`), `Accept: application/json`
-- **Resultado Esperado**:
-  - Código HTTP: `200 OK`
-  - Cuerpo de Respuesta: Lista con únicamente los activos de criticidad `CRITICA`.
-- **Criterio de Aceptación**: Todos los elementos devueltos cumplen `"criticidad": "CRITICA"`.
-
----
-
-
-
-
-### CP-VULN-01: Consulta del Catálogo de Vulnerabilidades
-- **Objetivo**: Verificar que el endpoint de vulnerabilidades devuelve el catálogo CVSS con vectores y severidades normalizadas.
-- **Método y URL**: `GET https://localhost:8443/api/v1/vulnerabilidades`
-- **Headers**: Autenticado (`ADMIN`, `ANALYST` o `VIEWER`), `Accept: application/json`
-- **Resultado Esperado**:
-  - Código HTTP: `200 OK`
-  - Cuerpo de Respuesta: Arreglo JSON con el catálogo (`cveId`, `titulo`, `vectorCvss`, `puntuacionCvss`, `severidad`, etc.).
-- **Criterio de Aceptación**: Código `200 OK` y formatos coherentes con CVSS v3.1 / v4.0.
-
----
-
-
-
-
-
-### CP-HAL-01: Consulta de Hallazgos Operativos
-- **Objetivo**: Verificar que se obtienen los hallazgos que vinculan activos y vulnerabilidades con sus estados reales de `V003`.
-- **Método y URL**: `GET https://localhost:8443/api/v1/hallazgos`
-- **Headers**: Autenticado (`ADMIN`, `ANALYST` o `VIEWER`), `Accept: application/json`
-- **Resultado Esperado**:
-  - Código HTTP: `200 OK`
-  - Cuerpo de Respuesta: Lista de hallazgos con `id`, `activoId`, `vulnerabilidadId`, `estado` (`ABIERTO`, `EN_REVISION`, `EN_REMEDIACION`, `RESUELTO`, `FALSO_POSITIVO`, `RIESGO_ACEPTADO`) y `prioridad`.
-- **Criterio de Aceptación**: Se devuelven los registros existentes con código `200 OK`.
-
----
-
-
-
-
-
-### CP-RBAC-01: Control de Acceso Denegado a Perfil No Autorizado y Sin Credenciales
-- **Objetivo**: Comprobar que un usuario `VIEWER` recibe `403 Forbidden` al intentar operaciones de escritura, y que una petición sin credenciales recibe `401 Unauthorized`.
-- **Método y URL**: `POST https://localhost:8443/api/v1/proveedores` (o `POST https://localhost:8443/api/v1/importaciones/vulnerabilidades`)
-- **Headers**:
-  - Caso A: Autenticado como `VIEWER` (`viewer@vulnfollowup.local:Viewer#Vuln2026!`)
-  - Caso B: Sin cabecera `Authorization`
-- **Resultado Esperado**:
-  - Caso A (`VIEWER`): `403 Forbidden`
-  - Caso B (Anónimo): `401 Unauthorized`
-- **Criterio de Aceptación**: Spring Security bloquea la operación antes de modificar la base de datos.
-
+### CP-AUTH-03: Validación de Formato (`@Valid` / Bean Validation)
+- **Objetivo**: Verificar que campos vacíos o formato de email inválido son rechazados antes de consultar la base de datos.
+- **Método y URL**: `POST https://localhost:8443/api/v1/auth/login` con `{"email": "", "password": ""}`
+- **Resultado Esperado**: **`400 Bad Request`** con detalle de campos inválidos.
 ---
 
 
@@ -192,48 +70,159 @@
 
 
 
-### CP-IMP-01: Rechazo de Sintaxis JSON Malformada (`multipart/form-data`)
-- **Objetivo**: Comprobar que el backend rechaza un archivo con sintaxis JSON corrupta enviado como `multipart/form-data` en el campo `file`, sin insertar ningún registro en PostgreSQL.
+### CP-ACT-01: Consulta, Filtrado por Criticidad y RBAC de Activos
+- **Objetivo**: Comprobar lectura de inventario, filtro por `criticidad=CRITICA` y diferencia real de permisos entre `ADMIN` y `ANALYST`.
+- **Método y URL**:
+  - `GET https://localhost:8443/api/v1/activos` (`ADMIN`, `ANALYST`, `VIEWER`) ➔ **`200 OK`**
+  - `GET https://localhost:8443/api/v1/activos?criticidad=CRITICA` ➔ **`200 OK`** (solo criticidad `CRITICA`)
+  - `PUT https://localhost:8443/api/v1/activos/1` como `ANALYST` ➔ **`200 OK`**
+  - `POST https://localhost:8443/api/v1/activos` como `ANALYST` ➔ **`403 Forbidden`** (alta y baja lógica son exclusivas de `ADMIN`).
+---
+
+
+
+
+
+### CP-CON-01: Alta de Proveedor y Contrato DORA (`ADMIN`)
+- **Objetivo**: Verificar que solo `ADMIN` puede dar de alta proveedores TIC y contratos, validando integridad temporal de fechas.
+- **Método y URL**:
+  - `POST https://localhost:8443/api/v1/proveedores` (como `ADMIN`) ➔ **`201 Created`** (si CIF duplicado ➔ **`409 Conflict`**).
+  - `POST https://localhost:8443/api/v1/contratos` (como `ADMIN`): si `fechaFin < fechaInicio` ➔ **`400 Bad Request`**.
+  - Misma petición como `ANALYST` o `VIEWER` ➔ **`403 Forbidden`**.
+---
+
+
+
+
+
+
+### CP-CON-02: Detección de Alertas de Cumplimiento DORA
+- **Objetivo**: Comprobar la detección proactiva de contratos vencidos o próximos a vencer dentro de una ventana de días.
+- **Método y URL**: `GET https://localhost:8443/api/v1/contratos/alertas-dora?dias=30`
+- **Headers**: Autenticado (`ADMIN`, `ANALYST` o `VIEWER`)
+- **Resultado Esperado**: **`200 OK`** devolviendo los contratos con estado `VENCIDO` (ej. `CTR-2024-CSEC-002`) o `PROXIMO_A_VENCER`.
+---
+
+
+
+
+
+
+### CP-VULN-01 / CP-HAL-01: Catálogo CVSS y Ciclo de Vida de Hallazgos (`V003`)
+- **Objetivo**: Verificar consulta del catálogo CVSS y creación/transición de hallazgos entre los 6 estados reales de `V003` (`ABIERTO`, `EN_REVISION`, `EN_REMEDIACION`, `RESUELTO`, `FALSO_POSITIVO`, `RIESGO_ACEPTADO`).
+- **Método y URL**:
+  - `GET https://localhost:8443/api/v1/vulnerabilidades` ➔ **`200 OK`**
+  - `POST https://localhost:8443/api/v1/vulnerabilidades` como `ANALYST` ➔ **`403 Forbidden`** (solo `ADMIN`)
+  - `POST https://localhost:8443/api/v1/hallazgos` (`ADMIN` o `ANALYST`, admite `asignadoA`) ➔ **`201 Created`** (par duplicado activo-vuln ➔ **`409 Conflict`**)
+  - `PATCH https://localhost:8443/api/v1/hallazgos/{id}/estado` ➔ **`200 OK`** en transición válida o **`409 Conflict`** en transición ilegal.
+---
+
+
+
+
+
+
+
+### CP-REM-01: Creación de Plan de Remediación (`EN_REMEDIACION`) y Autoverificación Bloqueada (`409`)
+- **Objetivo**: Verificar que crear una remediación cambia el hallazgo a `EN_REMEDIACION` usando el usuario autenticado real (`SecurityContextHolder`), y que intentar verificar su propio plan queda bloqueado por segregación de funciones.
+- **Pasos**:
+  1. Como `ANALYST` (`analyst@vulnfollowup.local`), enviar `POST https://localhost:8443/api/v1/remediaciones` con `hallazgoId`, `planAccion` y `fechaLimite` ➔ **`201 Created`** (el hallazgo pasa a `EN_REMEDIACION`).
+  2. Con el **mismo usuario `ANALYST`**, enviar `PATCH https://localhost:8443/api/v1/remediaciones/{id}/verificar`.
+- **Resultado Esperado**: **`409 Conflict`** impidiendo la autoverificación.
+---
+
+
+
+
+
+
+
+
+### CP-REM-02: Doble Verificación Cruzada Exitosa (`RESUELTO`)
+- **Objetivo**: Comprobar que un **segundo usuario autorizado diferente** puede verificar el plan de remediación.
+- **Método y URL**: `PATCH https://localhost:8443/api/v1/remediaciones/{id}/verificar` autenticado como `ADMIN` (`admin@vulnfollowup.local`, distinto al `ANALYST` creador).
+- **Resultado Esperado**: **`200 OK`**, `verificado = true` y el hallazgo asociado transiciona automáticamente al estado **`RESUELTO`**.
+---
+
+
+
+
+
+
+
+### CP-EVI-01: Subida Multipart Real de Evidencia y Hash `SHA-256`
+- **Objetivo**: Verificar la carga de ficheros reales en `POST /api/v1/evidencias/upload`, la protección anti-*Path Traversal* y el cálculo automático del hash criptográfico `SHA-256`.
+- **Método y URL**: `POST https://localhost:8443/api/v1/evidencias/upload`
+- **Headers y Envío (`multipart/form-data`)**: Autenticado como `ADMIN` o `ANALYST`, parámetros `archivo=@evidencia.png`, `hallazgoId=1` (y opcional `remediacionId=1`).
+- **Resultado Esperado**:
+  - Código HTTP: **`201 Created`**
+  - Cuerpo JSON con `hashSha256` de **64 caracteres hexadecimales** validados por el `CHECK` de PostgreSQL (`^[a-fA-F0-9]{64}$`).
+  - Si un `VIEWER` lo intenta ➔ **`403 Forbidden`**.
+---
+
+
+
+
+
+
+
+
+### CP-INF-01: Solicitud Concurrente de Informe, Canal SSE y Descarga PDF/CSV
+- **Objetivo**: Validar el patrón Productor-Consumidor (`ArrayBlockingQueue(5)` + `ThreadPoolExecutor`), el evento push SSE `informe-listo` y la descarga del fichero generado.
+- **Pasos**:
+  1. Como `ADMIN` o `ANALYST`, enviar `POST https://localhost:8443/api/v1/informes` con `{"formato":"PDF","titulo":"Informe Ejecutivo"}` ➔ **`202 Accepted`** (devuelve `id` UUID en estado `EN_COLA`).
+  2. Suscribirse al canal SSE `GET https://localhost:8443/api/v1/informes/{id}/eventos` hasta recibir el evento **`informe-listo`** (o consultar `GET /api/v1/informes/{id}` y `/metricas`).
+  3. Descargar el archivo en `GET https://localhost:8443/api/v1/informes/{id}/descargar`.
+- **Resultado Esperado**:
+  - Descarga correcta (`200 OK`) con cabecera PDF/CSV tras finalizar la generación.
+  - Si se intenta descargar antes de terminar ➔ **`409 Conflict`**.
+---
+
+
+
+
+
+
+
+
+
+### CP-INF-02: Control de Saturación de Cola en Informes (`429 Too Many Requests`)
+- **Objetivo**: Comprobar que si llegan peticiones simultáneas que llenan `ArrayBlockingQueue(5)` y el pool de workers, el servidor protege sus recursos rechazando el exceso.
+- **Método y URL**: Lanzamiento concurrente de > 7 peticiones seguidas a `POST https://localhost:8443/api/v1/informes`.
+- **Resultado Esperado**: Las peticiones excedentes reciben **`429 Too Many Requests`** sin bloquear ni tumbar el servidor.
+---
+
+
+
+
+
+
+
+
+
+
+### CP-RBAC-01: Bloqueo de Escrituras para `VIEWER` (`403`) y Anónimos (`401`)
+- **Objetivo**: Verificar la regla `anyRequest().denyAll()` y la restricción de solo lectura del auditor `VIEWER`.
+- **Casos**:
+  - Sin cabecera `Authorization` sobre cualquier `/api/v1/**` protegido ➔ **`401 Unauthorized`**.
+  - Como `VIEWER` sobre cualquier `POST`/`PUT`/`PATCH`/`DELETE` (ej. `POST /proveedores`, `POST /informes`, `POST /comentarios`) ➔ **`403 Forbidden`**.
+  - Cualquier ruta inexistente (ej. `GET /api/v1/usuarios`) ➔ **`403 Forbidden`**.
+---
+
+
+
+
+
+
+
+
+### CP-IMP-01: Rechazo Inmediato de Sintaxis JSON Malformada (`400 Bad Request`)
+- **Objetivo**: Comprobar que `ImportacionLoteService.iniciarImportacionVulnerabilidades()` valida y parsea el JSON con Jackson **antes** de crear registro en `importaciones_lote`, lanzando `400 Bad Request` al instante.
 - **Fichero de Prueba**: `data/invalid/vulnerabilities_malformed_syntax.json`
-- **Método y URL**: `POST https://localhost:8443/api/v1/importaciones/vulnerabilidades`
-- **Headers y Envío**: `Content-Type: multipart/form-data` (campo `file` mediante `curl.exe -k -F "file=@data/invalid/vulnerabilities_malformed_syntax.json"`) y credenciales `ADMIN` o `ANALYST`.
-- **Resultado Esperado (Flujo Asíncrono V004)**:
-  - **Paso 1 (Respuesta inmediata del controlador)**: Código HTTP **`202 Accepted`** con el DTO del lote creado en estado `EN_PROCESO` y su `id` asignado (o `400 Bad Request` si falla la lectura inicial del `MultipartFile`).
-  - **Paso 2 (Consulta del resultado en `GET https://localhost:8443/api/v1/importaciones/{id}`)**: El hilo en segundo plano marca el lote con `estado: "FALLIDO"`, `registrosExito: 0` y detalle de error de sintaxis JSON (`Jackson`).
-- **Garantía Transaccional**: La base de datos no llega a ejecutar inserciones ni mantiene bloqueos abiertos.
-
----
-
-
-
-
-### CP-IMP-02: Flujo Asíncrono y Rollback Transaccional por Error Semántico (Lote Mixto)
-- **Objetivo**: Verificar la ejecución asíncrona en segundo plano (`ExecutorService`) y la atomicidad transaccional manual JDBC (`conn.setAutoCommit(false)`, `conn.commit()`, `conn.rollback()`). El lote contiene 4 registros válidos (`VFU-TX-0001` a `VFU-TX-0004`) seguidos de 6 registros con fallos intencionados empezando por el registro **#5 (`VFU-ERR-0001`)**.
-- **Fichero de Prueba**: `data/invalid/vulnerabilities_invalid_rollback.json` (10 registros: 4 válidos + 6 inválidos)
-- **Método y URL**: `POST https://localhost:8443/api/v1/importaciones/vulnerabilidades`
-- **Headers y Envío**: `Content-Type: multipart/form-data` (campo `file` mediante `curl.exe -k -F`) con usuario `ADMIN` o `ANALYST`.
-- **Resultado Esperado (Flujo Real Asíncrono)**:
-  1. **Respuesta inmediata (`POST`)**:
-    - Código HTTP: **`202 Accepted`**
-    - Cuerpo JSON inicial con el `id` del lote y `"estado": "EN_PROCESO"`.
-  2. **Consulta posterior (`GET https://localhost:8443/api/v1/importaciones/{id}`)**:
-    - Código HTTP: `200 OK`
-    - Cuerpo JSON final con `"estado": "FALLIDO"`, `"totalRegistros": 10`, `"registrosExito": 0`, `"registrosError": 10` y mensaje de error señalando el **fallo #5 (`VFU-ERR-0001`: versión `4.0` declarada con vector `CVSS:3.1/...`)**.
-- **Garantía Transaccional**: **0 vulnerabilidades insertadas en PostgreSQL**. Aunque los registros 1 al 4 eran válidos, la excepción en el registro #5 (`VFU-ERR-0001`) dispara `conn.rollback()`, revirtiendo el lote completo.
-
----
-
-
-
-
-
-### CP-IMP-03: `[ALCANCE FUTURO]` Rechazo y Rollback en Importación de Activos
-- **Estado de Implementación**: **`[ALCANCE FUTURO]`** — El endpoint `POST /api/v1/importaciones/activos` queda planificado como ampliación futura sobre la base transaccional de vulnerabilidades. El dataset de prueba ya está preparado en el repositorio.
-- **Objetivo**: Verificar que un lote de activos con nulos obligatorios, bypass con espacios, inyecciones XSS/SQLi, códigos `UNIQUE` duplicados (`ACT-PAY-001`) o claves foráneas inexistentes provoca rollback completo.
-- **Fichero de Prueba**: `data/invalid/assets_invalid.json` (8 registros)
-- **Método y URL**: `POST https://localhost:8443/api/v1/importaciones/activos` (`multipart/form-data`, campo `file`)
-- **Resultado Esperado**: `202 Accepted` ➔ consulta `GET /api/v1/importaciones/{id}` en estado `FALLIDO` y **0 activos corruptos insertados**.
-
+- **Método y URL**: `POST https://localhost:8443/api/v1/importaciones/vulnerabilidades` (`multipart/form-data`, campo `file` con `curl.exe -k -F`)
+- **Credenciales**: Exclusivamente **`ADMIN`** (`admin@vulnfollowup.local`).
+  - *Caso negativo*: Si lo ejecuta `ANALYST`, debe responder **`403 Forbidden`**.
+- **Resultado Esperado**: **`400 Bad Request`** inmediato. **0 registros insertados** en `vulnerabilidades` ni en `importaciones_lote`.
 ---
 
 
@@ -241,89 +230,89 @@
 
 
 
-### CP-IMP-04: `[ALCANCE FUTURO]` Rechazo y Rollback en Importación de Proveedores y Contratos
-- **Estado de Implementación**: **`[ALCANCE FUTURO]`** — El endpoint `POST /api/v1/importaciones/proveedores` queda planificado como ampliación futura. El dataset de prueba ya está validado en el repositorio.
-- **Objetivo**: Verificar que un lote con CIF duplicado (`B-98765432`), desbordamiento `VARCHAR(20)`, email malformado o fechas invertidas (`fecha_fin < fecha_inicio`) es revertido íntegramente.
-- **Fichero de Prueba**: `data/invalid/providers_invalid.json` (6 registros)
-- **Método y URL**: `POST https://localhost:8443/api/v1/importaciones/proveedores` (`multipart/form-data`, campo `file`)
-- **Resultado Esperado**: `202 Accepted` ➔ consulta `GET /api/v1/importaciones/{id}` en estado `FALLIDO` y **0 proveedores/contratos corruptos insertados**.
 
+
+
+### CP-IMP-02: Flujo Asíncrono y Rollback Transaccional por Error Semántico (`VFU-ERR-0001`)
+- **Objetivo**: Verificar la ejecución asíncrona (`ExecutorService`) y el rollback manual JDBC (`conn.setAutoCommit(false)`, `conn.rollback()`). El lote contiene 4 registros válidos (`VFU-TX-0001`..`0004`) y falla en el registro **#5 (`VFU-ERR-0001`)**.
+- **Fichero de Prueba**: `data/invalid/vulnerabilities_invalid_rollback.json` (10 registros: 4 válidos + 6 corruptos)
+- **Método y URL**: `POST https://localhost:8443/api/v1/importaciones/vulnerabilidades` (`multipart/form-data`, campo `file`)
+- **Credenciales**: Exclusivamente **`ADMIN`** (`admin@vulnfollowup.local`). (`ANALYST` ➔ **`403 Forbidden`**).
+- **Resultado Esperado**:
+  1. `POST` inicial ➔ **`202 Accepted`** con `id` del lote y `"estado": "EN_PROCESO"`.
+  2. Consulta en `GET https://localhost:8443/api/v1/importaciones/{id}` ➔ **`200 OK`** con `"estado": "FALLIDO"`, `"registrosExito": 0` y detalle del fallo **#5 (`VFU-ERR-0001`: versión `4.0` declarada con vector `CVSS:3.1/...`)**.
+  3. **0 vulnerabilidades corruptas insertadas** en PostgreSQL.
 ---
 
 
 
 
 
-## 4. Guía Rápida de Ejecución (PowerShell)
-Para ejecutar y validar estos casos de prueba en la máquina local:
+
+
+
+
+
+### CP-IMP-03 / CP-IMP-04: `[ALCANCE FUTURO]` Importación de Activos y Proveedores
+- **Estado**: **`[ALCANCE FUTURO]`** — Endpoints `/api/v1/importaciones/activos` (`data/invalid/assets_invalid.json`) y `/api/v1/importaciones/proveedores` (`data/invalid/providers_invalid.json`) diferidos a fase final (post-Navidad). Los datasets ya están validados en el repositorio.
+---
+
+
+
+
+
+
+
+
+
+
+## 3. Guía Rápida de Ejecución (`curl.exe` HTTPS 8443 / PowerShell)
 ```powershell
-# 1. Comprobar estado HTTPS del servidor (Healthcheck)
+# 1. Healthcheck HTTPS y Login (CP-AUTH-01 / 02 / 03)
 curl.exe -k "https://localhost:8443/api/v1/health"
+curl.exe -k -X POST "https://localhost:8443/api/v1/auth/login" -H "Content-Type: application/json" -d '{\"email\":\"analyst@vulnfollowup.local\",\"password\":\"Analyst#Vuln2026!\"}'
+curl.exe -k -i -X POST "https://localhost:8443/api/v1/auth/login" -H "Content-Type: application/json" -d '{\"email\":\"\",\"password\":\"\"}'
 
 
-# 2. Probar Login Correcto con credenciales reales S001 (CP-AUTH-01)
-curl.exe -k -X POST "https://localhost:8443/api/v1/auth/login" `
-  -H "Content-Type: application/json" `
-  -d '{\"email\":\"analyst@vulnfollowup.local\",\"password\":\"Analyst#Vuln2026!\"}'
-
-
-# 3. Probar Login Erróneo -> esperado HTTP 401 (CP-AUTH-02)
-curl.exe -k -i -X POST "https://localhost:8443/api/v1/auth/login" `
-  -H "Content-Type: application/json" `
-  -d '{\"email\":\"analyst@vulnfollowup.local\",\"password\":\"PasswordErronea999!\"}'
-
-
-# 4. Probar Validación @Valid con campos vacíos -> esperado HTTP 400 (CP-AUTH-04)
-curl.exe -k -i -X POST "https://localhost:8443/api/v1/auth/login" `
-  -H "Content-Type: application/json" `
-  -d '{\"email\":\"\",\"password\":\"\"}'
-
-
-# 5. Probar RBAC con HttpBasic: ADMIN/ANALYST (200), VIEWER en POST (403), Sin credenciales (401)
-curl.exe -k -u "admin@vulnfollowup.local:Admin#Vuln2026!" "https://localhost:8443/api/v1/activos"
-curl.exe -k -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" "https://localhost:8443/api/v1/activos?criticidad=CRITICA"
-curl.exe -k -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" "https://localhost:8443/api/v1/vulnerabilidades"
-curl.exe -k -i -u "viewer@vulnfollowup.local:Viewer#Vuln2026!" -X POST "https://localhost:8443/api/v1/proveedores"
+# 2. Pruebas RBAC: Anónimo (401), VIEWER escritura (403), ANALYST alta activo (403), Alertas DORA (200)
 curl.exe -k -i "https://localhost:8443/api/v1/activos"
+curl.exe -k -i -u "viewer@vulnfollowup.local:Viewer#Vuln2026!" -X POST "https://localhost:8443/api/v1/informes"
+curl.exe -k -i -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" -X POST "https://localhost:8443/api/v1/activos"
+curl.exe -k -u "viewer@vulnfollowup.local:Viewer#Vuln2026!" "https://localhost:8443/api/v1/contratos/alertas-dora?dias=30"
 
 
-# =============================================================================
-# PRUEBAS DE IMPORTACIÓN ASÍNCRONA (multipart/form-data) Y ROLLBACK JDBC (V004)
-# =============================================================================
+# 3. Remediación y Segregación de Funciones (CP-REM-01 / 02)
+
+# Paso A: ANALYST crea remediación -> hallazgo pasa a EN_REMEDIACION
+curl.exe -k -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" -H "Content-Type: application/json" `
+  -X POST "https://localhost:8443/api/v1/remediaciones" `
+  -d '{\"hallazgoId\":1,\"planAccion\":\"Aplicar parche critico\",\"fechaLimite\":\"2026-12-20\"}'
+
+# Paso B: Mismo ANALYST intenta verificar -> debe devolver 409 Conflict
+curl.exe -k -i -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" -X PATCH "https://localhost:8443/api/v1/remediaciones/1/verificar"
+
+# Paso C: ADMIN distinto verifica -> 200 OK y hallazgo pasa a RESUELTO
+curl.exe -k -u "admin@vulnfollowup.local:Admin#Vuln2026!" -X PATCH "https://localhost:8443/api/v1/remediaciones/1/verificar"
 
 
-# 6. Contar vulnerabilidades previas en el catálogo
-$vulnsPrevias = (curl.exe -k -s -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" "https://localhost:8443/api/v1/vulnerabilidades" | ConvertFrom-Json).Count
-Write-Host "Vulnerabilidades antes de la prueba: $vulnsPrevias" -ForegroundColor Cyan
+# 4. Evidencia Multipart SHA-256 (CP-EVI-01)
+curl.exe -k -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" `
+  -F "archivo=@README.md" -F "hallazgoId=1" `
+  "https://localhost:8443/api/v1/evidencias/upload"
 
 
-# 7. Lanzar importación de JSON malformado (CP-IMP-01) -> Devuelve 202 Accepted (o 400)
-curl.exe -k -i -u "admin@vulnfollowup.local:Admin#Vuln2026!" `
-  -F "file=@data/invalid/vulnerabilities_malformed_syntax.json" `
-  "https://localhost:8443/api/v1/importaciones/vulnerabilidades"
-
-
-# 8. Lanzar lote mixto de rollback (CP-IMP-02) -> Devuelve 202 Accepted + id del lote
-$loteResp = curl.exe -k -s -u "admin@vulnfollowup.local:Admin#Vuln2026!" `
-  -F "file=@data/invalid/vulnerabilities_invalid_rollback.json" `
-  "https://localhost:8443/api/v1/importaciones/vulnerabilidades" | ConvertFrom-Json
-Write-Host "Lote creado con ID: $($loteResp.id) | Estado inicial: $($loteResp.estado)" -ForegroundColor Yellow
-
-
-# 9. Esperar 2 segundos a que termine el hilo en segundo plano y consultar el lote
+# 5. Informes Concurrentes SSE y Métricas (CP-INF-01)
+$inf = curl.exe -k -s -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" -H "Content-Type: application/json" `
+  -X POST "https://localhost:8443/api/v1/informes" -d '{\"formato\":\"PDF\",\"titulo\":\"Auditoria DORA\"}' | ConvertFrom-Json
+curl.exe -k -s -u "viewer@vulnfollowup.local:Viewer#Vuln2026!" "https://localhost:8443/api/v1/informes/metricas"
 Start-Sleep -Seconds 2
-curl.exe -k -s -u "admin@vulnfollowup.local:Admin#Vuln2026!" "https://localhost:8443/api/v1/importaciones/$($loteResp.id)"
+curl.exe -k -u "viewer@vulnfollowup.local:Viewer#Vuln2026!" "https://localhost:8443/api/v1/informes/$($inf.id)/descargar" --output informe.pdf
 
 
-# 10. Verificar que la BD hizo ROLLBACK (0 registros insertados tras fallo #5 VFU-ERR-0001)
-$vulnsPosteriores = (curl.exe -k -s -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" "https://localhost:8443/api/v1/vulnerabilidades" | ConvertFrom-Json).Count
-if ($vulnsPrevias -eq $vulnsPosteriores) {
-    Write-Host "ROLLBACK EXITOSO: El catalogo sigue intacto ($vulnsPrevias == $vulnsPosteriores)" -ForegroundColor Green
-} else {
-    Write-Host "ERROR CRITICO: Variacion inesperada en PostgreSQL" -ForegroundColor Red
-}
-
-
-# 11. Consultar historial completo de lotes
-curl.exe -k -s -u "admin@vulnfollowup.local:Admin#Vuln2026!" "https://localhost:8443/api/v1/importaciones"
+# 6. Importación JSON (Solo ADMIN): Caso negativo ANALYST (403), Sintaxis rota (400), Rollback VFU-ERR-0001 (202 -> FALLIDO)
+curl.exe -k -i -u "analyst@vulnfollowup.local:Analyst#Vuln2026!" -F "file=@data/invalid/vulnerabilities_invalid_rollback.json" "https://localhost:8443/api/v1/importaciones/vulnerabilidades"
+curl.exe -k -i -u "admin@vulnfollowup.local:Admin#Vuln2026!" -F "file=@data/invalid/vulnerabilities_malformed_syntax.json" "https://localhost:8443/api/v1/importaciones/vulnerabilidades"
+$lote = curl.exe -k -s -u "admin@vulnfollowup.local:Admin#Vuln2026!" -F "file=@data/invalid/vulnerabilities_invalid_rollback.json" "https://localhost:8443/api/v1/importaciones/vulnerabilidades" | ConvertFrom-Json
+Start-Sleep -Seconds 2
+curl.exe -k -s -u "admin@vulnfollowup.local:Admin#Vuln2026!" "https://localhost:8443/api/v1/importaciones/$($lote.id)"
 ```

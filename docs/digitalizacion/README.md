@@ -19,16 +19,16 @@ Este modelo manual presenta limitaciones críticas en el contexto de ciberseguri
 
 
 ## 2. Cuadro Comparativo: Proceso Tradicional vs. VulnFollowUp
-| Dimensión Operativa | Proceso Manual Tradicional (Hojas de Cálculo / Excel) | Proceso Digitalizado con VulnFollowUp | Beneficio Directo de la Transformación |
-| :--- | :--- | :--- | :--- |
-| **Almacenamiento de Datos** | Ficheros dispersos en puestos locales o carpetas de red compartidas. | Base de datos relacional centralizada (PostgreSQL 16) con restricciones ACID. | Fuente única de la verdad (*Single Source of Truth*); eliminación de versiones duplicadas. |
-| **Control de Concurrencia** | Bloqueo de ficheros ("Fichero en uso por otro usuario") o sobreescritura accidental. | Acceso concurrente multiusuario mediante API REST Java y pool de conexiones HikariCP. | Decenas de analistas pueden consultar y actualizar registros simultáneamente sin bloqueos. |
-| **Integridad Referencial** | Erratas tipográficas frecuentes en nombres de activos, IPs o códigos de inventario. | Claves foráneas y restricciones de dominio (`CHECK`, `FOREIGN KEY`, `UNIQUE`). | Imposibilidad física de registrar una vulnerabilidad sobre un activo que no existe en inventario. |
-| **Control Transaccional** | Si falla la copia de 100 registros en Excel, el usuario desconoce cuáles se pegaron. | Ingesta transaccional JDBC con control manual (`setAutoCommit(false)`, `commit`, `rollback`). | Garantía de atomicidad absoluta: o se procesa el 100% del lote o se revierte a 0 registros corruptos. |
-| **Cálculo de Severidad** | Puntuaciones CVSS asignadas a mano o subjetivamente ("esto me parece grave"). | Validación algorítmica de vectores CVSS v3.1 y v4.0 calculados matemáticamente. | Normalización del estándar internacional NIST; priorización objetiva basada en métricas reales. |
-| **Custodia de Evidencias** | Capturas de pantalla y ficheros `.log` guardados en carpetas locales sin verificar. | Registro de evidencias adjuntas con **hash criptográfico SHA-256** de 64 caracteres. | Cadena de custodia forense inmutable; garantía de no repudio ante auditorías DORA / ISO 27001. |
-| **Trazabilidad y Auditoría** | No existe registro fiable de quién modificó una celda ni cuándo lo hizo. | Registro de trazabilidad por usuario (`creado_en`, `subido_por`, `remediado_por`, logs JSONL). | Auditoría forense exhaustiva para cumplimiento de normativas financieras. |
-| **Control de Acceso (RBAC)**| Acceso total o nulo mediante contraseña de apertura del fichero Excel. | Tres roles estrictamente segregados (`ADMIN`, `ANALYST`, `VIEWER`). | Principio de mínimo privilegio: los auditores solo leen; los analistas operan; los administradores gobiernan. |
+| Dimensión Operativa | Proceso Manual Tradicional (Hojas de Cálculo / Excel) | Proceso Digitalizado con VulnFollowUp                                                                                                                                                                                      | Beneficio Directo de la Transformación |
+| :--- | :--- |:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------| :--- |
+| **Almacenamiento de Datos** | Ficheros dispersos en puestos locales o carpetas de red compartidas. | Base de datos relacional centralizada (PostgreSQL 16) con restricciones ACID.                                                                                                                                              | Fuente única de la verdad (*Single Source of Truth*); eliminación de versiones duplicadas. |
+| **Control de Concurrencia** | Bloqueo de ficheros ("Fichero en uso por otro usuario") o sobreescritura accidental. | Acceso concurrente multiusuario mediante API REST Java y pool de conexiones HikariCP.                                                                                                                                      | Decenas de analistas pueden consultar y actualizar registros simultáneamente sin bloqueos. |
+| **Integridad Referencial** | Erratas tipográficas frecuentes en nombres de activos, IPs o códigos de inventario. | Claves foráneas y restricciones de dominio (`CHECK`, `FOREIGN KEY`, `UNIQUE`).                                                                                                                                             | Imposibilidad física de registrar una vulnerabilidad sobre un activo que no existe en inventario. |
+| **Control Transaccional** | Si falla la copia de 100 registros en Excel, el usuario desconoce cuáles se pegaron. | Ingesta transaccional JDBC con control manual (`setAutoCommit(false)`, `commit`, `rollback`).                                                                                                                              | Garantía de atomicidad absoluta: o se procesa el 100% del lote o se revierte a 0 registros corruptos. |
+| **Cálculo de Severidad** | Puntuaciones CVSS asignadas a mano o subjetivamente ("esto me parece grave"). | Validación algorítmica de vectores CVSS v3.1 y v4.0 calculados matemáticamente.                                                                                                                                            | Normalización del estándar internacional NIST; priorización objetiva basada en métricas reales. |
+| **Custodia de Evidencias** | Capturas de pantalla y ficheros `.log` guardados en carpetas locales sin verificar. | Registro de evidencias adjuntas con **hash criptográfico SHA-256** de 64 caracteres.                                                                                                                                       | Cadena de custodia forense inmutable; garantía de no repudio ante auditorías DORA / ISO 27001. |
+| **Trazabilidad y Auditoría** | No existe registro fiable de quién modificó una celda ni cuándo lo hizo. | Registro de trazabilidad por usuario (creado_en, subido_por, remediado_por, auditoría SLF4J y lotes en importaciones_lote; trazabilidad extendida logs/audit.jsonl prevista en hoja de ruta como alcance futuro).          | Auditoría forense exhaustiva para cumplimiento de normativas financieras. |
+| **Control de Acceso (RBAC)**| Acceso total o nulo mediante contraseña de apertura del fichero Excel. | Tres roles estrictamente segregados (`ADMIN`, `ANALYST`, `VIEWER`).                                                                                                                                                        | Principio de mínimo privilegio: los auditores solo leen; los analistas operan; los administradores gobiernan. |
 ---
 
 
@@ -44,7 +44,7 @@ En un flujo no digitalizado, los analistas de sistemas suelen calificar las vuln
 - Desatención de fallos que permiten ejecución remota de código sin privilegios (*RCE*).
 
 ### 3.2. Digitalización en VulnFollowUp
-La plataforma implementa un motor de validación en Java (`com.vulnfollowup.backend.validador.ValidadorCvss`) que:
+La plataforma implementa la validación algorítmica CVSS en Java dentro de ImportacionLoteService y VulnerabilidadService, donde:
 1. Analiza sintácticamente la cadena del vector CVSS Base (por ejemplo, `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`).
 2. Verifica que las métricas correspondan a valores estándar de FIRST / NIST:
   - Vector de Acceso (`AV`: Network, Adjacent, Local, Physical).
@@ -64,22 +64,18 @@ La plataforma implementa un motor de validación en Java (`com.vulnfollowup.back
 ## 4. Trazabilidad en Tiempo Real y Ciclo de Vida Digital del Hallazgo
 Frente a la foto fija y obsoleta de una hoja de cálculo enviada a fin de mes, VulnFollowUp proporciona un **ciclo de remediación digital interactivo**:
 
-```
-   [ INGESTA AUTOMÁTICA O REPORTE MANUAL ]
-                      |
-                      V
-               [ 1. ABIERTO ] ------> Asignación a analista de seguridad
-                      |
-                      V
-             [ 2. EN_ANÁLISIS ] ------> ACEPTADO (Riesgo asumido justificado)
-                      |             |-> FALSO_POSITIVO (Descartado con pruebas)
-                      V
-           [ 3. EN_REMEDIACIÓN ] ---> Plan de acción con fecha límite
-                      |
-            |-------------------|
-            V                   V
-      [ MITIGADO ]        [ RESUELTO ]
-  (Parche + SHA-256)   (Doble verificación técnica)
+```mermaid
+stateDiagram-v2
+    [*] --> ABIERTO: Registro manual (POST /api/v1/hallazgos)
+    ABIERTO --> EN_REVISION: Triaje técnico inicial
+    ABIERTO --> EN_REMEDIACION: Plan de acción (POST /api/v1/remediaciones)
+    EN_REVISION --> EN_REMEDIACION: Plan de acción aprobado
+    EN_REMEDIACION --> RESUELTO: Doble verificación cruzada (PATCH /remediaciones/{id}/verificar)
+    EN_REVISION --> FALSO_POSITIVO: Descartado con evidencias técnicas
+    EN_REVISION --> RIESGO_ACEPTADO: Riesgo asumido formalmente
+    RESUELTO --> [*]
+    FALSO_POSITIVO --> [*]
+    RIESGO_ACEPTADO --> [*]
 ```
 
 
