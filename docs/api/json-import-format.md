@@ -1,10 +1,8 @@
 # Especificación de Formatos JSON de Importación - VulnFollowUp
 
-Actúa como un contrato de diseño. Aquí especifico la estructura de los ficheros JSON: qué campos existen, cuáles son obligatorios, qué tipo de dato
-debe tener cada uno (String, número, array) y qué restricciones de formato deben cumplir (por ejemplo, que el vector CVSS empiece
-por un prefijo válido o que la puntuación esté entre 0 y 10).
+Este documento define el contrato técnico de los ficheros JSON de entrada de **VulnFollowUp**: estructura de campos obligatorios y opcionales, tipos esperados (`string`, `number`, `boolean`, `array`) y restricciones de formato y validación semántica (por ejemplo, coherencia de versión y vector CVSS o rango numérico `[0.0, 10.0]`).
 
-La aplicación no acepta información a ciegas, sino que valida estrictamente los datos antes de permitir su inserción.
+El backend valida estrictamente sintaxis y reglas de negocio antes de confirmar cualquier cambio en PostgreSQL.
 
 ---
 
@@ -96,3 +94,10 @@ La aplicación no acepta información a ciegas, sino que valida estrictamente lo
   - `providers_invalid.json` (6 registros): Proveedores con CIF inválido, desbordamiento de longitud máxima ('VARCHAR'), email sin formato válido, CIF duplicado y contratos con fechas invertidas ('fecha_fin < fecha_inicio').
   - `vulnerabilities_invalid_rollback.json` (10 registros): Lote mixto (4 válidos seguidos de 6 inválidos con incoherencias CVSS, formato CVE falso y notas fuera de rango '0.0 - 10.0') para verificar el 'ROLLBACK' transaccional.
   - `vulnerabilities_malformed_syntax.json`: Archivo con sintaxis JSON rota intencionadamente para verificar el rechazo inmediato ('HTTP 400 Bad Request') antes de tocar PostgreSQL.
+
+---
+
+## 6. Documentación Relacionada
+- **Casos de uso y diagramas de flujo:** [`../architecture/use-cases-and-flows.md`](../architecture/use-cases-and-flows.md) (`CU-05` y [`flujo-importacion-json.svg`](../architecture/diagrams/flujo-importacion-json.svg)).
+- **Modelo de roles RBAC:** [`../architecture/user-role-model.md`](../architecture/user-role-model.md) (acceso exclusivo `ADMIN` en `POST /api/v1/importaciones/vulnerabilidades`).
+- **Suite Postman / Newman:** [`../../backend/tests/README.md`](../../backend/tests/README.md) y [`../testing/test-plan-core.md`](../testing/test-plan-core.md).

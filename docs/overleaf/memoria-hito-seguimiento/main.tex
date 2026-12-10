@@ -175,7 +175,11 @@
             \centering
             \IfFileExists{logonebrija.png}{%
                 \includegraphics[width=0.7\paperwidth,keepaspectratio]{logonebrija.png}%
-            }{}
+            }{%
+                \IfFileExists{capturas_demo/logonebrija.png}{%
+                    \includegraphics[width=0.7\paperwidth,keepaspectratio]{capturas_demo/logonebrija.png}%
+                }{}%
+            }
             \vfill
         }
     }
@@ -187,7 +191,11 @@
 \fancyhead[L]{%
     \IfFileExists{logoencabezado.png}{%
         \includegraphics[height=1.1cm]{logoencabezado.png}%
-    }{}%
+    }{%
+        \IfFileExists{capturas_demo/logoencabezado.png}{%
+            \includegraphics[height=1.1cm]{capturas_demo/logoencabezado.png}%
+        }{}%
+    }%
 }
 \renewcommand{\headrulewidth}{0pt}
 
@@ -240,7 +248,19 @@
     \vspace{0.15cm}
     {\normalsize Proyecto Intermodular: Desarrollo de Aplicaciones Multiplataforma (2º Curso)\par}
 
-    \vspace{1.3cm}
+    \IfFileExists{capturas_demo/logo_vulnfollowup.jpeg}{%
+        \vspace{0.45cm}%
+        \includegraphics[width=0.38\textwidth,keepaspectratio]{capturas_demo/logo_vulnfollowup.jpeg}\par
+        \vspace{0.65cm}%
+    }{%
+        \IfFileExists{logo_vulnfollowup.jpeg}{%
+            \vspace{0.45cm}%
+            \includegraphics[width=0.38\textwidth,keepaspectratio]{logo_vulnfollowup.jpeg}\par
+            \vspace{0.65cm}%
+        }{%
+            \vspace{1.3cm}%
+        }%
+    }
     \rule{\textwidth}{0.8pt}
     \vspace{0.45cm}
 
@@ -258,7 +278,7 @@
         \small
         \textbf{Resumen Ejecutivo}\par
         \vspace{0.2cm}
-        La presente memoria técnica documenta el diseño arquitectónico, el modelo de datos relacional, la estrategia de seguridad y concurrencia, los casos de uso y las evidencias de verificación correspondientes al \textbf{Hito de Seguimiento (60--70 \%)} de \textbf{VulnFollowUp}, integrado y operativo sobre la rama \texttt{desarrollo}. Construida en torno a una API REST en \textbf{Java 25 LTS} y \textbf{Spring Boot 3.5.7} bajo arquitectura de \textbf{Capas Cerradas} (\texttt{@RestController} $\rightarrow$ DTO \texttt{record} $\rightarrow$ \texttt{@Service} $\rightarrow$ \texttt{@Repository} DAO), la plataforma adopta persistencia explícita en \textbf{JDBC puro + HikariCP} sobre \textbf{PostgreSQL 16.8-bookworm} (\texttt{V001}--\texttt{V004}, 12 tablas y 18 relaciones), autenticación \emph{stateless} RBAC (\texttt{ADMIN}, \texttt{ANALYST}, \texttt{VIEWER}) cifrada por \textbf{HTTPS/TLS (8443)}, validación de arranque XML/XSD anti-XXE, ingesta masiva JSON transaccional con \emph{rollback} atómico, doble verificación cruzada con evidencias \texttt{SHA-256} y un motor concurrente Productor-Consumidor de informes PDF/CSV con notificaciones \emph{Server-Sent Events} (\textbf{SSE}). Asimismo, recoge el avance funcional del cliente \texttt{desktop-client/} (\textbf{Angular 22.1.8 + Ionic 9.0.15}), la verificación híbrida mediante \textbf{52 peticiones / 55 aserciones Postman} y \textbf{5 suites JUnit 5 (19 escenarios)}, la coordinación de despliegue con \textbf{2º ASIR} vía VPN \textbf{Tailscale} y el progreso de los módulos transversales junto a la declaración de uso responsable de IA.
+        La presente memoria técnica documenta el diseño arquitectónico, el modelo de datos relacional, la estrategia de seguridad y concurrencia, los casos de uso y las evidencias de verificación correspondientes al \textbf{Hito de Seguimiento (60--70 \%)} de \textbf{VulnFollowUp}, integrado y operativo sobre la rama \texttt{desarrollo}. Construida en torno a una API REST en \textbf{Java 25 LTS} y \textbf{Spring Boot 3.5.7} bajo arquitectura de \textbf{Capas Cerradas} (\texttt{@RestController} $\rightarrow$ DTO \texttt{record} $\rightarrow$ \texttt{@Service} $\rightarrow$ \texttt{@Repository} DAO), la plataforma adopta persistencia explícita en \textbf{JDBC puro + HikariCP} sobre \textbf{PostgreSQL 16.8-bookworm} (\texttt{V001}--\texttt{V004}, 12 tablas y 18 relaciones), autenticación \emph{stateless} RBAC (\texttt{ADMIN}, \texttt{ANALYST}, \texttt{VIEWER}) cifrada por \textbf{HTTPS/TLS (8443)}, validación de arranque XML/XSD anti-XXE, ingesta masiva JSON transaccional con \emph{rollback} atómico, doble verificación cruzada con evidencias \texttt{SHA-256} y un motor concurrente Productor-Consumidor de informes PDF/CSV con notificaciones \emph{Server-Sent Events} (\textbf{SSE}). Asimismo, recoge el avance funcional del cliente \texttt{desktop-client/} (\textbf{Angular 22.1.8 + Ionic 9.0.15}), el respaldo estático UI/UX móvil (\nolinkurl{docs/ui/}), la verificación híbrida mediante \textbf{53 peticiones / 55 aserciones Postman} y \textbf{5 suites JUnit 5 (19 escenarios)}, la coordinación de despliegue con \textbf{2º ASIR} vía VPN \textbf{Tailscale} y el progreso de los módulos transversales junto a la declaración formal de uso responsable de IA.
     \end{minipage}
 
     \vfill
@@ -269,8 +289,8 @@
         \textbf{Ciclo y grupo:} Ciclo Formativo de Grado Superior --- Desarrollo de Aplicaciones Multiplataforma (DAM 2)\\
         \textbf{Curso académico:} 2026/2027\\
         \textbf{Fecha de entrega:} 11 de diciembre de 2026 (23:59 h)\\
-        \textbf{Tutor/a del proyecto:} \porconfirmar{Nombre del profesorado tutor del Proyecto Intermodular --- Instituto Nebrija}\\
-        \textbf{Archivo de entrega individual:} \texttt{DAM2\_vulnfollowup\_vdic\_\porconfirmar{ApellidoNombre}.pdf}
+        \textbf{Tutor/a del proyecto:} Todos los profesores de segundo de DAM\\
+        \textbf{Identificación de entrega (\texttt{.zip}):} \nolinkurl{DAM2_vulnfollowup_vdic_sergiobarahona1_mateogarcia_ivannasimosa.zip}
     \end{flushleft}
 \end{titlepage}
 \ClearShipoutPicture
@@ -384,7 +404,7 @@ La Tabla~\ref{tab:stack-tecnologico} consolida las herramientas y versiones exac
         \addlinespace[3pt]
         Clientes y API & \textbf{Angular 22.1.8}, \textbf{Ionic 9.0.15}, \textbf{TypeScript \textasciitilde{}6.0.0}, \textbf{RxJS \textasciitilde{}7.8.2}, \textbf{Ionicons 8.1.1} & \nolinkurl{desktop-client/} operativo (login, layout por roles, CRUD activos, 11 modelos y 11 servicios); \nolinkurl{android-app/} pendiente de confirmación PMDM (\texttt{ADR-005}). \\
         \addlinespace[3pt]
-        Pruebas y CI/CD & \textbf{Postman}, \texttt{curl.exe}, \textbf{JUnit 5 + Mockito + MockMvc} (5 suites / 19 escenarios), \textbf{GitHub Actions} & Batería manual (52 peticiones / 55 aserciones HTTPS 8443), pruebas automáticas (\texttt{mvn test}) y flujo CI \nolinkurl{repo-hygiene.yml} (\texttt{contents: read}). \\
+        Pruebas y CI/CD & \textbf{Postman}, \texttt{curl.exe}, \textbf{JUnit 5 + Mockito + MockMvc} (5 suites / 19 escenarios), \textbf{GitHub Actions} & Batería automatizada en \nolinkurl{backend/tests/} (53 peticiones / 55 aserciones HTTPS 8443), pruebas automáticas (\texttt{mvn test}) y flujo CI \nolinkurl{repo-hygiene.yml} (\texttt{contents: read}). \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -712,9 +732,9 @@ La Tabla~\ref{tab:controladores-api} inventaría los \textbf{12 controladores RE
 
 \subsection{Datos Sintéticos y Pruebas Manuales en Postman (Evidencias 1 a 8)}
 
-Conforme a \texttt{SECURITY.md}, todas las pruebas emplean datos 100 \% sintéticos: semillas \texttt{S001}--\texttt{S004} (usuarios con hash BCrypt de coste 12 y escenarios DORA como \emph{CloudSecure Iberia S.A.} / \texttt{CTR-2024-CSEC-002} y \emph{HostingSur S.L.}), lotes válidos (\nolinkurl{data/valid/assets.json}, \texttt{providers.json}, \texttt{vulnerabilities\_valid.json}) y lotes negativos (\nolinkurl{data/invalid/assets_invalid.json}, \texttt{providers\_invalid.json}, \texttt{vulnerabilities\_invalid\_rollback.json} y \texttt{vulnerabilities\_malformed\_syntax.json}). La batería completa en \nolinkurl{docs/testing/postman/} ejecutada sobre \texttt{https://localhost:8443} supera \textbf{52 peticiones y 55 aserciones}, respaldada por las capturas recogidas a continuación:
+Conforme a \texttt{SECURITY.md}, todas las pruebas emplean datos 100 \% sintéticos: semillas \texttt{S001}--\texttt{S004} (usuarios con hash BCrypt de coste 12 y escenarios DORA como \emph{CloudSecure Iberia S.A.} / \texttt{CTR-2024-CSEC-002} y \emph{HostingSur S.L.}), lotes válidos (\nolinkurl{data/valid/assets.json}, \texttt{providers.json}, \texttt{vulnerabilities\_valid.json}) y lotes negativos (\nolinkurl{data/invalid/assets_invalid.json}, \texttt{providers\_invalid.json}, \texttt{vulnerabilities\_invalid\_rollback.json} y \texttt{vulnerabilities\_malformed\_syntax.json}). La batería completa en \nolinkurl{backend/tests/} ejecutada sobre \texttt{https://localhost:8443} alcanza \textbf{53 peticiones y 55 aserciones} (incluidos los tres perfiles \texttt{ADMIN}, \texttt{ANALYST} y \texttt{VIEWER}), respaldada por las capturas recogidas a continuación:
 
-\evidenciafigura{1_resumenGlobal_estructuraPostman.png}{1\_resumenGlobal\_estructuraPostman.png}{Estructura de la colección VulnFollowUp API REST y ejecución íntegra de la batería de pruebas de integración (52 peticiones / 55 aserciones superadas) sobre HTTPS (8443).}{fig:postman-1}
+\evidenciafigura{1_resumenGlobal_estructuraPostman.png}{1\_resumenGlobal\_estructuraPostman.png}{Estructura de la colección VulnFollowUp API REST y ejecución íntegra de la batería de pruebas de integración (53 peticiones / 55 aserciones superadas) sobre HTTPS (8443).}{fig:postman-1}
 
 \evidenciafigura{2_loginCorrecto_sin_fugaDeContrasena.png}{2\_loginCorrecto\_sin\_fugaDeContrasena.png}{Verificación de autenticación segura (\texttt{POST /api/v1/auth/login}) mediante BCrypt y validación de DTO de salida sin exposición de \texttt{passwordHash}.}{fig:postman-2a}
 
@@ -760,7 +780,7 @@ Las pruebas unitarias, de seguridad web y de integración real en PostgreSQL sum
         \addlinespace[3pt]
         \texttt{\seqsplit{ContratoActivoProveedorIntegrationTest}} & 3 & Integración DAO/Servicio real frente a PostgreSQL 16.8: proveedores, contratos DORA, activos e IP nativa \texttt{INET}. & 3/3 en verde (Docker activo) \\
         \midrule
-        \textbf{Total batería (\texttt{mvn clean test})} & \textbf{19} & Ejecución íntegra con PostgreSQL en Docker levantado y sembrado. & \textbf{19/19 (\porconfirmar{Tiempo s})} \\
+        \textbf{Total batería (\texttt{mvn clean test})} & \textbf{19} & Ejecución íntegra con PostgreSQL en Docker levantado y sembrado. & \textbf{19/19 (39,12 s)} \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -787,9 +807,38 @@ Implementado con \textbf{Angular 22.1.8} (\emph{standalone components} + \emph{s
 
 \evidenciafigura{captura_desktop_login_activos.png}{captura\_desktop\_login\_activos.png}{Vistas operativas de \texttt{desktop-client/} (Angular 22 + Ionic 9): \texttt{LoginPage} e inventario CRUD de \texttt{ActivosPage} conectado a HTTPS 8443.}{fig:desktop-client}
 
-\subsection{Wireframes Figma, Respaldo Estático y Cliente Móvil (\texttt{ADR-005})}
+\subsection{Wireframes Figma, Respaldo Estático, Navegación y Cliente Móvil (\texttt{ADR-005})}
 
-Antes de abrir el desarrollo de las vistas restantes marcadas como \emph{Próx.} en \texttt{MainLayoutComponent}, el equipo ultima la congelación del prototipo visual en \textbf{Figma} (\porconfirmar{Enlace público de solo lectura al proyecto Figma}) junto a su respaldo estático en \nolinkurl{docs/ui/}. Por su parte, \nolinkurl{android-app/} permanece acotado bajo \texttt{ADR-005} a la espera de confirmar con PMDM si se empaqueta el cliente Ionic mediante Capacitor o se desarrolla un cliente nativo independiente consumiendo la misma API REST v1.
+El equipo ha consolidado el respaldo estático del prototipo UI/UX dentro de \nolinkurl{docs/ui/} (\nolinkurl{Navegacion_movil_VulnFollowUp.pdf}, \nolinkurl{Navegacion_movil_VulnFollowUp.png}, \nolinkurl{logo_vulnfollowup.jpeg} y \nolinkurl{docs/ui/README.md}), enlazado con el prototipo en \textbf{Figma} (\url{https://www.figma.com/design/UalTdT8uMbViLj1Qv78czX/VulnFollowUp?node-id=0-1&t=UUslq3kpTIEFZCdK-1}). Por su parte, \nolinkurl{android-app/} permanece acotado bajo \texttt{ADR-005} a la espera de confirmar con PMDM el empaquetado mediante Capacitor frente a un cliente nativo consumiendo la misma API REST v1.
+
+La Figura~\ref{fig:navegacion-movil} recoge la secuencia de las \textbf{5 pantallas móviles} (\texttt{390x844 px}): \textbf{1. Login} $\rightarrow$ \textbf{2. Dashboard} $\rightarrow$ \textbf{3. Hallazgos} $\rightarrow$ \textbf{4. Detalle del hallazgo} $\rightarrow$ \textbf{5. Activos}. Las operaciones administrativas maestras (alta/baja lógica de activos, proveedores TIC, contratos DORA, carga masiva JSON e informes PDF/CSV) se mantienen en \nolinkurl{desktop-client/}. La Tabla~\ref{tab:ui-endpoints} resume la correspondencia exacta entre vistas y endpoints:
+
+\evidenciafigura{Navegacion_movil_VulnFollowUp.png}{Navegacion\_movil\_VulnFollowUp.png}{Flujo secuencial UI/UX móvil de VulnFollowUp en 5 pantallas (390x844 px): Login, Dashboard, Hallazgos, Detalle del hallazgo y Activos.}{fig:navegacion-movil}
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Correspondencia entre pantallas UI/UX, control RBAC y endpoints REST}
+    \label{tab:ui-endpoints}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\hsize=0.62\hsize\raggedright\arraybackslash}X >{\hsize=1.18\hsize\raggedright\arraybackslash}X >{\hsize=1.20\hsize\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Pantalla UI} & \textbf{Acción de usuario y flujo} & \textbf{Endpoint REST (\texttt{/api/v1}) y RBAC} \\
+        \midrule
+        \textbf{1. Login} & Comprobación TLS y autenticación por email con redirección al cuadro de mando. & \texttt{GET} \nolinkurl{/health}; \texttt{POST} \nolinkurl{/auth/login} (Público, \texttt{BCrypt}). \\
+        \addlinespace[3pt]
+        \textbf{2. Dashboard} & KPIs de hallazgos, activos críticos y tarjeta resumen de alertas DORA (solo lectura). & \texttt{GET} \nolinkurl{/hallazgos}, \nolinkurl{/activos?criticidad=CRITICA}, \nolinkurl{/contratos/alertas-dora} (Todos). \\
+        \addlinespace[3pt]
+        \textbf{3. Hallazgos} & Listado filtrable por los 6 estados de \texttt{V003} y botón \texttt{+ Nuevo} hacia detalle. & \texttt{GET} \nolinkurl{/hallazgos} (Todos); \texttt{POST} \nolinkurl{/hallazgos} (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[3pt]
+        \textbf{4. Detalle del hallazgo} & Transición de estado, plan de remediación, doble verificación cruzada, evidencias \texttt{SHA-256} y notas. & \texttt{GET} \nolinkurl{/hallazgos/}\texttt{\{id\}}, \texttt{PATCH} \nolinkurl{/estado}, \texttt{POST} \nolinkurl{/remediaciones}, \texttt{PATCH} \nolinkurl{/verificar}, \texttt{POST} \nolinkurl{/evidencias/upload}, \texttt{POST} \nolinkurl{/comentarios} (\texttt{ADMIN}/\texttt{ANALYST}). \\
+        \addlinespace[3pt]
+        \textbf{5. Activos} & Inventario buscable, filtro por criticidad, edición técnica y alta/baja en web. & \texttt{GET} \nolinkurl{/activos} (Todos); \texttt{PUT} (\texttt{ADMIN}/\texttt{ANALYST}); \texttt{POST}/\texttt{DELETE} en web (\texttt{ADMIN}). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 \FloatBarrier
 
@@ -820,21 +869,21 @@ La Tabla~\ref{tab:modulos-transversales} resume el estado de avance y la documen
         \addlinespace[3pt]
         Sostenibilidad Aplicada & \nolinkurl{docs/sostenibilidad/README.md} & Documentado e integrado: eficiencia del código Java 25, contención de recursos con colas acotadas y Docker, y extensión de la vida útil segura de activos TIC mediante remediación temprana. \\
         \addlinespace[3pt]
-        Inglés Profesional y Ampliación de Inglés & \nolinkurl{docs/english/README.md} y \nolinkurl{README.md} & \nolinkurl{README.md} técnico completo en inglés y espacio \nolinkurl{docs/english/} preparado; glosario CVSS/DORA y guion de presentación planificados para cierre. \\
+        Inglés Profesional y Ampliación de Inglés & \nolinkurl{docs/english/README.md} y \nolinkurl{README.md} & Documentado e integrado (PR \#11): resumen técnico de arquitectura, seguridad y concurrencia en inglés, glosario CVSS/DORA y guion de defensa oral. \\
         \addlinespace[3pt]
-        Itinerario Personal para la Empleabilidad II (IPE II) & \nolinkurl{docs/ipe/README.md} & Espacio preparado en \nolinkurl{docs/ipe/}; desarrollo del análisis de perfiles de ciberseguridad/desarrollo, prevención TIC y trabajo en equipo asignado en fase final. \\
+        Itinerario Personal para la Empleabilidad II (IPE II) & \nolinkurl{docs/ipe/README.md} & Documentado e integrado (PR \#11): análisis de perfiles de ciberseguridad/desarrollo, reparto de roles, flujo colaborativo y PRL en puestos IT/SOC. \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-\subsection{Declaración de Uso Responsable de Inteligencia Artificial (\texttt{ai-usage.md})}
+\subsection{Declaración Formal de Uso Responsable de Inteligencia Artificial (\texttt{ai-usage.md})}
 
-En cumplimiento estricto de las normas acordadas en \nolinkurl{docs/planning/ai-usage.md}, el equipo declara que el empleo de asistentes de Inteligencia Artificial durante este Hito de Seguimiento (60--70 \%) se ha regido por los siguientes principios:
+En cumplimiento estricto de las normas acordadas en \nolinkurl{docs/planning/ai-usage.md} y del anexo formal de uso de IA del equipo, el empleo de herramientas de Inteligencia Artificial durante el proyecto se ha regido de forma ética, transparente y subordinada a las decisiones del equipo:
 
 \begin{itemize}
-    \item \textbf{Regla del 100 \% de comprensión y autoría:} ningún fragmento de código Java/TypeScript, consulta SQL, configuración Docker o bloque documental asistido por IA se ha integrado en \texttt{desarrollo} sin revisión cruzada mediante \emph{Pull Request} y sin capacidad total por parte del equipo para explicarlo línea a línea en defensa técnica.
-    \item \textbf{Ámbitos de apoyo autorizados:} estructuración inicial de documentación técnica y diagramas, contraste de alternativas arquitectónicas (JDBC puro + DAO frente a JPA en \texttt{ADR-004}), apoyo en sintaxis PostgreSQL / concurrencia / Angular Signals y generación de datos sintéticos ficticios para \texttt{S001}--\texttt{S004}, \nolinkurl{data/valid/} y \nolinkurl{data/invalid/}.
-    \item \textbf{Exclusión absoluta de secretos y datos reales:} en ningún momento se han introducido contraseñas locales (\nolinkurl{secrets/*.txt}), ficheros \texttt{.env}, almacenes \texttt{.p12}, tokens ni datos personales reales en herramientas de IA.
+    \item \textbf{Herramientas declaradas y ámbitos concretos:} \textbf{ChatGPT (OpenAI)} se empleó en la planificación operativa semanal (generando cada domingo la hoja de ruta a partir de las decisiones previas de arquitectura y reparto) y en el apoyo de redacción/cohesión documental; \textbf{Google Antigravity} se utilizó tanto en modo \textbf{IDE} como \textbf{conversacional} como apoyo puntual en código Java (backend) y Angular/Ionic (frontend), resolución de dudas conceptuales, analogías de aprendizaje y contraste de enfoques (\emph{segundas opiniones}), además de la elaboración de datos sintéticos en \texttt{S001}--\texttt{S004}, \nolinkurl{data/valid/} y \nolinkurl{data/invalid/}.
+    \item \textbf{Supervisión, pruebas y validación humana:} cada fragmento de código, consulta SQL, prueba o texto documental asistido por IA fue analizado, comprendido línea a línea, adaptado, validado mediante pruebas funcionales/unitarias e integrado manualmente por \textbf{Mateo García Carrasco}, \textbf{Ivanna Simosa Subero} y \textbf{Sergio Barahona Martín} vía \emph{Pull Request}.
+    \item \textbf{Exclusión absoluta de secretos y compromiso de autoría:} en ningún momento se introdujeron contraseñas locales (\nolinkurl{secrets/*.txt}), ficheros \texttt{.env}, almacenes \texttt{.p12}, tokens ni datos reales en herramientas de IA. Los tres integrantes asumen íntegramente la autoría, arquitectura y funcionamiento completo del proyecto.
 \end{itemize}
 
 \FloatBarrier
@@ -851,7 +900,7 @@ Al alcanzar este hito de seguimiento integrado en \texttt{desarrollo}, el trabaj
 \begin{enumerate}
     \item \textbf{Viabilidad de un núcleo backend transparente sin dependencias opacas:} implementar el servidor en Java 25 y Spring Boot 3.5.7 sobre \textbf{JDBC puro, HikariCP y PostgreSQL 16.8} (\texttt{ADR-004}) otorga control literal sobre consultas (\texttt{INET}, \texttt{ON CONFLICT}, \texttt{RETURNING}) y transacciones explícitas en procesos críticos como importación masiva y verificación dual.
     \item \textbf{Seguridad y cumplimiento normativo ejecutables y verificables:} la validación XML/XSD anti-XXE previa al arranque, TLS en puerto 8443 sin secretos versionados, RBAC \emph{stateless} con bloqueo de autoverificación, saneamiento con huella \texttt{SHA-256}, alertas DORA y motor PDF/CSV protegido contra saturación (\texttt{429}) e inyección CSV (\texttt{CWE-1236}) funcionan de manera integrada y conectan ya con el cliente web/escritorio.
-    \item \textbf{Reducción objetiva de riesgos gracias a la verificación híbrida:} combinar baterías sintéticas (\texttt{S001}--\texttt{S004} y \texttt{data/}), las 52 peticiones Postman, las \textbf{5 suites JUnit 5 (19 escenarios)} y el control continuo en \nolinkurl{repo-hygiene.yml} proporciona una red de seguridad sólida frente a regresiones.
+    \item \textbf{Reducción objetiva de riesgos gracias a la verificación híbrida:} combinar baterías sintéticas (\texttt{S001}--\texttt{S004} y \texttt{data/}), las 53 peticiones Postman en \nolinkurl{backend/tests/}, las \textbf{5 suites JUnit 5 (19 escenarios)} y el control continuo en \nolinkurl{repo-hygiene.yml} proporciona una red de seguridad sólida frente a regresiones.
     \item \textbf{Importancia del gobierno del repositorio en equipo:} comenzar en repositorio privado hasta auditar credenciales, canalizar todo cambio vía \emph{Pull Request} desde ramas \texttt{trabajo/*} hacia \texttt{desarrollo} y reservar \texttt{main} congelada en \texttt{a315522} ha permitido coordinar a los tres integrantes manteniendo estabilidad técnica y transparencia sobre el alcance restante.
 \end{enumerate}
 
@@ -860,10 +909,10 @@ Al alcanzar este hito de seguimiento integrado en \texttt{desarrollo}, el trabaj
 Para culminar el proyecto en el tramo final (70--100 \%) se planifican las siguientes actuaciones concretas:
 
 \begin{itemize}
-    \item \textbf{Cierre de interfaces UI/UX y cliente web (\nolinkurl{desktop-client/}):} congelar los bocetos de Figma con respaldo estático en \nolinkurl{docs/ui/}, actualizar \texttt{README.md} con el estado actual y completar las vistas conectadas restantes aprovechando los 11 servicios Angular ya desarrollados (Hallazgos, Vulnerabilidades CVSS, Proveedores TIC, Contratos DORA, Importación JSON e Informes/SSE).
+    \item \textbf{Cierre del cliente web (\nolinkurl{desktop-client/}):} tras consolidar el respaldo UI/UX en \nolinkurl{docs/ui/} y actualizar \texttt{README.md}, completar las vistas conectadas restantes aprovechando los 11 servicios Angular ya desarrollados (Hallazgos, Vulnerabilidades CVSS, Proveedores TIC, Contratos DORA, Importación JSON e Informes/SSE).
     \item \textbf{Cliente móvil Android (\texttt{ADR-005}) y procesos complementarios:} cerrar con PMDM la estrategia de \nolinkurl{android-app/} y valorar la ampliación de historial persistente de informes y auditoría estructurada si el alcance final lo requiere.
     \item \textbf{Despliegue conjunto con 2º ASIR y pruebas E2E:} completar el Despliegue 2 con el Grupo 1 de 2º ASIR (canal Slack \texttt{\#grupo-3}) utilizando la red VPN \textbf{Tailscale} hacia \texttt{vulnserver} (\nolinkurl{100.75.19.101}, tras validar la demo preliminar del 09-12-2026), ejecutando la colección Postman y la aplicación cliente completa contra el servidor desplegado.
-    \item \textbf{CI ampliado y promoción controlada a \texttt{main}:} incorporar ejecución automatizada de compilación/pruebas Maven en GitHub Actions, completar \nolinkurl{docs/ipe/} y \nolinkurl{docs/english/} y realizar el \emph{Pull Request} final desde \texttt{desarrollo} hacia \texttt{main} con etiquetado de versión estable \texttt{v1.0.0}.
+    \item \textbf{CI ampliado y promoción controlada a \texttt{main}:} incorporar ejecución automatizada de compilación/pruebas Maven en GitHub Actions y realizar el \emph{Pull Request} final desde \texttt{desarrollo} hacia \texttt{main} con etiquetado de versión estable \texttt{v1.0.0}.
 \end{itemize}
 
 \FloatBarrier

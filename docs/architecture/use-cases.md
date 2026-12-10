@@ -1,5 +1,7 @@
 ## Índice de Casos de Uso
 
+> **Nota de referencia:** este catálogo base se complementa con [`use-cases-and-flows.md`](./use-cases-and-flows.md) (`CU-01` a `CU-09`, incluyendo gestión de usuarios/activos y diagramas vectoriales `.svg` en `diagrams/`).
+
 | ID | Caso de Uso | Actores Principales |
 | :---: | :--- | :--- |
 | `CU-01` | Autenticación y Salud del Servicio | Público (`ADMIN`, `ANALYST`, `VIEWER`) |
@@ -12,12 +14,6 @@
 | `CU-08` | Auditoría y Supervisión de Solo Lectura | `VIEWER` |
 
 ---
-
-
-
-
-
-
 
 ## `CU-01`: Autenticación y Salud del Servicio
 
@@ -42,12 +38,6 @@
 
 ---
 
-
-
-
-
-
-
 ## `CU-02`: Proveedores TIC, Contratos y Alertas DORA
 
 - **ID y Nombre**: `CU-02` — Gestión de proveedores TIC, contratos SLA y supervisión de vencimientos DORA.
@@ -66,13 +56,6 @@
 - **Endpoints**: `GET/POST/PUT/DELETE /api/v1/proveedores`, `GET/POST/PUT/DELETE /api/v1/contratos`, `GET /api/v1/contratos/alertas-dora`.
 
 ---
-
-
-
-
-
-
-
 
 ## `CU-03`: Inventario de Activos Tecnológicos
 
@@ -94,14 +77,6 @@
 
 ---
 
-
-
-
-
-
-
-
-
 ## `CU-04`: Catálogo CVSS e Importación Masiva JSON
 
 - **ID y Nombre**: `CU-04` — Registro manual de vulnerabilidades CVSS e importación asíncrona de lotes JSON con rollback JDBC.
@@ -121,16 +96,6 @@
 
 ---
 
-
-
-
-
-
-
-
-
-
-
 ## `CU-05`: Registro y Ciclo de Vida de Hallazgos
 
 - **ID y Nombre**: `CU-05` — Vinculación de vulnerabilidades sobre activos concretos y transición de estados operativos.
@@ -142,22 +107,12 @@
   3. Conforme avanza el análisis técnico, el `ADMIN` o `ANALYST` actualiza el estado mediante `PATCH /api/v1/hallazgos/{id}/estado` dentro de los **6 estados reales de `V003`**: `ABIERTO`, `EN_REVISION`, `EN_REMEDIACION`, `RESUELTO`, `FALSO_POSITIVO`, `RIESGO_ACEPTADO`.
 - **Flujos Alternativos y Errores**:
   - **FA-01 (Par activo-vulnerabilidad duplicado)**: Si ya existe el par `(activo_id, vulnerabilidad_id)` (restricción `UNIQUE` en `V003`) ➔ **`409 Conflict`**.
-  - **FA-02 (Transición de estado inválida)**: Intentar saltar a un estado no permitido desde el estado actual ➔ **`409 Conflict`** / `400 Bad Request`.
+  - **FA-02 (Transición de estado inválida)**: Intentar saltar a un estado no permitido desde el estado actual ➔ **`409 Conflict`** (`400 Bad Request` únicamente si el estado viene vacío o no existe entre los 6 permitidos).
   - **FA-03 (Intento de escritura por `VIEWER`)**: Bloqueado por `SecurityConfig` ➔ **`403 Forbidden`**.
 - **Postcondición**: Hallazgo creado o actualizado en PostgreSQL con trazabilidad completa del estado operativo.
 - **Endpoints**: `GET /api/v1/hallazgos`, `GET /api/v1/hallazgos/{id}`, `GET /api/v1/hallazgos/activo/{activoId}`, `POST /api/v1/hallazgos`, `PATCH /api/v1/hallazgos/{id}/estado`.
 
 ---
-
-
-
-
-
-
-
-
-
-
 
 ## `CU-06`: Remediación, Evidencias SHA-256 y Doble Verificación
 
@@ -165,7 +120,7 @@
 - **Actores**: `ADMIN`, `ANALYST` (ejecución y verificación cruzada), `VIEWER` (lectura).
 - **Precondiciones**: Hallazgo existente en estado operable (`ABIERTO`, `EN_REVISION` o `EN_REMEDIACION`) y al menos dos usuarios autorizados distintos (`ADMIN`/`ANALYST`) para completar la doble verificación.
 - **Flujo Principal**:
-  1. Un `ADMIN` o `ANALYST` crea un plan de remediación en `POST /api/v1/remediaciones` (plan de acción y fecha límite). Automáticamente el backend toma al usuario autenticado desde `SecurityContextHolder` (anti-suplantación) y cambia el hallazgo a **`EN_REMEDIACION`**.
+  1. Un `ADMIN` o `ANALYST` crea un plan de remediación en `POST /api/v1/remediaciones` (plan de acción y fecha límite). Automáticamente el backend toma al usuario autenticado desde `SecurityContextHelper` (apoyado en `SecurityContextHolder`, anti-suplantación) y cambia el hallazgo a **`EN_REMEDIACION`**.
   2. El técnico añade notas de seguimiento en `POST /api/v1/comentarios`.
   3. El técnico adjunta una evidencia real (`multipart/form-data` con parámetros `archivo`, `hallazgoId` y opcional `remediacionId`) en `POST /api/v1/evidencias/upload`. `EvidenciaService` valida protección anti-*Path Traversal*, guarda el archivo con límite de `10 MB`, calcula el resumen criptográfico **`SHA-256`** de 64 caracteres hexadecimales y persiste los metadatos.
   4. Un **segundo usuario autorizado distinto al creador** ejecuta `PATCH /api/v1/remediaciones/{id}/verificar`.
@@ -179,28 +134,16 @@
 
 ---
 
-
-
-
-
-
-
-
-
-
-
-
-
 ## `CU-07`: Informes Concurrentes PDF/CSV y SSE
 
 - **ID y Nombre**: `CU-07` — Generación asíncrona de informes ejecutivos en formato PDF/CSV con notificaciones push SSE.
 - **Actores**: `ADMIN`, `ANALYST` (solicitar generación y consultar/descargar), `VIEWER` (consultar métricas, suscribirse SSE y descargar).
-- **Precondiciones**: Usuario autenticado y motor concurrente activo en `InformeConcurrenteService` (`ArrayBlockingQueue(5)` + `ThreadPoolExecutor` de 2 workers + `ConcurrentHashMap`).
+- **Precondiciones**: Usuario autenticado y motor concurrente activo en `InformeService` (`ArrayBlockingQueue(5)` + `ThreadPoolExecutor` de 2 workers + `ConcurrentHashMap`).
 - **Flujo Principal**:
   1. Un `ADMIN` o `ANALYST` envía `POST /api/v1/informes` con formato (`PDF` o `CSV`) y filtros opcionales (`estadoHallazgo`, `severidad`, `titulo`).
   2. El servidor encola la tarea en `ArrayBlockingQueue(5)` y responde inmediatamente **`202 Accepted`** con el UUID del informe en estado `EN_COLA`.
   3. El cliente abre el flujo push **SSE** (`GET /api/v1/informes/{id}/eventos`) y, opcionalmente, consulta métricas en `GET /api/v1/informes/metricas` o estado en `GET /api/v1/informes/{id}`.
-  4. El hilo despachador y los workers de `ThreadPoolExecutor` recopilan agregados reales desde `InformeDao`, generan el documento (OpenPDF `2.0.3` para PDF o texto CSV) y emiten el evento SSE **`informe-listo`** a través de `SseEmitter`.
+  4. El hilo despachador y los workers de `ThreadPoolExecutor` recopilan agregados reales desde los DAOs existentes (`ActivoDao`, `VulnerabilidadDao`, `HallazgoDao` y `UsuarioDao`), generan el documento (OpenPDF `2.0.3` para PDF o texto CSV) y emiten el evento SSE **`informe-listo`** a través de `SseEmitter`.
   5. El cliente descarga el binario desde `GET /api/v1/informes/{id}/descargar` (`200 OK`, `Blob`).
 - **Flujos Alternativos y Errores**:
   - **FA-01 (Saturación de cola concurrente)**: Si la cola acotada (`ArrayBlockingQueue(5)`) y los workers están saturados ante múltiples peticiones simultáneas ➔ **`429 Too Many Requests`**.
@@ -210,19 +153,6 @@
 - **Endpoints**: `POST /api/v1/informes`, `GET /api/v1/informes/metricas`, `GET /api/v1/informes/{id}`, `GET /api/v1/informes/{id}/eventos`, `GET /api/v1/informes/{id}/descargar`.
 
 ---
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ## `CU-08`: Auditoría y Supervisión de Solo Lectura
 
