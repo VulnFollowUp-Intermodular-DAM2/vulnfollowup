@@ -4,6 +4,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 
 # Raíz del repositorio (el script vive en scripts/)
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -78,7 +79,13 @@ try {
         Remove-Item -Force $DestinoZip
     }
 
-    Compress-Archive -Path (Join-Path $StagingDir "*") -DestinationPath $DestinoZip -CompressionLevel Optimal -Force
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::CreateFromDirectory(
+        $StagingDir,
+        $DestinoZip,
+        [System.IO.Compression.CompressionLevel]::Optimal,
+        $false
+    )
 
     $zipInfo = Get-Item $DestinoZip
     Write-Host ""
