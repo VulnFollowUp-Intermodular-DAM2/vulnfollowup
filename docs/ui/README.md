@@ -2,7 +2,7 @@
 
 Este directorio conserva la identidad visual y el respaldo estático del prototipo de interfaces de **VulnFollowUp** correspondiente al Hito de Seguimiento (60–70 %).
 
-- **Enlace público de solo lectura a Figma:** `[PENDIENTE: Enlace público de solo lectura al proyecto Figma]`
+- **Enlace público de solo lectura a Figma:** [VulnFollowUp — Prototipo Figma (solo lectura)](https://www.figma.com/design/UalTdT8uMbViLj1Qv78czX/VulnFollowUp?node-id=0-1&t=UUslq3kpTIEFZCdK-1)
 
 ---
 

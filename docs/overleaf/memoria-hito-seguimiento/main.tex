@@ -175,7 +175,11 @@
             \centering
             \IfFileExists{logonebrija.png}{%
                 \includegraphics[width=0.7\paperwidth,keepaspectratio]{logonebrija.png}%
-            }{}
+            }{%
+                \IfFileExists{capturas_demo/logonebrija.png}{%
+                    \includegraphics[width=0.7\paperwidth,keepaspectratio]{capturas_demo/logonebrija.png}%
+                }{}%
+            }
             \vfill
         }
     }
@@ -187,7 +191,11 @@
 \fancyhead[L]{%
     \IfFileExists{logoencabezado.png}{%
         \includegraphics[height=1.1cm]{logoencabezado.png}%
-    }{}%
+    }{%
+        \IfFileExists{capturas_demo/logoencabezado.png}{%
+            \includegraphics[height=1.1cm]{capturas_demo/logoencabezado.png}%
+        }{}%
+    }%
 }
 \renewcommand{\headrulewidth}{0pt}
 
@@ -281,8 +289,8 @@
         \textbf{Ciclo y grupo:} Ciclo Formativo de Grado Superior --- Desarrollo de Aplicaciones Multiplataforma (DAM 2)\\
         \textbf{Curso académico:} 2026/2027\\
         \textbf{Fecha de entrega:} 11 de diciembre de 2026 (23:59 h)\\
-        \textbf{Tutor/a del proyecto:} \porconfirmar{Nombre del profesorado tutor del Proyecto Intermodular --- Instituto Nebrija}\\
-        \textbf{Archivo de entrega individual:} \texttt{DAM2\_vulnfollowup\_vdic\_\porconfirmar{ApellidoNombre}.pdf}
+        \textbf{Tutor/a del proyecto:} Todos los profesores de segundo de DAM\\
+        \textbf{Identificación de entrega (\texttt{.zip}):} \nolinkurl{DAM2_vulnfollowup_vdic_sergiobarahona1_mateogarcia_ivannasimosa.zip}
     \end{flushleft}
 \end{titlepage}
 \ClearShipoutPicture
@@ -772,7 +780,7 @@ Las pruebas unitarias, de seguridad web y de integración real en PostgreSQL sum
         \addlinespace[3pt]
         \texttt{\seqsplit{ContratoActivoProveedorIntegrationTest}} & 3 & Integración DAO/Servicio real frente a PostgreSQL 16.8: proveedores, contratos DORA, activos e IP nativa \texttt{INET}. & 3/3 en verde (Docker activo) \\
         \midrule
-        \textbf{Total batería (\texttt{mvn clean test})} & \textbf{19} & Ejecución íntegra con PostgreSQL en Docker levantado y sembrado. & \textbf{19/19 (\porconfirmar{Tiempo s})} \\
+        \textbf{Total batería (\texttt{mvn clean test})} & \textbf{19} & Ejecución íntegra con PostgreSQL en Docker levantado y sembrado. & \textbf{19/19 (39,12 s)} \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -801,7 +809,7 @@ Implementado con \textbf{Angular 22.1.8} (\emph{standalone components} + \emph{s
 
 \subsection{Wireframes Figma, Respaldo Estático, Navegación y Cliente Móvil (\texttt{ADR-005})}
 
-El equipo ha consolidado el respaldo estático del prototipo UI/UX dentro de \nolinkurl{docs/ui/} (\nolinkurl{Navegacion_movil_VulnFollowUp.pdf}, \nolinkurl{Navegacion_movil_VulnFollowUp.png}, \nolinkurl{logo_vulnfollowup.jpeg} y \nolinkurl{docs/ui/README.md}), enlazado con el prototipo en \textbf{Figma} (\porconfirmar{Enlace público de solo lectura al proyecto Figma}). Por su parte, \nolinkurl{android-app/} permanece acotado bajo \texttt{ADR-005} a la espera de confirmar con PMDM el empaquetado mediante Capacitor frente a un cliente nativo consumiendo la misma API REST v1.
+El equipo ha consolidado el respaldo estático del prototipo UI/UX dentro de \nolinkurl{docs/ui/} (\nolinkurl{Navegacion_movil_VulnFollowUp.pdf}, \nolinkurl{Navegacion_movil_VulnFollowUp.png}, \nolinkurl{logo_vulnfollowup.jpeg} y \nolinkurl{docs/ui/README.md}), enlazado con el prototipo en \textbf{Figma} (\url{https://www.figma.com/design/UalTdT8uMbViLj1Qv78czX/VulnFollowUp?node-id=0-1&t=UUslq3kpTIEFZCdK-1}). Por su parte, \nolinkurl{android-app/} permanece acotado bajo \texttt{ADR-005} a la espera de confirmar con PMDM el empaquetado mediante Capacitor frente a un cliente nativo consumiendo la misma API REST v1.
 
 La Figura~\ref{fig:navegacion-movil} recoge la secuencia de las \textbf{5 pantallas móviles} (\texttt{390x844 px}): \textbf{1. Login} $\rightarrow$ \textbf{2. Dashboard} $\rightarrow$ \textbf{3. Hallazgos} $\rightarrow$ \textbf{4. Detalle del hallazgo} $\rightarrow$ \textbf{5. Activos}. Las operaciones administrativas maestras (alta/baja lógica de activos, proveedores TIC, contratos DORA, carga masiva JSON e informes PDF/CSV) se mantienen en \nolinkurl{desktop-client/}. La Tabla~\ref{tab:ui-endpoints} resume la correspondencia exacta entre vistas y endpoints:
 

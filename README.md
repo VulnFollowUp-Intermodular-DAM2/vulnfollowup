@@ -86,7 +86,7 @@ VulnFollowUp enables security and IT teams to register corporate assets, catalog
 
 ## 4. UI/UX Design & Prototypes
 
-- **Public read-only Figma prototype:** `[PENDING: Public read-only Figma link]`
+- **Public read-only Figma prototype:** [VulnFollowUp — Figma Prototype (read-only)](https://www.figma.com/design/UalTdT8uMbViLj1Qv78czX/VulnFollowUp?node-id=0-1&t=UUslq3kpTIEFZCdK-1)
 - **Static backup in repository:** [`docs/ui/`](./docs/ui/README.md) — contains the 5-screen mobile navigation flow (`390x844 px`: `1. Login` → `2. Dashboard` → `3. Hallazgos` → `4. Detalle del hallazgo` → `5. Activos`) exported in [`Navegacion_movil_VulnFollowUp.pdf`](./docs/ui/Navegacion_movil_VulnFollowUp.pdf) and [`Navegacion_movil_VulnFollowUp.png`](./docs/ui/Navegacion_movil_VulnFollowUp.png), the official logo ([`logo_vulnfollowup.jpeg`](./docs/ui/logo_vulnfollowup.jpeg)), RBAC screen rules, and the UI ↔ REST endpoint mapping table.
 
 ---

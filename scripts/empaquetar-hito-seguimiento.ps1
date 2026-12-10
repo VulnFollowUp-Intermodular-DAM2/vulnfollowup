@@ -1,5 +1,5 @@
 param(
-    [string]$NombreArchivoZip = "DAM2_vulnfollowup_vdic_garcia_simosa_barahona.zip",
+    [string]$NombreArchivoZip = "DAM2_vulnfollowup_vdic_sergiobarahona1_mateogarcia_ivannasimosa.zip",
     [string]$CarpetaSalida = ""
 )
 
