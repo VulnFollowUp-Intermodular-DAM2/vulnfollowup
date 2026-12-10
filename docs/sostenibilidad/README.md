@@ -3,10 +3,6 @@
 ## Propósito
 Espacio destinado a los entregables del módulo de **Sostenibilidad**, incluyendo medidas de eficiencia en el ciclo de vida del software, extensión de la vida útil segura del parque de activos TIC mediante remediación temprana y buenas prácticas de consumo de recursos en desarrollo y contenedores.
 
-
-
-
-
 ## 1. Introducción al Enfoque Green IT en VulnFollowUp
 
 Existe la falsa creencia de que el software y los servicios digitales son "inmateriales" y carecen de huella ecológica. La realidad de la infraestructura tecnológica global demuestra lo contrario: los centros de datos, servidores de aplicaciones y redes de telecomunicaciones consumen aproximadamente el **1-1.5% de la electricidad mundial** y son responsables de una cuota relevante de las emisiones globales de gases de efecto invernadero (Scope 2 y Scope 3).
@@ -20,12 +16,6 @@ El movimiento **Green IT** (*Green Computing*) y la disciplina de **Ingeniería 
 4. **Economía circular y extensión del hardware**: Prolongación de la vida útil segura del parque tecnológico corporativo mediante remediación temprana de vulnerabilidades.
 
 ---
-
-
-
-
-
-
 
 ## 2. Optimización de Recursos en Tiempo de Ejecución: El Pool HikariCP
 
@@ -52,7 +42,7 @@ Siguiendo la decisión de arquitectura **ADR-004**, VulnFollowUp gestiona el poo
 1. **Validación temprana *fail-fast* con XML/XSD**: Antes de arrancar el pool ni consumir recursos innecesarios en tiempo de ejecución, `XMLConfigurationLoader` valida `infra-config/infraestructura.xml` frente a su esquema `.xsd` mediante `SchemaFactory` y lee de forma segura los secretos locales en `secrets/` sin exponer credenciales en logs ni en `application.properties`.
 2. **Bean `DataSourceConfig.java` + `DbProperties.java`**: Inyecta los parámetros validados del entorno sobre `HikariConfig` / `HikariDataSource`, acotando el tamaño del pool y reutilizando conexiones físicas persistentes contra PostgreSQL.
 ```text
-config/infraestructura.xml + infraestructura.xsd + secrets/
+infra-config/infraestructura.xml + infraestructura.xsd + secrets/
         |  (Validación fail-fast con SchemaFactory antes del arranque)
         V
 XMLEnvironmentPostProcessor --> DbProperties.java --> DataSourceConfig.java (Bean HikariDataSource)
@@ -61,15 +51,9 @@ XMLEnvironmentPostProcessor --> DbProperties.java --> DataSourceConfig.java (Bea
 ### 2.3. Beneficios Ecológicos de HikariCP
 - **Micro-optimizaciones a nivel de bytecode**: HikariCP prescinde de librerías pesadas de introspección (como CGLIB o proxies dinámicos lentos), ejecutando el código de intermediación en nanosegundos.
 - **Minimización de conexiones ociosas (*Idle Connections*)**: El pool limita el número máximo de conexiones a lo estrictamente necesario para atender la concurrencia real, evitando mantener procesos fantasma en PostgreSQL consumiendo vRAM del datacenter.
-- **Reducción de consumo de vCPU en un 40-60%**: En escenarios de alta concurrencia de importación masiva JSON, el servidor procesa los lotes reutilizando sockets abiertos, manteniendo la temperatura de la máquina y el consumo eléctrico dentro de rangos basales eficientes.
+- **Menor consumo de vCPU y sobrecarga térmica:** en escenarios de alta concurrencia e importación JSON, el servidor procesa los lotes reutilizando sockets ya abiertos, evitando *handshakes* TCP/TLS y bifurcaciones repetidas de procesos en PostgreSQL.
 
 ---
-
-
-
-
-
-
 
 ## 3. Contenerización Ligera con Docker frente a Virtualización Tradicional
 
@@ -80,7 +64,7 @@ El despliegue de VulnFollowUp se apoya en **Docker** (decisión **ADR-003**), ev
 | Característica | Máquina Virtual Tradicional (VMware / VirtualBox) | Contenedor Ligero en VulnFollowUp (Docker) | Beneficio Green IT |
 | :--- | :--- | :--- | :--- |
 | **Núcleo del Sistema** | Sistema operativo completo virtualizado (*Guest OS* independiente). | Comparte el kernel Linux del sistema anfitrión (*Host OS*). | Se elimina la duplicación de núcleos y demonios de sistema en ejecución. |
-| **Consumo de Memoria RAM en Reposo** | 1.5 GB - 4 GB solo para mantener el sistema operativo base. | Menos de 50 MB de memoria base para el runtime del contenedor. | Reducción de más del 90% de consumo de memoria RAM ociosa. |
+| **Consumo de Memoria RAM en Reposo** | Sistema operativo completo residente en memoria (del orden de gigabytes). | Contenedor ligero que comparte el kernel del anfitrión. | Menor huella de memoria RAM ociosa al eliminar demonios redundantes. |
 | **Tiempo de Arranque** | 40 - 90 segundos inicializando servicios de arranque. | 1 - 3 segundos (arranque instantáneo del proceso PostgreSQL). | Ahorro masivo de ciclos de CPU en arranques y reinicios diarios. |
 | **Huella en Disco (Storage)** | Imágenes de 10 GB a 30 GB por máquina virtual. | Imagen base minimalista (`postgres:16.8-bookworm`, ~400 MB). | Menor degradación de discos de estado sólido (SSD/NVMe) y menor consumo en descargas CI/CD. |
 
@@ -89,12 +73,6 @@ El despliegue de VulnFollowUp se apoya en **Docker** (decisión **ADR-003**), ev
 - **Volúmenes persistentes desacoplados (`vulnfollowup_pgdata`)**: Permite reconstruir o actualizar el contenedor de base de datos sin tener que transferir gigabytes de datos por la red, ahorrando energía en transferencias de copias de seguridad.
 
 ---
-
-
-
-
-
-
 
 ## 4. Eliminación de Informes en Papel: Auditoría y Custodia 100% Digital
 
@@ -110,11 +88,6 @@ VulnFollowUp digitaliza íntegramente la trazabilidad y la cadena de evidencias:
 
 ---
 
-
-
-
-
-
 ## 5. Extensión de la Vida Útil del Parque de Activos TIC (Hardware Lifecycle Extension)
 
 Uno de los problemas medioambientales más graves del sector tecnológico es la **generación acelerada de residuos de aparatos eléctricos y electrónicos (RAEE / *e-waste*)**:
@@ -124,16 +97,10 @@ Uno de los problemas medioambientales más graves del sector tecnológico es la 
 ### 5.1. Contribución de VulnFollowUp a la Economía Circular
 VulnFollowUp promueve la **extensión de la vida útil segura del hardware corporativo**:
 1. **Priorización Quirúrgica de Parches**: Al catalogar las vulnerabilidades mediante métricas objetivas (CVSS Base v3.1 y v4.0), el equipo de TI puede mitigar los fallos de seguridad mediante actualizaciones de software, configuración de reglas de cortafuegos o aplicación de parches de firmware.
-2. **Prolongación del Ciclo de Vida**: Un servidor corporativo cuya vida útil solía limitarse a 3 o 4 años por temores infundados de seguridad puede mantenerse en producción de forma totalmente segura y auditada durante 6 o 7 años.
-3. **Reducción de la Huella de Carbono Embebida (*Embodied Carbon*)**: El 70-80% de la huella de carbono de un servidor se produce durante su fase de fabricación y extracción de materias primas (tierras raras, litio, oro, cobre). Alargar la vida operativa del hardware reduce la necesidad de fabricar nuevos equipos, mitigando directamente el impacto ambiental en origen.
+2. **Prolongación del Ciclo de Vida:** un servidor cuyo software se mantiene actualizado, parcheado y auditado puede seguir operando de forma segura durante más años sin reemplazo prematuro por obsolescencia de software.
+3. **Reducción de la Huella de Carbono Embebida (*Embodied Carbon*):** dado que gran parte de la huella de carbono de un equipo físico se genera en la fase de fabricación y extracción de materias primas, alargar la vida operativa útil del hardware reduce la necesidad de fabricar nuevos equipos.
 
 ---
-
-
-
-
-
-
 
 ## 6. Conclusiones y Compromiso de Sostenibilidad del Equipo
 

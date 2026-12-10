@@ -3,19 +3,16 @@
 ## Propósito
 Espacio destinado a la documentación del módulo de **SGE**, incluyendo la relación de **VulnFollowUp** con procesos empresariales: gestión de activos corporativos, proveedores TIC, contratos de mantenimiento/SLA, auditoría e informes de seguimiento.
 
-
-
 ## 1. Introducción y Enfoque SGE/ERP de VulnFollowUp
-En las organizaciones del sector financiero y asegurador, los sistemas tradicionales de planificación de recursos empresariales (**ERP**, *Enterprise Resource Planning*) 
-y gestión empresarial (**SGE**) suelen centrarse en la contabilidad, tesorería, facturación y compras. 
+En las organizaciones del sector financiero y asegurador, los sistemas tradicionales de planificación de recursos empresariales (**ERP**, *Enterprise Resource Planning*)
+y gestión empresarial (**SGE**) suelen centrarse en la contabilidad, tesorería, facturación y compras.
 Sin embargo, en el entorno digital actual, las organizaciones dependen críticamente de infraestructuras tecnológicas subcontratadas:
 plataformas cloud, centros de datos externos, pasarelas de pago y proveedores de software bancario.
 
 **VulnFollowUp** extiende el concepto clásico de SGE/ERP integrando la **gestión de la cadena de suministro tecnológica (Supply Chain TIC)** con la seguridad operativa y el cumplimiento regulatorio europeo:
 - No es únicamente una herramienta técnica de escaneo de vulnerabilidades; actúa como un **sistema integral de gobernanza TIC y control de proveedores**.
 - Centraliza la relación jurídica y operativa entre **Proveedores TIC**, **Contratos de Servicio**, **Acuerdos de Nivel de Servicio (SLA)** y los **Activos Críticos** sobre los que se sustenta el negocio bancario.
-- Automatiza el control de riesgos derivados de terceros exigido por la **Directiva DORA**.
-
+- Automatiza el control de riesgos derivados de terceros exigido por el **Reglamento (UE) 2022/2554 (DORA)**.
 
 ```
 -------------------------------------------------------------------------------------
@@ -38,8 +35,6 @@ plataformas cloud, centros de datos externos, pasarelas de pago y proveedores de
 
 ---
 
-
-
 ## 2. Marco Regulatorio DORA: Gestión del Riesgo de Terceros TIC
 El **Reglamento (UE) 2022/2554 (DORA)**, de obligado cumplimiento para entidades financieras y aseguradoras de la Unión Europea a partir de enero de 2025,
 impone requisitos estrictos sobre la dependencia de proveedores externos de servicios de tecnologías de la información y comunicación (TIC).
@@ -60,10 +55,6 @@ VulnFollowUp cubre específicamente los requerimientos del **Capítulo V de DORA
   3. Periodos de vigencia y mecanismos de salida o transición.
 - En el sistema, la entidad `contratos` almacena el `nivel_sla`, la vigencia (`fecha_inicio` y `fecha_fin`), y valida mediante la restricción `chk_contratos_fechas` que no existan inconsistencias temporales (`fecha_fin >= fecha_inicio`).
 ---
-
-
-
-
 
 ## 3. Modelo de Datos y Entidades Empresariales del Módulo SGE
 El esquema de base de datos relacional de VulnFollowUp (migración `V002__create_activos_proveedores_contratos.sql`) articula la gestión empresarial mediante tres tablas interconectadas:
@@ -97,11 +88,6 @@ Cada activo tecnológico a proteger en VulnFollowUp contiene claves foráneas ha
 2. Desde un contrato a punto de expirar, el sistema lista de inmediato todos los activos tecnológicos que quedarían desprotegidos si no se formaliza la renovación.
 ---
 
-
-
-
-
-
 ## 4. Control de SLAs y Tiempos Críticos de Respuesta
 En los sistemas de gestión empresarial orientados a ciberseguridad, el parámetro clave de control operativo es el **tiempo de respuesta ante incidentes críticos** (referido funcionalmente como `tiempo_respuesta_critico_horas`; en la migración `V002` de PostgreSQL este compromiso no constituye una columna SQL separada, sino que forma parte del texto descriptivo almacenado en `contratos.nivel_sla`). VulnFollowUp categoriza los acuerdos de servicio según el impacto en el negocio bancario:
 
@@ -114,18 +100,12 @@ En los sistemas de gestión empresarial orientados a ciberseguridad, el parámet
 | **Securitas Cyber Defense S.A.** | `A-56789012` | **MEDIA** | `CTR-2025-SCYD-005` | 24x7 SOC Nivel 1 · Monitoreo y filtrado perimetral | **< 4 horas** | Monitorización de eventos y gestión de reglas en cortafuegos perimetrales. |
 | **Datacenter Madrid Sur S.A.** | `A-67890123` | **BAJA** | `CTR-2025-DCMS-006` | 24x7 Tier IV · Disponibilidad de instalaciones 99.995% | **< 8 horas** | Coubicación física, climatización redundante y suministro eléctrico ininterrumpido. |
 
-
-
 ### 4.1. Detección Proactiva de Incumplimientos y Proveedores en Riesgo
 El catálogo de datos de prueba (`data/valid/providers.json`) documenta un caso empresarial real de incumplimiento DORA:
 - El proveedor **CloudSecure Iberia S.A.** mantiene un contrato (`CTR-2024-CSEC-002`) cuya fecha de vencimiento (`fecha_fin: 2026-02-28`) ha sido rebasada sin renovación formal.
 - VulnFollowUp detecta esta anomalía y permite al rol `ADMIN` activar alertas preventivas, clasificando el proveedor como **en riesgo de cumplimiento regulatorio**.
 
 ---
-
-
-
-
 
 ## 5. Proceso de Negocio: Gestión del Ciclo de Vida del Proveedor y Vulnerabilidades
 El flujo de trabajo empresarial en VulnFollowUp conecta la gestión de compras y contratos con el ciclo de remediación técnica:
@@ -148,7 +128,7 @@ sequenceDiagram
     Note over Analista,BD: 2. Detección de Vulnerabilidad e Impacto
     Analista->>ERP: POST /api/v1/hallazgos (Activo afectado + CVE)
     ERP->>BD: INSERT INTO hallazgos (estado = ABIERTO)
-    ERP-->>Analista: Alerta: El activo pertenece a Proveedor Crítico (SLA < 15 min)
+    ERP-->>Analista: 201 Created (HallazgoResponseDto en estado ABIERTO)
 
     Note over Admin,Prov: 3. Plan de Remediación, Evidencia SHA-256 y Doble Verificación
     Analista->>Prov: Notificación de parcheo con requerimiento de SLA contractual
@@ -164,10 +144,6 @@ sequenceDiagram
 ```
 ---
 
-
-
-
-
 ## 6. Roles y Responsabilidades sobre el Módulo SGE (Matriz RBAC)
 Conforme al modelo de control de acceso definido en `docs/architecture/user-role-model.md`, las operaciones de gestión empresarial se distribuyen de forma estricta:
 1. **`ADMIN` (Administrador de Seguridad y Gestión TIC)**:
@@ -182,10 +158,6 @@ Conforme al modelo de control de acceso definido en `docs/architecture/user-role
   - Perfil de consulta y supervisión con permisos de **solo lectura**.
   - Accede a los informes de dependencia de proveedores, cuadros de mando de criticidad y estado de contratos sin riesgo de alteración accidental o fraudulenta de datos.
 ---
-
-
-
-
 
 ## 7. Conclusión
 La implementación del módulo de SGE en VulnFollowUp aporta a la organización ventajas competitivas y de cumplimiento normativo:

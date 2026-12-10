@@ -8,15 +8,6 @@ En este documento se especifica el modelo de control de acceso basado en roles (
 
 ---
 
-
-
-
-
-
-
-
-
-
 ## 1. Contexto y Principio de Arquitectura (ADR-002)
 
 VulnFollowUp implementa un modelo **RBAC (Role-Based Access Control)** estricto para gestionar los permisos de los usuarios que interactúan con la plataforma (`desktop-client` y `android-app`).
@@ -24,21 +15,11 @@ VulnFollowUp implementa un modelo **RBAC (Role-Based Access Control)** estricto 
 Siguiendo la decisión de arquitectura **ADR-002**:
 - La base de datos PostgreSQL almacena exclusivamente la estructura relacional mínima: `usuarios`, `roles` y la tabla intermedia `usuario_rol`.
 - **No existen tablas de permisos granulares en PostgreSQL**.
-- Las políticas de autorización se evalúan en la capa de seguridad del backend Java (`SecurityConfig.java` con `CustomUserDetailsService` conectado a `UsuarioDao`, `BCryptPasswordEncoder(12)` y política `STATELESS` con HTTP Basic por **email**), además de validaciones de negocio en servicio (`SecurityContextHolder`).
+- Las políticas de autorización se evalúan en la capa de seguridad del backend Java (`SecurityConfig.java` con `CustomUserDetailsService` conectado a `UsuarioDao`, `BCryptPasswordEncoder(12)` y política `STATELESS` con HTTP Basic por **email**), además de validaciones de negocio en servicio (`SecurityContextHelper` vía `SecurityContextHolder`).
 - Cualquier ruta o método HTTP no declarado explícitamente en `SecurityConfig` queda denegado por defecto mediante `anyRequest().denyAll()` (`403 Forbidden`).
 - Los DTOs de salida (`UsuarioResponseDto`) **nunca exponen `password_hash`**.
 
 ---
-
-
-
-
-
-
-
-
-
-
 
 ## 2. Definición de los Tres Roles del Sistema
 
@@ -49,16 +30,6 @@ Siguiendo la decisión de arquitectura **ADR-002**:
 | **`VIEWER`** | Auditor / Observador de Cumplimiento DORA | Consulta, supervisión y verificación de cumplimiento DORA (Solo Lectura). | Solo lectura sobre todos los recursos (`GET /api/v1/**`, incluida consulta, canal SSE y descarga PDF/CSV de informes). La interfaz oculta acciones de escritura y `SecurityConfig` bloquea cualquier mutación con `403 Forbidden`. |
 
 ---
-
-
-
-
-
-
-
-
-
-
 
 ## 3. Matriz de Capacidades y Operaciones del Dominio
 
@@ -75,22 +46,12 @@ Siguiendo la decisión de arquitectura **ADR-002**:
 | **Importación Masiva JSON** | Lanzar ingesta `multipart/form-data` (`/importaciones/vulnerabilidades`) | **Sí** | No (`403`) | No (`403`) | Exclusivo de `ADMIN`. Valida sintaxis Jackson (`400`) y ejecuta rollback JDBC si falla un registro (`FALLIDO`). |
 | **Importación Masiva JSON** | Consultar historial y estado de lotes (`/importaciones`) | **Sí** | **Sí** | **Sí** | Consulta de trazabilidad y métricas de lotes en `importaciones_lote`. |
 | **Hallazgos (`Findings`)** | Crear hallazgo (`POST`, acepta `asignadoA`) y cambiar estado (`PATCH .../estado`) | **Sí** | **Sí** | No (`403`) | Transición controlada entre los 6 estados reales de `V003`: `ABIERTO`, `EN_REVISION`, `EN_REMEDIACION`, `RESUELTO`, `FALSO_POSITIVO`, `RIESGO_ACEPTADO`. |
-| **Remediaciones y Evidencias** | Crear plan (`POST /remediaciones`), notas (`POST /comentarios`), subir evidencia (`POST /evidencias/upload`) | **Sí** | **Sí** | No (`403`) | Identidad extraída de `SecurityContextHolder` (anti-suplantación); hash `SHA-256` + anti-*Path Traversal*. |
+| **Remediaciones y Evidencias** | Crear plan (`POST /remediaciones`), notas (`POST /comentarios`), subir evidencia (`POST /evidencias/upload`) | **Sí** | **Sí** | No (`403`) | Identidad extraída de `SecurityContextHelper` (vía `SecurityContextHolder`, anti-suplantación); hash `SHA-256` + anti-*Path Traversal*. |
 | **Doble Verificación** | Verificar remediación (`PATCH /api/v1/remediaciones/{id}/verificar`) | **Sí** | **Sí** | No (`403`) | **Segregación de funciones**: si el verificador coincide con el creador, devuelve **`409 Conflict`**. Si verifica otro usuario autorizado, pasa el hallazgo a `RESUELTO`. |
 | **Informes Concurrentes SSE** | Encolar generación de informe (`POST /api/v1/informes`) | **Sí** | **Sí** | No (`403`) | Devuelve `202 Accepted` (o `429 Too Many Requests` si se satura `ArrayBlockingQueue(5)`). |
 | **Informes Concurrentes SSE** | Consultar estado, métricas, canal SSE (`/eventos`) y descargar PDF/CSV | **Sí** | **Sí** | **Sí** | Lectura, suscripción SSE (`informe-listo`) y descarga disponibles para los 3 roles (`409 Conflict` si aún no ha finalizado). |
 
 ---
-
-
-
-
-
-
-
-
-
-
 
 ## 4. Matriz de Autorización por Endpoints REST (12 Controladores Reales)
 
@@ -119,22 +80,12 @@ Correspondencia exacta entre `SecurityConfig.java`, los controladores de `com.vu
 | `GET` | `/api/v1/comentarios` / `/hallazgo/{id}` | `ComentarioController` | `ADMIN`, `ANALYST`, `VIEWER` | `401` / `404` |
 | `POST` | `/api/v1/comentarios` | `ComentarioController` | `ADMIN`, `ANALYST` | `403 Forbidden` (`VIEWER`) |
 | `GET` | `/api/v1/evidencias` / `/{id}` / `/hallazgo/{id}` | `EvidenciaController` | `ADMIN`, `ANALYST`, `VIEWER` | `401` / `404` |
-| `POST` | `/api/v1/evidencias` y `/evidencias/upload` | `EvidenciaController` | `ADMIN`, `ANALYST` | `403` (`VIEWER`) / `400` (*Path Traversal* o límite 10 MB) |
+| `POST` | `/api/v1/evidencias` y `/evidencias/upload` | `EvidenciaController` | `ADMIN`, `ANALYST` | `403` (`VIEWER`) / `400` (*Path Traversal* o archivo vacío) / `413` (límite 10 MB) |
 | `POST` | `/api/v1/informes` | `InformeController` | `ADMIN`, `ANALYST` | `403` (`VIEWER`) / `429 Too Many Requests` si cola llena |
 | `GET` | `/api/v1/informes/metricas` / `/{id}` / `/{id}/eventos` / `/{id}/descargar` | `InformeController` | `ADMIN`, `ANALYST`, `VIEWER` | `401` / `409 Conflict` si se intenta descargar antes de terminar |
 | `*` | *Cualquier ruta no declarada* (ej. `/api/v1/usuarios`) | `SecurityConfig` | *Ninguno (`denyAll`)* | `403 Forbidden` (o `401` sin sesión) |
 
 ---
-
-
-
-
-
-
-
-
-
-
 
 ## 5. Diagramas de Flujo del Comportamiento por Rol
 
@@ -160,10 +111,6 @@ flowchart TD
     M --> N["403 Forbidden"]
 ```
 
-
-
-
-
 ### 5.2. Flujo del Rol `ANALYST` (Operación Técnica de Hallazgos, Remediación e Informes)
 
 ```mermaid
@@ -181,10 +128,6 @@ flowchart TD
     H -- Sí --> I["409 Conflict\nDebe verificar otro ADMIN o ANALYST"]
     H -- No --> J["200 OK\nHallazgo transiciona a RESUELTO"]
 ```
-
-
-
-
 
 ### 5.3. Flujo del Rol `VIEWER` (Auditor / Observador DORA — Solo Lectura Estricta)
 
