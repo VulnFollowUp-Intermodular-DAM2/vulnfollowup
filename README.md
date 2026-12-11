@@ -163,7 +163,7 @@ Import [`backend/tests/VulnFollowUp.postman_collection.json`](./backend/tests/Vu
 ```powershell
 .\scripts\run-postman-tests.ps1
 ```
-See [`backend/tests/README.md`](./backend/tests/README.md) for the full 53-request breakdown across `ADMIN`, `ANALYST`, and `VIEWER`.
+See [`backend/tests/BACKEND-TESTS.md`](./backend/tests/BACKEND-TESTS.md) for the full 53-request breakdown across `ADMIN`, `ANALYST`, and `VIEWER`.
 
 ### Step 8: Stop PostgreSQL (normal daily shutdown)
 ```powershell

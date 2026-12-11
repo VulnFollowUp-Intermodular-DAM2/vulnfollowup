@@ -206,4 +206,4 @@ curl.exe -k -s -u "admin@vulnfollowup.local:Admin#Vuln2026!" "https://localhost:
 ---
 
 ## 4. Ejecución Automatizada (Postman / Newman)
-Para ejecutar la colección completa (`53` peticiones) de forma automatizada, consulta [`../../backend/tests/README.md`](../../backend/tests/README.md) o lanza el script [`../../scripts/run-postman-tests.ps1`](../../scripts/run-postman-tests.ps1) desde PowerShell.
+Para ejecutar la colección completa (`53` peticiones) de forma automatizada, consulta [`../../backend/tests/BACKEND-TESTS.md`](../../backend/tests/BACKEND-TESTS.md) o lanza el script [`../../scripts/run-postman-tests.ps1`](../../scripts/run-postman-tests.ps1) desde PowerShell.
