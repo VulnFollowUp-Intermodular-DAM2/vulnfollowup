@@ -62,7 +62,7 @@ backend/
 ---
 
 ## Requisitos Previos (desde la raíz del repositorio)
-1. Crear los archivos de secretos locales a partir de las plantillas (ver [`../secrets/README.md`](../secrets/README.md)):
+1. Crear los archivos de secretos locales a partir de las plantillas (ver [`../secrets/SECRETS.md`](../secrets/SECRETS.md)):
    ```powershell
    Copy-Item secrets\db_password.txt.example secrets\db_password.txt
    Copy-Item secrets\ssl_keystore_password.txt.example secrets\ssl_keystore_password.txt
@@ -113,7 +113,7 @@ El servidor quedará a la escucha en **`https://127.0.0.1:8443`** (HTTPS obligat
 ## Seguridad y Matriz RBAC (`SecurityConfig`)
 
 - **Canales públicos**: `GET /api/v1/health`, `POST /api/v1/auth/login` y `/error`.
-- **Autenticación en rutas protegidas**: **HTTP Basic stateless** usando `email` + `password` de `usuarios` (las cuentas de prueba están en [`../database/seeds/README.md`](../database/seeds/README.md)). Credenciales ausentes, incorrectas o cuentas inactivas devuelven `401 Unauthorized`.
+- **Autenticación en rutas protegidas**: **HTTP Basic stateless** usando `email` + `password` de `usuarios` (las cuentas de prueba están en [`../database/seeds/DATABASE-SEEDS.md`](../database/seeds/DATABASE-SEEDS.md)). Credenciales ausentes, incorrectas o cuentas inactivas devuelven `401 Unauthorized`.
 - **Perfiles (`roles`)**: `ADMIN`, `ANALYST`, `VIEWER`. Cualquier ruta o verbo HTTP no declarado explícitamente es bloqueado con `403 Forbidden` (`anyRequest().denyAll()`).
 
 | Recurso | `VIEWER` | `ANALYST` | `ADMIN` |

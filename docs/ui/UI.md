@@ -13,6 +13,7 @@ Este directorio conserva la identidad visual y el respaldo estático del prototi
 | [**`Navegacion_movil_VulnFollowUp.pdf`**](./Navegacion_movil_VulnFollowUp.pdf) | Lámina vectorial con las 5 pantallas del flujo principal móvil (`390x844 px`). | Respaldo oficial UI/UX |
 | [**`Navegacion_movil_VulnFollowUp.png`**](./Navegacion_movil_VulnFollowUp.png) | Exportación rasterizada de alta resolución (`200 DPI`) de las 5 pantallas móviles. | Visualización directa y Overleaf |
 | [**`logo_vulnfollowup.jpeg`**](./logo_vulnfollowup.jpeg) | Logotipo oficial de **VulnFollowUp** (escudo azul corporativo con huella digital). | Identidad visual y portada de Memoria |
+| [**`navegacion_movil/`**](./navegacion_movil/) (`1-login.png` .. `5-activo.png`) | Capturas individuales PNG de las 5 pantallas (`1-login`, `2-dashboard`, `3-hallazgos`, `4-detalle_hallazgos`, `5-activo`). | Referencia unitaria por vista UI |
 
 ---
 

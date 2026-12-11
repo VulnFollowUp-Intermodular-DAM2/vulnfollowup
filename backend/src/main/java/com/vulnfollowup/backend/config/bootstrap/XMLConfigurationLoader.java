@@ -218,7 +218,7 @@ public class XMLConfigurationLoader {
         if (!Files.isRegularFile(secretPath)) {
             throw new IllegalStateException(
                 "No existe el archivo de secreto requerido: " + secretPath
-                    + ". Consulta secrets/README.md.");
+                    + ". Consulta secrets/SECRETS.md.");
         }
         try {
             String value = Files.readString(secretPath, StandardCharsets.UTF_8).trim();

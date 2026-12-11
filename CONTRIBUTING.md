@@ -42,7 +42,7 @@ El proyecto ya **no utiliza archivos `.env` ni librerías `dotenv`**. La configu
 | Elemento | Ruta en el repositorio | Función y estado en Git |
 | :--- | :--- | :--- |
 | **Descriptor XML y esquema XSD** | [`infra-config/infraestructura.xml`](./infra-config/infraestructura.xml) y [`infraestructura.xsd`](./infra-config/infraestructura.xsd) | **Versionados**. Validación *fail-fast* anti-XXE en arranque temprano (*bootstrap*) mediante `XMLEnvironmentPostProcessor` y `XMLConfigurationLoader` (`com.vulnfollowup.backend.config.bootstrap`). |
-| **Secretos locales** | `secrets/db_password.txt` y `secrets/ssl_keystore_password.txt` | **Ignorados por Git** (`secrets/*.txt`). Se crean localmente copiando las plantillas `*.example` según [`secrets/README.md`](./secrets/README.md). Consumidos por Docker Secrets y el backend Java. |
+| **Secretos locales** | `secrets/db_password.txt` y `secrets/ssl_keystore_password.txt` | **Ignorados por Git** (`secrets/*.txt`). Se crean localmente copiando las plantillas `*.example` según [`secrets/SECRETS.md`](./secrets/SECRETS.md). Consumidos por Docker Secrets y el backend Java. |
 | **Keystore TLS local** | `keystore/localhost.p12` | **Ignorado por Git** (`keystore/*.p12`). Certificado PKCS#12 local (alias `vulnfollowup`, puerto HTTPS **`8443`**) generado con [`scripts/generar-certificado-dev.ps1`](./scripts/generar-certificado-dev.ps1) o [`.sh`](./scripts/generar-certificado-dev.sh). |
 | **Base de datos Docker** | [`compose.yaml`](./compose.yaml) y `database/` (`migrations/ V001–V004`, `seeds/ S001–S004`, `seed.ps1`/`.sh`) | **Versionados**. PostgreSQL `16.8-bookworm` ligado únicamente a **`127.0.0.1:5433`** usando el secreto `secrets/db_password.txt`. |
 | **Módulos de aplicación** | `backend/`, `desktop-client/`, `android-app/` | `backend/` (Java 25 + Spring Boot 3.5.7 + JDBC puro/HikariCP + suite Postman en `backend/tests/`), `desktop-client/` (Angular 22 / Ionic 9), `android-app/` (espacio reservado pendiente de PMDM, `ADR-005`). |
@@ -51,7 +51,7 @@ El proyecto ya **no utiliza archivos `.env` ni librerías `dotenv`**. La configu
 ### Reglas de Exclusión (`.gitignore`) y Validación Automática en CI
 - **Archivos que nunca deben subir a Git:** `secrets/*.txt`, `keystore/*.p12`, `*.jks`, `*.pem`, `*.key`, `.env`, `.env.*`, `uploads/`, `logs/`, `target/`, `node_modules/`, `dist/`, `.angular/`, `application-local.*` y copias locales `*.local.postman_environment.json`.
 - El workflow [`.github/workflows/repo-hygiene.yml`](./.github/workflows/repo-hygiene.yml) verifica automáticamente en cada *push* y *PR* hacia `desarrollo` y `main` que no existan secretos versionados, que `compose.yaml` no use `:latest` ni exponga PostgreSQL fuera de `127.0.0.1`, y que se conserven los archivos base requeridos.
-- Para la guía detallada de arranque paso a paso, consulta [`README.md`](./README.md), [`backend/README.md`](./backend/README.md) y [`desktop-client/README.md`](./desktop-client/README.md).
+- Para la guía detallada de arranque paso a paso, consulta [`README.md`](./README.md), [`backend/BACKEND.md`](./backend/BACKEND.md) y [`desktop-client/DESKTOP-CLIENT.md`](./desktop-client/DESKTOP-CLIENT.md).
 
 ---
 

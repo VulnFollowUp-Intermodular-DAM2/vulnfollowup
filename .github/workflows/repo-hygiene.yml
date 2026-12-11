@@ -59,7 +59,7 @@ jobs:
             "compose.yaml"
             "infra-config/infraestructura.xml"
             "infra-config/infraestructura.xsd"
-            "secrets/README.md"
+            "secrets/SECRETS.md"
             "secrets/db_password.txt.example"
             "secrets/ssl_keystore_password.txt.example"
             ".github/pull_request_template.md"

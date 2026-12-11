@@ -77,8 +77,8 @@ Para asegurar la continuidad del proyecto teniendo en cuenta los diferentes ritm
   - Lógica de cambio de estados del hallazgo (`ABIERTO` -> `EN_REMEDIACION` -> `RESUELTO`).
   - Servicio de hash SHA-256 para archivos adjuntos y almacenamiento de evidencias.
 - **Sergio**:
-  - Redacción técnica del módulo de **SGE** (`docs/sge/README.md`): Gestión de proveedores TIC, criticidad y contratos de SLA vinculados a activos.
-  - Redacción técnica de **Digitalización** (`docs/digitalizacion/README.md`): Justificación de la digitalización del seguimiento de vulnerabilidades frente a procesos manuales.
+  - Redacción técnica del módulo de **SGE** (`docs/sge/SGE.md`): Gestión de proveedores TIC, criticidad y contratos de SLA vinculados a activos.
+  - Redacción técnica de **Digitalización** (`docs/digitalizacion/DIGITALIZACION.md`): Justificación de la digitalización del seguimiento de vulnerabilidades frente a procesos manuales.
   - Pruebas manuales con los lotes de `data/invalid/` anotando las respuestas de error esperadas.
 - **Entregable Fin de Semana (Domingo 22 de Noviembre)**:
   - Importación masiva de JSON funcionando en segundo plano sin bloquear el servidor.
@@ -98,7 +98,7 @@ Para asegurar la continuidad del proyecto teniendo en cuenta los diferentes ritm
   - Estructurar el cliente web: módulo de autenticación (Login), guardia de rutas por rol (`AuthGuard`) y servicio HTTP base.
 - **Sergio**:
   - Maquetación y componentes visuales base en Angular/Ionic: barra de navegación, pie de página, tarjetas de resumen y pantalla de Login.
-  - Redacción del módulo de **Sostenibilidad** (`docs/sostenibilidad/README.md`): Eficiencia energética en software, ciclo de vida seguro de activos TIC y optimización de contenedores.
+  - Redacción del módulo de **Sostenibilidad** (`docs/sostenibilidad/SOSTENIBILIDAD.md`): Eficiencia energética en software, ciclo de vida seguro de activos TIC y optimización de contenedores.
 - **Entregable Fin de Semana (Domingo 29 de Noviembre)**:
   - Backend Java completado al 100 % (REST, JDBC, Concurrencia, Proceso externo, Auditoría).
   - Cliente Angular/Ionic arranca y cuenta con pantalla de login conectada al backend.
@@ -117,8 +117,8 @@ Para asegurar la continuidad del proyecto teniendo en cuenta los diferentes ritm
   - Componente de subida/importación de lotes JSON mostrando barra de progreso o resumen de registros.
 - **Sergio**:
   - Pantalla de Dashboard / Resumen: tarjetas con métricas (total activos, vulnerabilidades críticas, hallazgos pendientes).
-  - Entregable de **IPE** (`docs/ipe/README.md`): Perfiles profesionales de ciberseguridad, prevención y competencias de equipo.
-  - Entregable en **Inglés** (`docs/english/README.md`): Technical summary y glosario de términos CVSS/ciberseguridad.
+  - Entregable de **IPE** (`docs/ipe/IPE.md`): Perfiles profesionales de ciberseguridad, prevención y competencias de equipo.
+  - Entregable en **Inglés** (`docs/english/ENGLISH.md`): Technical summary y glosario de términos CVSS/ciberseguridad.
 - **Entregable Fin de Semana (Domingo 6 de Diciembre)**:
   - Aplicación Web totalmente operativa comunicándose con el backend Java.
   - Módulos transversales (IPE, Inglés) listos.

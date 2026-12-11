@@ -100,4 +100,4 @@ El backend valida estrictamente sintaxis y reglas de negocio antes de confirmar 
 ## 6. Documentación Relacionada
 - **Casos de uso y diagramas de flujo:** [`../architecture/use-cases-and-flows.md`](../architecture/use-cases-and-flows.md) (`CU-05` y [`flujo-importacion-json.svg`](../architecture/diagrams/flujo-importacion-json.svg)).
 - **Modelo de roles RBAC:** [`../architecture/user-role-model.md`](../architecture/user-role-model.md) (acceso exclusivo `ADMIN` en `POST /api/v1/importaciones/vulnerabilidades`).
-- **Suite Postman / Newman:** [`../../backend/tests/README.md`](../../backend/tests/README.md) y [`../testing/test-plan-core.md`](../testing/test-plan-core.md).
+- **Suite Postman / Newman:** [`../../backend/tests/BACKEND-TESTS.md`](../../backend/tests/BACKEND-TESTS.md) y [`../testing/test-plan-core.md`](../testing/test-plan-core.md).

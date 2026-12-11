@@ -17,7 +17,7 @@ KEYSTORE_DIR="keystore"
 KEYSTORE_PATH="$KEYSTORE_DIR/localhost.p12"
 
 if [[ ! -f "$SECRET_FILE" ]]; then
-  echo "Error: No existe $SECRET_FILE. Crea el archivo primero siguiendo secrets/README.md." >&2
+  echo "Error: No existe $SECRET_FILE. Crea el archivo primero siguiendo secrets/SECRETS.md." >&2
   exit 1
 fi
 

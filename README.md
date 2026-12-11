@@ -75,9 +75,9 @@ VulnFollowUp enables security and IT teams to register corporate assets, catalog
 | `data/` | Valid (`assets.json`, `providers.json`, `vulnerabilities_valid.json`) and invalid (`assets_invalid.json`, `providers_invalid.json`, rollback & malformed syntax) JSON payloads. |
 | `docs/ui/` | Static UI/UX backup (`Navegacion_movil_VulnFollowUp.pdf`, `Navegacion_movil_VulnFollowUp.png`, `logo_vulnfollowup.jpeg`), role visibility, and UI ↔ REST endpoint map. |
 | `docs/architecture/` | ADRs (`decisions.md`), use cases (`use-cases.md`, `use-cases-and-flows.md`), RBAC model (`user-role-model.md`), and 4 SVG flow/sequence diagrams (`diagrams/`). |
-| `docs/api/` | REST API reference (`README.md`) and JSON import schema specification (`json-import-format.md`). |
+| `docs/api/` | REST API reference (`API.md`) and JSON import schema specification (`json-import-format.md`). |
 | `docs/deployment/` | ASIR deployment & Tailscale demo verification guide ([`asir-demo-tailscale.md`](./docs/deployment/asir-demo-tailscale.md)). |
-| `docs/testing/` | Core manual test plan (`test-plan-core.md`) and testing index (`README.md`). |
+| `docs/testing/` | Core manual test plan (`test-plan-core.md`) and testing index (`TESTING.md`). |
 | `docs/overleaf/` | LaTeX sources (`actividad-1`, `actividad-2`, `actividad-3`, `memoria-hito-seguimiento`) ready for Overleaf compilation. |
 | `docs/planning/`, `docs/sge/`, `docs/digitalizacion/`, `docs/sostenibilidad/`, `docs/ipe/`, `docs/english/` | Weekly workflow, formal AI declaration (`ai-usage.md`), and cross-curricular DAM deliverables. |
 | `.github/` | Issue/PR templates, `CODEOWNERS`, and repository hygiene CI workflow (`repo-hygiene.yml`). |
@@ -87,7 +87,7 @@ VulnFollowUp enables security and IT teams to register corporate assets, catalog
 ## 4. UI/UX Design & Prototypes
 
 - **Public read-only Figma prototype:** [VulnFollowUp — Figma Prototype (read-only)](https://www.figma.com/design/UalTdT8uMbViLj1Qv78czX/VulnFollowUp?node-id=0-1&t=UUslq3kpTIEFZCdK-1)
-- **Static backup in repository:** [`docs/ui/`](./docs/ui/README.md) — contains the 5-screen mobile navigation flow (`390x844 px`: `1. Login` → `2. Dashboard` → `3. Hallazgos` → `4. Detalle del hallazgo` → `5. Activos`) exported in [`Navegacion_movil_VulnFollowUp.pdf`](./docs/ui/Navegacion_movil_VulnFollowUp.pdf) and [`Navegacion_movil_VulnFollowUp.png`](./docs/ui/Navegacion_movil_VulnFollowUp.png), the official logo ([`logo_vulnfollowup.jpeg`](./docs/ui/logo_vulnfollowup.jpeg)), RBAC screen rules, and the UI ↔ REST endpoint mapping table.
+- **Static backup in repository:** [`docs/ui/`](./docs/ui/UI.md) — contains the 5-screen mobile navigation flow (`390x844 px`: `1. Login` → `2. Dashboard` → `3. Hallazgos` → `4. Detalle del hallazgo` → `5. Activos`) exported in [`Navegacion_movil_VulnFollowUp.pdf`](./docs/ui/Navegacion_movil_VulnFollowUp.pdf) and [`Navegacion_movil_VulnFollowUp.png`](./docs/ui/Navegacion_movil_VulnFollowUp.png), the official logo ([`logo_vulnfollowup.jpeg`](./docs/ui/logo_vulnfollowup.jpeg)), RBAC screen rules, and the UI ↔ REST endpoint mapping table.
 
 ---
 
@@ -137,7 +137,7 @@ Or on Linux / macOS:
 ```bash
 ./database/seed.sh
 ```
-This reads the target user/database from `infra-config/infraestructura.xml`, applies `V001`–`V004` and `database/seed.sql` idempotently, and prints table row counts. Synthetic test accounts (`ADMIN`, `ANALYST`, `VIEWER`) and BCrypt hashes are documented in [`database/seeds/README.md`](./database/seeds/README.md).
+This reads the target user/database from `infra-config/infraestructura.xml`, applies `V001`–`V004` and `database/seed.sql` idempotently, and prints table row counts. Synthetic test accounts (`ADMIN`, `ANALYST`, `VIEWER`) and BCrypt hashes are documented in [`database/seeds/DATABASE-SEEDS.md`](./database/seeds/DATABASE-SEEDS.md).
 
 ### Step 5: Run the Java REST API (`https://127.0.0.1:8443`) & JUnit 5 tests
 ```powershell
@@ -147,7 +147,7 @@ To execute the JUnit 5 test suite (unit, MockMvc RBAC, concurrency, and Docker P
 ```powershell
 mvn -f backend\pom.xml test
 ```
-Full backend endpoint documentation is in [`backend/README.md`](./backend/README.md).
+Full backend endpoint documentation is in [`backend/BACKEND.md`](./backend/BACKEND.md).
 
 ### Step 6: Run the Web/Desktop Client (`desktop-client/`)
 ```powershell
@@ -156,14 +156,14 @@ npm install
 npm run typecheck
 npm start
 ```
-Accept the local self-signed TLS certificate once by visiting `https://localhost:8443/api/v1/health` in your browser, then open `http://localhost:4200`. Full client guide in [`desktop-client/README.md`](./desktop-client/README.md).
+Accept the local self-signed TLS certificate once by visiting `https://localhost:8443/api/v1/health` in your browser, then open `http://localhost:4200`. Full client guide in [`desktop-client/DESKTOP-CLIENT.md`](./desktop-client/DESKTOP-CLIENT.md).
 
 ### Step 7: Run the Postman / Newman API Suite (`backend/tests/`)
-Import [`backend/tests/VulnFollowUp.postman_collection.json`](./backend/tests/VulnFollowUp.postman_collection.json) and a local copy of [`backend/tests/VulnFollowUp-Local.postman_environment.example.json`](./backend/tests/VulnFollowUp-Local.postman_environment.example.json) in Postman Desktop (disabling SSL certificate verification for the local self-signed cert and setting the synthetic passwords from `database/seeds/README.md`), or run via Newman in PowerShell:
+Import [`backend/tests/VulnFollowUp.postman_collection.json`](./backend/tests/VulnFollowUp.postman_collection.json) and a local copy of [`backend/tests/VulnFollowUp-Local.postman_environment.example.json`](./backend/tests/VulnFollowUp-Local.postman_environment.example.json) in Postman Desktop (disabling SSL certificate verification for the local self-signed cert and setting the synthetic passwords from `database/seeds/DATABASE-SEEDS.md`), or run via Newman in PowerShell:
 ```powershell
 .\scripts\run-postman-tests.ps1
 ```
-See [`backend/tests/README.md`](./backend/tests/README.md) for the full 53-request breakdown across `ADMIN`, `ANALYST`, and `VIEWER`.
+See [`backend/tests/BACKEND-TESTS.md`](./backend/tests/BACKEND-TESTS.md) for the full 53-request breakdown across `ADMIN`, `ANALYST`, and `VIEWER`.
 
 ### Step 8: Stop PostgreSQL (normal daily shutdown)
 ```powershell
