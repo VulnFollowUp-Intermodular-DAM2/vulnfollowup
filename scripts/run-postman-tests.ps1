@@ -45,15 +45,15 @@ $extraArgs = @()
 
 if ($envPath -eq $templateEnvPath) {
     if (-not $AdminPassword) {
-        $sec = Read-Host "Contraseña sintética de ADMIN (ver database/seeds/README.md)" -AsSecureString
+        $sec = Read-Host "Contraseña sintética de ADMIN (ver database/seeds/DATABASE-SEEDS.md)" -AsSecureString
         $AdminPassword = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
     }
     if (-not $AnalystPassword) {
-        $sec = Read-Host "Contraseña sintética de ANALYST (ver database/seeds/README.md)" -AsSecureString
+        $sec = Read-Host "Contraseña sintética de ANALYST (ver database/seeds/DATABASE-SEEDS.md)" -AsSecureString
         $AnalystPassword = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
     }
     if (-not $ViewerPassword) {
-        $sec = Read-Host "Contraseña sintética de VIEWER (ver database/seeds/README.md)" -AsSecureString
+        $sec = Read-Host "Contraseña sintética de VIEWER (ver database/seeds/DATABASE-SEEDS.md)" -AsSecureString
         $ViewerPassword = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
     }
 

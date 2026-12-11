@@ -38,7 +38,7 @@ Este directorio integra la colección oficial de **Postman (Collection v2.1)** y
 ### Pasos de importación y configuración
 1. Abre **Postman** y pulsa **Import**.
 2. Importa [`VulnFollowUp.postman_collection.json`](./VulnFollowUp.postman_collection.json) y [`VulnFollowUp-Local.postman_environment.example.json`](./VulnFollowUp-Local.postman_environment.example.json).
-3. Selecciona el entorno **VulnFollowUp Local** en la esquina superior derecha y rellena en la columna **Value** (o **Current Value**) las contraseñas sintéticas de `adminPassword`, `analystPassword` y `viewerPassword` consultando [`database/seeds/README.md`](../../database/seeds/README.md). *(De este modo las contraseñas nunca quedan exportadas en el archivo rastreado por Git).*
+3. Selecciona el entorno **VulnFollowUp Local** en la esquina superior derecha y rellena en la columna **Value** (o **Current Value**) las contraseñas sintéticas de `adminPassword`, `analystPassword` y `viewerPassword` consultando [`database/seeds/DATABASE-SEEDS.md`](../../database/seeds/DATABASE-SEEDS.md). *(De este modo las contraseñas nunca quedan exportadas en el archivo rastreado por Git).*
 4. Ve a **Settings → General**:
    - **SSL certificate verification**: **OFF** *(necesario por el certificado autofirmado local `keystore/localhost.p12`)*.
    - **Working directory**: selecciona la **raíz del repositorio** (`proyectoIntermodular`) para que Postman encuentre automáticamente `data/valid/`, `data/invalid/` y `backend/tests/sample-evidence.txt` en las subidas de archivos.

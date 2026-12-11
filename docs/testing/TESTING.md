@@ -13,8 +13,8 @@ Almacena los planes de prueba, casos de prueba funcionales y de seguridad, evide
 | [**`../architecture/use-cases-and-flows.md`**](../architecture/use-cases-and-flows.md) | Catálogo ampliado de Casos de Uso (`CU-01` a `CU-09`) y diagramas vectoriales `.svg` de flujos y secuencia. | Activo |
 | [**`../architecture/user-role-model.md`**](../architecture/user-role-model.md) | Matriz de autorización RBAC (`ADMIN`, `ANALYST`, `VIEWER`) y diagramas de flujo por rol. | Activo |
 | [**`../api/json-import-format.md`**](../api/json-import-format.md) | Especificación de contratos JSON, reglas CVSS v3.1/v4.0 e inventario de datasets de prueba. | Activo |
-| [**`../../data/valid/README.md`**](../../data/valid/README.md) | Lotes JSON válidos (`providers.json`, `assets.json`, `vulnerabilities_valid.json`) para pruebas positivas. | Activo |
-| [**`../../data/invalid/README.md`**](../../data/invalid/README.md) | Lotes JSON corruptos (`vulnerabilities_malformed_syntax.json`, `vulnerabilities_invalid_rollback.json`, `assets_invalid.json`, `providers_invalid.json`) para pruebas negativas y rollback. | Activo |
+| [**`../../data/valid/DATA-VALID.md`**](../../data/valid/DATA-VALID.md) | Lotes JSON válidos (`providers.json`, `assets.json`, `vulnerabilities_valid.json`) para pruebas positivas. | Activo |
+| [**`../../data/invalid/DATA-INVALID.md`**](../../data/invalid/DATA-INVALID.md) | Lotes JSON corruptos (`vulnerabilities_malformed_syntax.json`, `vulnerabilities_invalid_rollback.json`, `assets_invalid.json`, `providers_invalid.json`) para pruebas negativas y rollback. | Activo |
 
 ## 2. Resumen de Pruebas Documentadas y Verificadas
 

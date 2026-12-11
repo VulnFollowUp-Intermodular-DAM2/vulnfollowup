@@ -286,7 +286,7 @@ El miércoles \textbf{09-12-2026} se completó satisfactoriamente una prueba pre
 
 \subsection{Puertos, Red y Configuración Externa de la Aplicación}
 
-Según la configuración verificada en \texttt{compose.yaml}, \texttt{infra-config/}\allowbreak\texttt{infraestructura.xml} y \texttt{desktop-client/}\allowbreak\texttt{README.md}, los servicios de \textbf{VulnFollowUp} utilizan la siguiente matriz de red y aislamiento:
+Según la configuración verificada en \texttt{compose.yaml}, \texttt{infra-config/}\allowbreak\texttt{infraestructura.xml} y \texttt{desktop-client/}\allowbreak\texttt{DESKTOP-CLIENT.md}, los servicios de \textbf{VulnFollowUp} utilizan la siguiente matriz de red y aislamiento:
 
 \begin{table}[htbp]
     \centering
@@ -365,7 +365,7 @@ El paquete de entrega que DAM facilitará a ASIR el \textbf{viernes 11 de diciem
         \toprule
         \textbf{Ruta en repositorio} & \textbf{Contenido y propósito en el despliegue} & \textbf{Observaciones} \\
         \midrule
-        \nolinkurl{backend/}\newline \nolinkurl{backend/README.md} & Código fuente Java 25 + \nolinkurl{pom.xml} para compilar con Maven (\texttt{mvn} \texttt{package} o \texttt{mvn} \nolinkurl{spring-boot:run}). & Excluye \nolinkurl{target/} de Git. \\
+        \nolinkurl{backend/}\newline \nolinkurl{backend/BACKEND.md} & Código fuente Java 25 + \nolinkurl{pom.xml} para compilar con Maven (\texttt{mvn} \texttt{package} o \texttt{mvn} \nolinkurl{spring-boot:run}). & Excluye \nolinkurl{target/} de Git. \\
         \addlinespace[4pt]
         \nolinkurl{infra-config/} & \nolinkurl{infra-config/infraestructura.xml} y esquema \nolinkurl{infraestructura.xsd}. & Parametrizable por ASIR. \\
         \addlinespace[4pt]

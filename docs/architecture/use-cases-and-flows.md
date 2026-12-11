@@ -2,7 +2,7 @@
 
 Este documento recoge la especificación funcional de **Casos de Uso** y los **diagramas de flujo y secuencia** del backend de **VulnFollowUp** (Java 25 + Spring Boot 3.5.7 + PostgreSQL 16.8 sobre HTTPS `8443`), siguiendo los principios de **Capas Cerradas**, **JDBC puro + DAO + HikariCP** (`ADR-004`) y **RBAC stateless** (`ADR-002`).
 
-> El diseño relacional completo de base de datos está documentado en [`../../database/diagrama-eer.svg`](../../database/diagrama-eer.svg) (con los 18 verbos de relación y cardinalidades `1:N` / `0..1:N`, sin patas de gallo) y [`../../database/migrations/README.md`](../../database/migrations/README.md).
+> El diseño relacional completo de base de datos está documentado en [`../../database/diagrama-eer.svg`](../../database/diagrama-eer.svg) (con los 18 verbos de relación y cardinalidades `1:N` / `0..1:N`, sin patas de gallo) y [`../../database/migrations/DATABASE-MIGRATIONS.md`](../../database/migrations/DATABASE-MIGRATIONS.md).
 
 ---
 

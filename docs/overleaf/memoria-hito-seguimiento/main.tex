@@ -809,7 +809,7 @@ Implementado con \textbf{Angular 22.1.8} (\emph{standalone components} + \emph{s
 
 \subsection{Wireframes Figma, Respaldo Estático, Navegación y Cliente Móvil (\texttt{ADR-005})}
 
-El equipo ha consolidado el respaldo estático del prototipo UI/UX dentro de \nolinkurl{docs/ui/} (\nolinkurl{Navegacion_movil_VulnFollowUp.pdf}, \nolinkurl{Navegacion_movil_VulnFollowUp.png}, \nolinkurl{logo_vulnfollowup.jpeg} y \nolinkurl{docs/ui/README.md}), enlazado con el prototipo en \textbf{Figma} (\url{https://www.figma.com/design/UalTdT8uMbViLj1Qv78czX/VulnFollowUp?node-id=0-1&t=UUslq3kpTIEFZCdK-1}). Por su parte, \nolinkurl{android-app/} permanece acotado bajo \texttt{ADR-005} a la espera de confirmar con PMDM el empaquetado mediante Capacitor frente a un cliente nativo consumiendo la misma API REST v1.
+El equipo ha consolidado el respaldo estático del prototipo UI/UX dentro de \nolinkurl{docs/ui/} (\nolinkurl{Navegacion_movil_VulnFollowUp.pdf}, \nolinkurl{Navegacion_movil_VulnFollowUp.png}, \nolinkurl{logo_vulnfollowup.jpeg} y \nolinkurl{docs/ui/UI.md}), enlazado con el prototipo en \textbf{Figma} (\url{https://www.figma.com/design/UalTdT8uMbViLj1Qv78czX/VulnFollowUp?node-id=0-1&t=UUslq3kpTIEFZCdK-1}). Por su parte, \nolinkurl{android-app/} permanece acotado bajo \texttt{ADR-005} a la espera de confirmar con PMDM el empaquetado mediante Capacitor frente a un cliente nativo consumiendo la misma API REST v1.
 
 La Figura~\ref{fig:navegacion-movil} recoge la secuencia de las \textbf{5 pantallas móviles} (\texttt{390x844 px}): \textbf{1. Login} $\rightarrow$ \textbf{2. Dashboard} $\rightarrow$ \textbf{3. Hallazgos} $\rightarrow$ \textbf{4. Detalle del hallazgo} $\rightarrow$ \textbf{5. Activos}. Las operaciones administrativas maestras (alta/baja lógica de activos, proveedores TIC, contratos DORA, carga masiva JSON e informes PDF/CSV) se mantienen en \nolinkurl{desktop-client/}. La Tabla~\ref{tab:ui-endpoints} resume la correspondencia exacta entre vistas y endpoints:
 
@@ -863,15 +863,15 @@ La Tabla~\ref{tab:modulos-transversales} resume el estado de avance y la documen
         \toprule
         \textbf{Módulo transversal} & \textbf{Ubicación en repo} & \textbf{Estado en el corte 60--70 \% y aportación al proyecto} \\
         \midrule
-        Sistemas de Gestión Empresarial (SGE) & \nolinkurl{docs/sge/README.md} & Entregable redactado e integrado por Sergio Barahona Martín: conexión del inventario de activos con proveedores TIC, criticidad empresarial, contratos SLA y alertas DORA (\nolinkurl{/contratos/alertas-dora}). \\
+        Sistemas de Gestión Empresarial (SGE) & \nolinkurl{docs/sge/SGE.md} & Entregable redactado e integrado por Sergio Barahona Martín: conexión del inventario de activos con proveedores TIC, criticidad empresarial, contratos SLA y alertas DORA (\nolinkurl{/contratos/alertas-dora}). \\
         \addlinespace[3pt]
-        Digitalización Aplicada & \nolinkurl{docs/digitalizacion/README.md} & Documentado e integrado: justificación de la digitalización y automatización de vulnerabilidades, evidencias SHA-256 y trazabilidad frente a hojas de cálculo manuales. \\
+        Digitalización Aplicada & \nolinkurl{docs/digitalizacion/DIGITALIZACION.md} & Documentado e integrado: justificación de la digitalización y automatización de vulnerabilidades, evidencias SHA-256 y trazabilidad frente a hojas de cálculo manuales. \\
         \addlinespace[3pt]
-        Sostenibilidad Aplicada & \nolinkurl{docs/sostenibilidad/README.md} & Documentado e integrado: eficiencia del código Java 25, contención de recursos con colas acotadas y Docker, y extensión de la vida útil segura de activos TIC mediante remediación temprana. \\
+        Sostenibilidad Aplicada & \nolinkurl{docs/sostenibilidad/SOSTENIBILIDAD.md} & Documentado e integrado: eficiencia del código Java 25, contención de recursos con colas acotadas y Docker, y extensión de la vida útil segura de activos TIC mediante remediación temprana. \\
         \addlinespace[3pt]
-        Inglés Profesional y Ampliación de Inglés & \nolinkurl{docs/english/README.md} y \nolinkurl{README.md} & Documentado e integrado (PR \#11): resumen técnico de arquitectura, seguridad y concurrencia en inglés, glosario CVSS/DORA y guion de defensa oral. \\
+        Inglés Profesional y Ampliación de Inglés & \nolinkurl{docs/english/ENGLISH.md} y \nolinkurl{README.md} & Documentado e integrado (PR \#11): resumen técnico de arquitectura, seguridad y concurrencia en inglés, glosario CVSS/DORA y guion de defensa oral. \\
         \addlinespace[3pt]
-        Itinerario Personal para la Empleabilidad II (IPE II) & \nolinkurl{docs/ipe/README.md} & Documentado e integrado (PR \#11): análisis de perfiles de ciberseguridad/desarrollo, reparto de roles, flujo colaborativo y PRL en puestos IT/SOC. \\
+        Itinerario Personal para la Empleabilidad II (IPE II) & \nolinkurl{docs/ipe/IPE.md} & Documentado e integrado (PR \#11): análisis de perfiles de ciberseguridad/desarrollo, reparto de roles, flujo colaborativo y PRL en puestos IT/SOC. \\
         \bottomrule
     \end{tabularx}
 \end{table}

@@ -16,7 +16,7 @@ $keystoreDir = "keystore"
 $keystorePath = "$keystoreDir\localhost.p12"
 
 if (-not (Test-Path $secretFile)) {
-    Write-Error "No existe $secretFile. Crea el archivo primero siguiendo secrets/README.md."
+    Write-Error "No existe $secretFile. Crea el archivo primero siguiendo secrets/SECRETS.md."
     exit 1
 }
 

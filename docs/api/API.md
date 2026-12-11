@@ -9,4 +9,4 @@ Reúne la especificación de los endpoints HTTP/JSON, contratos de datos e inges
 - [**`../architecture/user-role-model.md`**](../architecture/user-role-model.md): matriz de autorización RBAC (`ADMIN`, `ANALYST`, `VIEWER`) por verbo HTTP y endpoint de los 12 controladores REST.
 - [**`../testing/test-plan-core.md`**](../testing/test-plan-core.md): plan de pruebas manuales (`CP-AUTH` a `CP-IMP`) y ejemplos reproducibles con `curl.exe -k`.
 - [**`../../backend/tests/README.md`**](../../backend/tests/README.md): suite automatizada Postman / Newman (`53` peticiones) sobre `https://127.0.0.1:8443/api/v1`.
-- [**`../../backend/README.md`**](../../backend/README.md): guía técnica de arranque, parámetros XML/XSD y listado completo de rutas REST.
+- [**`../../backend/BACKEND.md`**](../../backend/BACKEND.md): guía técnica de arranque, parámetros XML/XSD y listado completo de rutas REST.

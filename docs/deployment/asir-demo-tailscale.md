@@ -15,7 +15,7 @@ La versión demo transferible a la VM de ASIR contiene únicamente los artefacto
 | Descriptor y esquema XML | `infra-config/infraestructura.xml` y `.xsd` | Sí | Validación *fail-fast* anti-XXE al arranque (`XMLConfigurationLoader`). |
 | Orquestación PostgreSQL | `compose.yaml` | Sí | Contenedor `postgres:16.8-bookworm` en `127.0.0.1:5433` con Docker Secret. |
 | Esquema y datos sintéticos | `database/` (`V001`–`V004`, `seeds/`, `seed.sql`, `seed.sh`, `seed.ps1`) | Sí | Crea las `12` tablas e inyecta usuarios sintéticos (`ADMIN`, `ANALYST`, `VIEWER`) y casos DORA. |
-| Plantillas y scripts TLS | `secrets/*.example`, `secrets/README.md`, `scripts/generar-certificado-dev.*` | Sí | Permiten a ASIR generar credenciales y `keystore/localhost.p12` directamente en destino. |
+| Plantillas y scripts TLS | `secrets/*.example`, `secrets/SECRETS.md`, `scripts/generar-certificado-dev.*` | Sí | Permiten a ASIR generar credenciales y `keystore/localhost.p12` directamente en destino. |
 | Lotes de prueba JSON | `data/valid/` (`assets.json`, `providers.json`, `vulnerabilities_valid.json`) | Sí | Pruebas funcionales en la demo (importación transaccional). |
 | Cliente DI compilado | `desktop-client/dist/` (compilado con `npm run build`) | Opcional / Sí (fuera de Git) | Bundle estático Angular 22 + Ionic 9 listo para servir tras proxy inverso o servidor web. |
 | Secretos y dependencias locales | `secrets/*.txt`, `keystore/*.p12`, `.env`, `node_modules/`, `target/` completo | **NO (Prohibido)** | Nunca se suben a Git ni se comparten por chat; las claves reales se crean localmente en la VM. |
@@ -63,7 +63,7 @@ Copy-Item -Recurse -Path (Join-Path $repoRoot "scripts") -Destination (Join-Path
 Copy-Item -Recurse -Path (Join-Path $repoRoot "data\valid") -Destination (Join-Path $stageDir "data\valid")
 
 New-Item -ItemType Directory -Path (Join-Path $stageDir "secrets") | Out-Null
-Copy-Item -Path (Join-Path $repoRoot "secrets\README.md") -Destination (Join-Path $stageDir "secrets")
+Copy-Item -Path (Join-Path $repoRoot "secrets\SECRETS.md") -Destination (Join-Path $stageDir "secrets")
 Copy-Item -Path (Join-Path $repoRoot "secrets\*.example") -Destination (Join-Path $stageDir "secrets")
 
 if (Test-Path (Join-Path $repoRoot "desktop-client\dist")) {

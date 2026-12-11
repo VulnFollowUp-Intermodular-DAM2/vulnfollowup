@@ -4,7 +4,7 @@ Este directorio aloja los ficheros de credenciales que consumen tanto **Docker C
 
 ## Política de seguridad (OWASP)
 - Los archivos reales `*.txt` están excluidos en `.gitignore` y **nunca** deben añadirse al control de versiones ni incluirse en el paquete final.
-- En este repositorio solo se versionan este `README.md` y las plantillas `*.example` para mantener la estructura preparada y reproducible.
+- En este repositorio solo se versionan este `SECRETS.md` y las plantillas `*.example` para mantener la estructura preparada y reproducible.
 - En entornos de **producción** (Docker / Kubernetes), esta carpeta se sustituye por volúmenes de *Secrets* montados en solo lectura sin modificar el código fuente.
 
 ## Archivos requeridos para arrancar en local
