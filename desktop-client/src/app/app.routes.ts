@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { authGuard, guestGuard, roleGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -20,6 +20,12 @@ export const routes: Routes = [
       {
         path: 'activos',
         loadComponent: () => import('./pages/activos/activos.page').then((m) => m.ActivosPage)
+      },
+      {
+        path: 'importaciones',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./pages/importaciones/importaciones.page').then((m) => m.ImportacionesPage)
       },
       {
         path: '',

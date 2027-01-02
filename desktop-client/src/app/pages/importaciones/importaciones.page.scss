@@ -1,0 +1,232 @@
+// Estilos de /importaciones reutilizando variables --vfu-* y --ion-color-* de variables.scss.
+
+.vfu-imp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--vfu-text-primary);
+  }
+}
+
+.vfu-imp-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--vfu-text-secondary);
+}
+
+.vfu-upload-card {
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  border-left: 4px solid var(--ion-color-primary);
+}
+
+.vfu-upload-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.vfu-upload-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h2 {
+    margin: 0 0 3px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--vfu-text-primary);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--vfu-text-secondary);
+  }
+}
+
+.vfu-upload-icon {
+  font-size: 2rem;
+  color: var(--ion-color-primary);
+  flex-shrink: 0;
+}
+
+.vfu-file-input {
+  display: none;
+}
+
+.vfu-upload-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vfu-selected-file {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--vfu-surface-subtle);
+  border: 1px solid var(--vfu-border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.vfu-file-size {
+  color: var(--vfu-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.vfu-inline-error {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: var(--vfu-danger-bg);
+  border: 1px solid var(--vfu-danger-border);
+  color: var(--vfu-danger-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.vfu-active-lote,
+.vfu-detail-panel {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.vfu-active-header,
+.vfu-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+
+  h2 {
+    margin: 0 0 2px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--vfu-text-primary);
+  }
+}
+
+.vfu-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vfu-detail-file {
+  font-size: 0.82rem;
+  color: var(--vfu-text-secondary);
+}
+
+.vfu-active-metrics {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  color: var(--vfu-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+// Bloque estilo consola para mostrar con claridad el motivo exacto del rollback atómico.
+.vfu-rollback-console {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.vfu-no-error {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  color: var(--vfu-text-secondary);
+}
+
+.vfu-history-card {
+  padding: 16px;
+}
+
+.vfu-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--vfu-text-primary);
+  }
+}
+
+.vfu-history-count {
+  font-size: 0.8rem;
+  color: var(--vfu-text-secondary);
+}
+
+.vfu-table-wrap {
+  overflow-x: auto;
+}
+
+.vfu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+
+  th {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 2px solid var(--vfu-border);
+    color: var(--vfu-text-secondary);
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--vfu-border-subtle);
+    color: var(--vfu-text-primary);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: var(--vfu-surface-subtle);
+  }
+}
+
+.vfu-num,
+.vfu-date {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vfu-muted {
+  color: var(--vfu-text-secondary);
+}

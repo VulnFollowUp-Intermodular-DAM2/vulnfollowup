@@ -138,9 +138,9 @@
           </ion-button>
 
           @if (authService.canImportarLotes()) {
-            <ion-button fill="outline" size="small" [disabled]="true">
+            <ion-button routerLink="/importaciones" fill="outline" size="small">
               <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
-              Importación JSON (Próx.)
+              Importación JSON
             </ion-button>
           }
 
