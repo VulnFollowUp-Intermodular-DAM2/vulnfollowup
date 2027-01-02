@@ -1,0 +1,160 @@
+<!-- Vista principal (/inicio): resumen operativo de solo lectura adaptado al rol autenticado -->
+<ion-content class="vfu-page-content">
+  <div class="vfu-container">
+    <!-- Cabecera con identidad del usuario actual y botón para recargar las 3 consultas -->
+    <header class="vfu-inicio-header">
+      <div>
+        <h1>Inicio</h1>
+        <p class="vfu-inicio-sub">
+          Resumen operativo de seguridad y resiliencia DORA ·
+          <strong>{{ authService.currentUser()?.nombreUsuario }}</strong>
+          ({{ authService.userRole() }})
+        </p>
+      </div>
+
+      <ion-button fill="outline" size="small" (click)="cargarResumen()" [disabled]="cargando()">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Actualizar
+      </ion-button>
+    </header>
+
+    <!-- Franja informativa solo visible para el perfil VIEWER -->
+    @if (authService.isViewer()) {
+      <app-role-banner />
+    }
+
+    <!-- Control centralizado de carga y error mediante el componente compartido <app-state-box> -->
+    @if (cargando()) {
+      <app-state-box modo="cargando" mensaje="Cargando resumen operativo..." />
+    } @else if (errorMensaje()) {
+      <app-state-box
+        modo="error"
+        [mensaje]="errorMensaje()!"
+        [reintentable]="errorReintentable()"
+        (reintentar)="cargarResumen()"
+      />
+    } @else {
+      <!-- Indicadores clave (KPIs) calculados con computed() sin peticiones extra al backend -->
+      <section class="vfu-kpi-grid" aria-label="Indicadores clave">
+        <article class="vfu-card vfu-kpi-card vfu-kpi-danger">
+          <span class="vfu-kpi-label">Abiertos</span>
+          <strong class="vfu-kpi-value">{{ kpiAbiertos() }}</strong>
+        </article>
+
+        <article class="vfu-card vfu-kpi-card vfu-kpi-warning">
+          <span class="vfu-kpi-label">En revisión</span>
+          <strong class="vfu-kpi-value">{{ kpiEnRevision() }}</strong>
+        </article>
+
+        <article class="vfu-card vfu-kpi-card vfu-kpi-info">
+          <span class="vfu-kpi-label">En remediación</span>
+          <strong class="vfu-kpi-value">{{ kpiEnRemediacion() }}</strong>
+        </article>
+
+        <article class="vfu-card vfu-kpi-card vfu-kpi-success">
+          <span class="vfu-kpi-label">Resueltos</span>
+          <strong class="vfu-kpi-value">{{ kpiResueltos() }}</strong>
+        </article>
+
+        <article class="vfu-card vfu-kpi-card vfu-kpi-navy">
+          <span class="vfu-kpi-label">Activos críticos</span>
+          <strong class="vfu-kpi-value">{{ totalActivosCriticos() }}</strong>
+        </article>
+      </section>
+
+      <!-- Paneles principales: hallazgos más urgentes y alertas de vencimiento DORA -->
+      <section class="vfu-inicio-grid">
+        <article class="vfu-card vfu-panel">
+          <div class="vfu-panel-header">
+            <h2>
+              <ion-icon name="warning-outline"></ion-icon>
+              Hallazgos prioritarios
+            </h2>
+            <span class="vfu-panel-meta">Top 5 activos</span>
+          </div>
+
+          @if (hallazgosPrioritarios().length === 0) {
+            <app-state-box modo="vacio" mensaje="No hay hallazgos pendientes en este momento." />
+          } @else {
+            <ul class="vfu-list">
+              @for (h of hallazgosPrioritarios(); track h.id) {
+                <li class="vfu-list-item">
+                  <div class="vfu-item-main">
+                    <span class="vfu-mono vfu-item-id">#{{ h.id }} · {{ h.vulnerabilidadCve }}</span>
+                    <span class="vfu-item-sub">{{ h.activoNombre }}</span>
+                  </div>
+                  <div class="vfu-item-badges">
+                    <app-status-badge [valor]="h.prioridad" />
+                    <app-status-badge [valor]="h.estado" />
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </article>
+
+        <article class="vfu-card vfu-panel">
+          <div class="vfu-panel-header">
+            <h2>
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              Alertas DORA (30 días)
+            </h2>
+            <span class="vfu-panel-meta">{{ alertasDora().length }} contrato(s)</span>
+          </div>
+
+          @if (alertasDora().length === 0) {
+            <app-state-box modo="vacio" mensaje="Sin contratos vencidos ni próximos a vencer en 30 días." />
+          } @else {
+            <ul class="vfu-list">
+              @for (c of alertasDora(); track c.id) {
+                <li class="vfu-list-item">
+                  <div class="vfu-item-main">
+                    <span class="vfu-mono vfu-item-id">{{ c.codigoReferencia }}</span>
+                    <span class="vfu-item-sub">
+                      {{ c.proveedorNombre }} · Vence: {{ c.fechaFin || 'Sin fecha' }}
+                    </span>
+                  </div>
+                  <app-status-badge [valor]="c.estadoDora" />
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      </section>
+
+      <!-- Accesos directos: los enlaces pendientes llevan (Próx.) hasta crear sus rutas esta semana -->
+      <section class="vfu-card vfu-panel vfu-shortcuts">
+        <div class="vfu-panel-header">
+          <h2>
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            Accesos directos
+          </h2>
+        </div>
+
+        <div class="vfu-shortcuts-grid">
+          <ion-button routerLink="/activos" fill="outline" size="small">
+            <ion-icon slot="start" name="server-outline"></ion-icon>
+            Activos tecnológicos
+          </ion-button>
+
+          @if (authService.canImportarLotes()) {
+            <ion-button fill="outline" size="small" [disabled]="true">
+              <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+              Importación JSON (Próx.)
+            </ion-button>
+          }
+
+          <ion-button fill="outline" size="small" [disabled]="true">
+            <ion-icon slot="start" name="bar-chart-outline"></ion-icon>
+            Informes y SSE (Próx.)
+          </ion-button>
+
+          <ion-button fill="outline" size="small" [disabled]="true">
+            <ion-icon slot="start" name="document-text-outline"></ion-icon>
+            Contratos SLA (Próx.)
+          </ion-button>
+        </div>
+      </section>
+    }
+  </div>
+</ion-content>

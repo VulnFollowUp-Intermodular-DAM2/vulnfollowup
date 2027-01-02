@@ -14,18 +14,22 @@ export const routes: Routes = [
       import('./layout/main-layout.component').then((m) => m.MainLayoutComponent),
     children: [
       {
+        path: 'inicio',
+        loadComponent: () => import('./pages/inicio/inicio.page').then((m) => m.InicioPage)
+      },
+      {
         path: 'activos',
         loadComponent: () => import('./pages/activos/activos.page').then((m) => m.ActivosPage)
       },
       {
         path: '',
-        redirectTo: 'activos',
+        redirectTo: 'inicio',
         pathMatch: 'full'
       }
     ]
   },
   {
     path: '**',
-    redirectTo: 'activos'
+    redirectTo: 'inicio'
   }
 ];

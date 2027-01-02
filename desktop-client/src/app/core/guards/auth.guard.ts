@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { RolUsuario } from '../../models/usuario.model';
 import { AuthService } from '../services/auth.service';
+import { NotificacionService } from '../utils/notificacion.service';
 
 /**
  * Guarda de ruta que impide el acceso a vistas privadas si no existe sesión activa.
@@ -28,7 +29,7 @@ export const guestGuard: CanActivateFn = () => {
     return true;
   }
 
-  return router.createUrlTree(['/activos']);
+  return router.createUrlTree(['/inicio']);
 };
 
 /**
@@ -39,6 +40,7 @@ export function roleGuard(rolesPermitidos: RolUsuario[]): CanActivateFn {
   return () => {
     const authService = inject(AuthService);
     const router = inject(Router);
+    const notificacion = inject(NotificacionService);
 
     if (!authService.isAuthenticated()) {
       return router.createUrlTree(['/login']);
@@ -48,6 +50,7 @@ export function roleGuard(rolesPermitidos: RolUsuario[]): CanActivateFn {
       return true;
     }
 
-    return router.createUrlTree(['/activos']);
+    void notificacion.aviso('Acceso restringido');
+    return router.createUrlTree(['/inicio']);
   };
 }

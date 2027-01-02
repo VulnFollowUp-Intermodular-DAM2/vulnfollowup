@@ -28,6 +28,7 @@ import {
   cloudUploadOutline,
   documentTextOutline,
   eyeOutline,
+  homeOutline,
   logOutOutline,
   peopleOutline,
   serverOutline,
@@ -93,6 +94,7 @@ export class MainLayoutComponent {
   constructor() {
     addIcons({
       shieldCheckmarkOutline,
+      homeOutline,
       logOutOutline,
       serverOutline,
       bugOutline,

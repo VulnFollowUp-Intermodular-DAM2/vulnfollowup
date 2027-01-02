@@ -1,0 +1,149 @@
+// Estilos de la pantalla /inicio reutilizando las variables cromáticas --vfu-* y --ion-color-*
+// definidas en src/theme/variables.scss (contraste WCAG 2.1 AA).
+
+.vfu-inicio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--vfu-text-primary);
+  }
+}
+
+.vfu-inicio-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--vfu-text-secondary);
+}
+
+// Rejilla adaptable de KPIs: se ajusta sola entre escritorio (1320px) y móvil (390px)
+.vfu-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.vfu-kpi-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 4px solid var(--ion-color-primary);
+}
+
+.vfu-kpi-danger { border-left-color: var(--ion-color-danger); }
+.vfu-kpi-warning { border-left-color: var(--ion-color-warning); }
+.vfu-kpi-info { border-left-color: var(--ion-color-primary); }
+.vfu-kpi-success { border-left-color: var(--ion-color-success); }
+.vfu-kpi-navy { border-left-color: var(--ion-color-secondary); }
+
+.vfu-kpi-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vfu-text-secondary);
+}
+
+// tabular-nums evita que los números cambien de ancho al actualizarse
+.vfu-kpi-value {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--vfu-text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+// Dos columnas en escritorio para hallazgos prioritarios y alertas DORA
+.vfu-inicio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.vfu-panel {
+  padding: 16px;
+}
+
+.vfu-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--vfu-text-primary);
+  }
+}
+
+.vfu-panel-meta {
+  font-size: 0.8rem;
+  color: var(--vfu-text-secondary);
+}
+
+.vfu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vfu-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--vfu-surface-subtle);
+  border: 1px solid var(--vfu-border-subtle);
+  flex-wrap: wrap;
+}
+
+.vfu-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vfu-item-id {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--vfu-text-primary);
+}
+
+.vfu-item-sub {
+  font-size: 0.82rem;
+  color: var(--vfu-text-secondary);
+}
+
+.vfu-item-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vfu-shortcuts-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

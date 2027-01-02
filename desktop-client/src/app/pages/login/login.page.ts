@@ -79,7 +79,7 @@ export class LoginPage {
     this.authService.login({ email, password }).subscribe({
       next: () => {
         this.cargando.set(false);
-        void this.router.navigate(['/activos']);
+        void this.router.navigate(['/inicio']);
       },
       error: (err: unknown) => {
         this.cargando.set(false);
