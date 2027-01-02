@@ -37,6 +37,10 @@ export class AuthService {
   readonly canManageActivos = computed(() => this.isAdmin());
   readonly canEditActivos = computed(() => this.canWrite());
   readonly canImportarLotes = computed(() => this.isAdmin());
+  readonly canCrearVulnerabilidades = computed(() => this.isAdmin());
+  readonly canManageSge = computed(() => this.isAdmin());
+  readonly canSolicitarInformes = computed(() => this.canWrite());
+  readonly canGestionarUsuarios = computed(() => this.isAdmin());
 
   /**
    * Envía credenciales al endpoint de login del backend y persiste la sesión al autenticar.

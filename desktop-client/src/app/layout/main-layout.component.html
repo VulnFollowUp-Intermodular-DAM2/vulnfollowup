@@ -18,6 +18,18 @@
         <ion-menu-toggle autoHide="false">
           <ion-item
             button
+            routerLink="/inicio"
+            routerLinkActive="vfu-nav-active"
+            class="vfu-nav-item"
+          >
+            <ion-icon slot="start" name="home-outline"></ion-icon>
+            <ion-label>Inicio</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle autoHide="false">
+          <ion-item
+            button
             routerLink="/activos"
             routerLinkActive="vfu-nav-active"
             class="vfu-nav-item"
@@ -56,11 +68,17 @@
         <ion-list-header>Ingesta e Informes</ion-list-header>
 
         @if (authService.canImportarLotes()) {
-          <ion-item [disabled]="true" class="vfu-nav-item vfu-nav-upcoming">
-            <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
-            <ion-label>Importación JSON</ion-label>
-            <span slot="end" class="vfu-soon-tag">Próx.</span>
-          </ion-item>
+          <ion-menu-toggle autoHide="false">
+            <ion-item
+              button
+              routerLink="/importaciones"
+              routerLinkActive="vfu-nav-active"
+              class="vfu-nav-item"
+            >
+              <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+              <ion-label>Importación JSON</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
         }
 
         <ion-item [disabled]="true" class="vfu-nav-item vfu-nav-upcoming">

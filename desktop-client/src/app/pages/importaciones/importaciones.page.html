@@ -1,0 +1,182 @@
+<!-- Vista de importación masiva JSON (/importaciones): exclusiva de ADMIN -->
+<ion-content class="vfu-page-content">
+  <div class="vfu-container">
+    <header class="vfu-imp-header">
+      <div>
+        <h1>Importación Masiva JSON</h1>
+        <p class="vfu-imp-sub">
+          Carga asíncrona de vulnerabilidades con validación previa y rollback atómico en caso de error.
+        </p>
+      </div>
+
+      <ion-button fill="outline" size="small" (click)="cargarHistorial()" [disabled]="cargando()">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Actualizar
+      </ion-button>
+    </header>
+
+    <!-- Zona de selección y subida multipart (.json <= 10 MB) -->
+    <section class="vfu-card vfu-upload-card">
+      <div class="vfu-upload-body">
+        <div class="vfu-upload-info">
+          <ion-icon name="cloud-upload-outline" class="vfu-upload-icon"></ion-icon>
+          <div>
+            <h2>Seleccionar lote de vulnerabilidades</h2>
+            <p>Formato <strong>.json</strong> · Tamaño máximo <strong>10 MB</strong> · Procesamiento en segundo plano (<code>202 Accepted</code>)</p>
+          </div>
+        </div>
+
+        <div class="vfu-upload-actions">
+          <input
+            #fileInput
+            type="file"
+            accept=".json,application/json"
+            class="vfu-file-input"
+            (change)="alSeleccionarArchivo($event)"
+          />
+
+          <ion-button fill="outline" size="small" (click)="fileInput.click()" [disabled]="subiendo()">
+            <ion-icon slot="start" name="document-text-outline"></ion-icon>
+            Elegir archivo .json
+          </ion-button>
+
+          <ion-button
+            size="small"
+            (click)="iniciarImportacion(fileInput)"
+            [disabled]="!archivoSeleccionado() || subiendo()"
+          >
+            <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+            {{ subiendo() ? 'Subiendo...' : 'Iniciar importación' }}
+          </ion-button>
+        </div>
+      </div>
+
+      @if (archivoSeleccionado(); as file) {
+        <div class="vfu-selected-file">
+          <span class="vfu-mono">{{ file.name }}</span>
+          <span class="vfu-file-size">{{ formatearTamano(file.size) }}</span>
+        </div>
+      }
+
+      @if (errorArchivo()) {
+        <div class="vfu-inline-error" role="alert">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ errorArchivo() }}</span>
+        </div>
+      }
+    </section>
+
+    <!-- Seguimiento del lote recién enviado o en proceso -->
+    @if (loteActivo(); as activo) {
+      <section class="vfu-card vfu-active-lote" role="status">
+        <div class="vfu-active-header">
+          <div>
+            <strong>Lote #{{ activo.id }}</strong> ·
+            <span class="vfu-mono">{{ activo.nombreFichero }}</span>
+          </div>
+          <app-status-badge [valor]="activo.estado" />
+        </div>
+
+        <div class="vfu-active-metrics">
+          <span>Leídos: <strong>{{ activo.totalRegistros }}</strong></span>
+          <span>Éxitos: <strong>{{ activo.registrosExito }}</strong></span>
+          <span>Errores: <strong>{{ activo.registrosError }}</strong></span>
+        </div>
+
+        @if (activo.detallesError) {
+          <pre class="vfu-rollback-console">{{ activo.detallesError }}</pre>
+        }
+      </section>
+    }
+
+    <!-- Panel de detalle de rollback al pulsar "Ver detalle" en el historial -->
+    @if (loteDetalle(); as detalle) {
+      <section class="vfu-card vfu-detail-panel" role="dialog" aria-label="Detalle del lote">
+        <div class="vfu-detail-header">
+          <div>
+            <h2>Detalle del lote #{{ detalle.id }}</h2>
+            <span class="vfu-mono vfu-detail-file">{{ detalle.nombreFichero }}</span>
+          </div>
+          <div class="vfu-detail-actions">
+            <app-status-badge [valor]="detalle.estado" />
+            <ion-button fill="clear" size="small" (click)="cerrarDetalle()" aria-label="Cerrar detalle">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+
+        <div class="vfu-active-metrics">
+          <span>Total: <strong>{{ detalle.totalRegistros }}</strong></span>
+          <span>Éxitos: <strong>{{ detalle.registrosExito }}</strong></span>
+          <span>Errores: <strong>{{ detalle.registrosError }}</strong></span>
+        </div>
+
+        @if (detalle.detallesError) {
+          <pre class="vfu-rollback-console">{{ detalle.detallesError }}</pre>
+        } @else {
+          <p class="vfu-no-error">Este lote no registró errores.</p>
+        }
+      </section>
+    }
+
+    <!-- Historial de lotes (GET /api/v1/importaciones) -->
+    <section class="vfu-card vfu-history-card">
+      <div class="vfu-history-header">
+        <h2>Historial de importaciones</h2>
+        <span class="vfu-history-count">{{ lotes().length }} lote(s)</span>
+      </div>
+
+      @if (cargando()) {
+        <app-state-box modo="cargando" mensaje="Cargando historial de lotes..." />
+      } @else if (errorMensaje()) {
+        <app-state-box
+          modo="error"
+          [mensaje]="errorMensaje()!"
+          [reintentable]="errorReintentable()"
+          (reintentar)="cargarHistorial()"
+        />
+      } @else if (lotes().length === 0) {
+        <app-state-box modo="vacio" mensaje="Aún no se ha ejecutado ninguna importación masiva." />
+      } @else {
+        <div class="vfu-table-wrap">
+          <table class="vfu-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fichero</th>
+                <th>Estado</th>
+                <th>Leídos</th>
+                <th>OK</th>
+                <th>Error</th>
+                <th>Inicio</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lote of lotes(); track lote.id) {
+                <tr>
+                  <td class="vfu-mono">#{{ lote.id }}</td>
+                  <td class="vfu-mono">{{ lote.nombreFichero }}</td>
+                  <td><app-status-badge [valor]="lote.estado" /></td>
+                  <td class="vfu-num">{{ lote.totalRegistros }}</td>
+                  <td class="vfu-num">{{ lote.registrosExito }}</td>
+                  <td class="vfu-num">{{ lote.registrosError }}</td>
+                  <td class="vfu-date">{{ lote.iniciadoEn ? (lote.iniciadoEn | date:'short') : '—' }}</td>
+                  <td>
+                    @if (lote.detallesError) {
+                      <ion-button fill="outline" size="small" (click)="abrirDetalle(lote)">
+                        Ver detalle
+                      </ion-button>
+                    } @else {
+                      <span class="vfu-muted">—</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</ion-content>
